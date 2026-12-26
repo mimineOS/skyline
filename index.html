@@ -3245,7 +3245,13 @@ function fdrDraw(){
     g.fillText(cols2.map(k => { const v = k === 'n1' ? s.n1.join('/') : k === 'ap' ? (s.ap.on ? 'AP ' + (s.ap.mode||'') : '-') : k === 'alarmes' ? s.alarmes.join(',') : s[k]; return String(v).slice(0, k === 'alarmes' ? 40 : 8).padEnd(9); }).join(''), 10, y); }
   $('fdrInfo').textContent = `${d.length} mesures · ${(t1 - t0).toFixed(0)} s`;
 }
-function fdrDownload(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+let dlCap; try { dlCap = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null); } catch(e){ dlCap = Promise.resolve(null); }
+async function fdrDownload(blob, name){
+  const dl = await Promise.race([dlCap, new Promise(r => setTimeout(() => r(undefined), 1500))]);
+  if (dl){ try { await dl.save({ filename:name, data:blob }); msg('Fichier enregistré'); } catch(e){ msg(e?.code === 'declined' ? 'Téléchargement annulé' : 'Téléchargement impossible ici : utilise « Copier le JSON »'); } return; }
+  fdrDownload2(blob, name);
+}
+function fdrDownload2(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 function openFdr(){ fdrDraw(); openModal('mFdr'); }
 $('crashFdr').onclick = openFdr;
 $('bFdr').onclick = openFdr;
