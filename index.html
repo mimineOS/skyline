@@ -3196,7 +3196,7 @@ function showChooser(fromGame){
     if (planeCfg === chosen && modelRoot) resetFlight(); else await selectPlane(chosen); };
   chooserStep(step);
 }
-// ===================== FDR (enregistreur de vol) : 10 mesures par seconde, 60 dernières secondes =====================
+// ===================== FDR (enregistreur de vol) : 10 mesures par seconde, 5 dernières minutes =====================
 const FDR = []; let fdrT = 0, fdrClock = 0, fdrFrozen = null;
 function fdrSample(dt){
   if (!F || !S || !planeCfg) return;
@@ -3213,11 +3213,11 @@ function fdrSample(dt){
     pieces_perdues:[...S.lost], commandes:{ manche_tangage:+ctl.pitch.toFixed(2), manche_roulis:+ctl.roll.toFixed(2), palonnier:+ctl.rud.toFixed(2), frein:+ctl.brake.toFixed(2) },
     joystick: pd ? { nom:pd.id.slice(0,60), axes:pd.axes.map(a => +a.toFixed(2)), boutons:pd.buttons.map((b,i) => b.pressed ? i+1 : 0).filter(Boolean) } : null,
     crash: F.crashed ? F.crashedWhy : '' });
-  if (FDR.length > 600) FDR.shift();
+  if (FDR.length > 3000) FDR.splice(0, FDR.length - 3000);
 }
-function fdrData(){ const d = fdrFrozen || FDR; return { jeu:'Sky Line 3D', date:new Date().toISOString(), avion:planeCfg.name, depart:START.label, crash:F.crashedWhy || null, mesures:d.slice(-400) }; }
+function fdrData(){ const d = fdrFrozen || FDR; return { jeu:'Sky Line 3D', date:new Date().toISOString(), avion:planeCfg.name, depart:START.label, crash:F.crashedWhy || null, duree_s: d.length ? +(d[d.length-1].t - d[0].t).toFixed(1) : 0, mesures:d.slice() }; }
 function fdrDraw(){
-  const d = (fdrFrozen || FDR).slice(-400), c = $('fdrC'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const all = fdrFrozen || FDR, step = Math.max(1, Math.ceil(all.length/600)), d = all.filter((x, i) => i % step === 0 || i === all.length - 1), c = $('fdrC'), g = c.getContext('2d'), W = c.width, H = c.height;
   g.fillStyle = '#071017'; g.fillRect(0,0,W,H); g.font = 'bold 30px Arial'; g.fillStyle = '#e8f2f4';
   g.fillText(`FDR · ${planeCfg.name} · ${START.label}`, 24, 44); g.font = '24px Arial'; g.fillStyle = '#ffb020'; g.fillText(F.crashedWhy ? 'CRASH : ' + F.crashedWhy : 'Vol en cours', 24, 80);
   if (d.length < 2){ g.fillStyle='#ccc'; g.fillText('Pas encore de données', 24, 130); return; }
@@ -3238,7 +3238,7 @@ function fdrDraw(){
   const ya = H - 320; g.fillStyle = '#9fb0b8'; g.font = '20px Arial'; g.fillText('Alarmes', 10, ya + 20);
   let prev = ''; d.forEach(s => { const a = s.alarmes.join(' '); if (a && a !== prev){ g.fillStyle = s.alarmes.some(k => AL[k] && (AL[k][0]==='W'||AL[k][0]==='R')) ? '#ff5a4f' : '#ffb020'; g.fillRect(X(s.t), ya, 3, 26); } prev = a; });
   // tableau : une ligne toutes les 4 secondes
-  const rows = d.filter((s, i) => i % 40 === 0 || i === d.length - 1).slice(-10), cols2 = ['t','alt_ft','hauteur_ft','ias_kt','vs_fpm','tangage','roulis','cap','g','n1','volets','train','ap','alarmes'];
+  const rows = Array.from({ length: Math.min(10, d.length) }, (_, k) => d[Math.round(k*(d.length - 1)/Math.max(1, Math.min(10, d.length) - 1))]), cols2 = ['t','alt_ft','hauteur_ft','ias_kt','vs_fpm','tangage','roulis','cap','g','n1','volets','train','ap','alarmes'];
   g.font = 'bold 18px monospace'; g.fillStyle = '#e8f2f4'; let y = ya + 60; g.fillText(cols2.map(k => k.slice(0, 8).padEnd(9)).join(''), 10, y);
   g.font = '17px monospace';
   for (const s of rows){ y += 24; g.fillStyle = s.crash ? '#ff5a4f' : '#cfd8dc';
