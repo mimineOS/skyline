@@ -101,7 +101,7 @@ input[type=text]{background:#0a131a;color:var(--txt);border:1px solid var(--line
   <button class="btn2" data-go="site">🌲 Site du crash</button>
   <button class="btn2" data-go="champ">🚜 Champ de Boisvert</button>
   <button class="btn2" data-go="labo">📼 Labo : boîtes noires</button>
-  <button class="btn2" data-go="temoins">🏥 Survivants</button>
+  <button class="btn2" data-go="temoins">🏥 Témoins</button>
   <button class="btn2" data-go="maint">🗂️ Maintenance</button>
   <button class="btn2" data-go="carnet">📓 Carnet</button>
   <button class="btn2" data-go="rapport">📝 Rapport</button>
@@ -158,7 +158,7 @@ input[type=text]{background:#0a131a;color:var(--txt);border:1px solid var(--line
 </div></div>
 
 <div class="screen" id="sTem"><div class="wrap"><button class="btn2 back" data-back>✕ Retour au terrain</button>
- <h2>🏥 Hôpital de Capville : les survivants</h2>
+ <h2>🏥 Témoins : les survivants et le contrôleur aérien</h2>
  <div id="temLock" class="card lock">Visite d'abord le site du crash (trouve au moins 3 indices).</div>
  <div id="temBody" class="grid2"></div>
 </div></div>
@@ -258,7 +258,7 @@ const CVR = [
   { t:7.0,  clk:'17:38:12', spk:'BRT', fx:'bang', txt:'[Bruit sourd très fort, vibrations, choc métallique]',
     alt:['[Bruit de pluie sur le pare-brise]', '[Sonnerie du téléphone de cabine]'] },
   { t:8.2,  clk:'17:38:13', spk:'CDB', clip:'c02', txt:'Qu’est-ce que c’était ?', alt:['C’est quoi ce bruit dehors ?', 'Qui a touché ça ?'] },
-  { t:9.6,  clk:'17:38:14', spk:'ALR', fx:'fire', clip:'al_fire2', txt:'[Sonnerie d’alarme feu] « FIRE, RIGHT ENGINE »',
+  { t:9.6,  clk:'17:38:14', spk:'ALR', fx:'fire', clip:'al_fire2', until:25.2, every:4.6, txt:'[Sonnerie d’alarme feu] « FIRE, RIGHT ENGINE »',
     alt:['« FIRE, LEFT ENGINE »', '« STALL, STALL »'] },
   { t:12.8, clk:'17:38:17', spk:'CDB', clip:'c03', txt:'Je prends les commandes.', alt:['Prends les commandes.', 'Je garde le pilote automatique.'] },
   { t:14.2, clk:'17:38:18', spk:'OPL', clip:'c04', txt:'Vous prenez les commandes.', alt:['Je prends les commandes.', 'Commandes libérées.'] },
@@ -266,20 +266,20 @@ const CVR = [
   { t:18.6, clk:'17:38:24', spk:'OPL', clip:'c06', txt:'On perd de la pression hydraulique sur le système [*].',
     alt:['On perd de la pression cabine.', 'On perd du carburant sur le réservoir droit.'] },
   { t:21.6, clk:'17:38:28', spk:'OPL', clip:'c10', txt:'Surveillez l’angle.', alt:['Surveillez la vitesse.', 'Surveillez l’altitude.'] },
-  { t:23.0, clk:'17:38:29', spk:'ALR', clip:'al_bank', txt:'« BANK ANGLE »', alt:['« SINK RATE »', '« TERRAIN »'] },
-  { t:25.6, clk:'17:38:36', spk:'CDB', clip:'c07', txt:'18-62, Mayday, Mayday, on déclare une urgence.',
+  { t:23.0, clk:'17:38:29', spk:'ALR', clip:'al_bank', until:27.5, every:2.6, txt:'« BANK ANGLE »', alt:['« SINK RATE »', '« TERRAIN »'] },
+  { t:25.6, clk:'17:38:36', spk:'CDB', clip:'c07', radio:true, txt:'18-62, Mayday, Mayday, on déclare une urgence.',
     alt:['18-62, on demande un changement de niveau.', '18-62, on a un passager malade.'] },
-  { t:32.0, clk:'17:38:49', spk:'CDB', clip:'c08', txt:'Affirmatif, Mayday, Mayday, Mayday.', alt:['Négatif, on continue.', 'Affirmatif, on monte au niveau 2-1-0.'] },
-  { t:36.8, clk:'17:38:55', spk:'CTL', clip:'c09', txt:'Virez à droite, cap 2-6-0.', alt:['Virez à gauche, cap 0-9-0.', 'Montez au niveau 2-6-0.'] },
-  { t:40.0, clk:'17:39:40', spk:'CDB', clip:'c13', txt:'Demandons la piste 2-7 pour atterrir.', alt:['Demandons la piste 0-9 pour atterrir.', 'Demandons un circuit d’attente.'] },
-  { t:42.8, clk:'17:39:46', spk:'CTL', clip:'c14', txt:'Dans ce cas, cap 3-6-0.', alt:['Dans ce cas, cap 1-8-0.', 'Dans ce cas, descendez à 3 000 pieds.'] },
-  { t:46.6, clk:'17:39:51', spk:'CDB', clip:'c16', txt:'Bien reçu, 3-6-0.', alt:['Bien reçu, 1-8-0.', 'Négatif, 3-6-0.'] },
+  { t:32.0, clk:'17:38:49', spk:'CDB', clip:'c08', radio:true, txt:'Affirmatif, Mayday, Mayday, Mayday.', alt:['Négatif, on continue.', 'Affirmatif, on monte au niveau 2-1-0.'] },
+  { t:36.8, clk:'17:38:55', spk:'CTL', clip:'c09', radio:true, txt:'Virez à droite, cap 2-6-0.', alt:['Virez à gauche, cap 0-9-0.', 'Montez au niveau 2-6-0.'] },
+  { t:40.0, clk:'17:39:40', spk:'CDB', clip:'c13', radio:true, txt:'Demandons la piste 2-7 pour atterrir.', alt:['Demandons la piste 0-9 pour atterrir.', 'Demandons un circuit d’attente.'] },
+  { t:42.8, clk:'17:39:46', spk:'CTL', clip:'c14', radio:true, txt:'Dans ce cas, cap 3-6-0.', alt:['Dans ce cas, cap 1-8-0.', 'Dans ce cas, descendez à 3 000 pieds.'] },
+  { t:46.6, clk:'17:39:51', spk:'CDB', clip:'c16', radio:true, txt:'Bien reçu, 3-6-0.', alt:['Bien reçu, 1-8-0.', 'Négatif, 3-6-0.'] },
   { t:49.6, clk:'17:39:52 → 17:42:30', spk:'BRT', fx:'cut', txt:'[Coupure : 2 min 38 s — liste de vérification feu moteur, extinction, l’alarme feu s’arrête à 17:41:20]', fixed:true },
-  { t:51.6, clk:'17:42:31', spk:'CDB', clip:'c17', txt:'On ne peut pas ralentir à cette distance, on va devoir faire le tour.',
+  { t:51.6, clk:'17:42:31', spk:'CDB', clip:'c17', radio:true, txt:'On ne peut pas ralentir à cette distance, on va devoir faire le tour.',
     alt:['On peut se poser tout de suite, on est assez lents.', 'On va devoir se poser dans l’eau.'] },
-  { t:55.6, clk:'17:42:36', spk:'CTL', clip:'c18', txt:'Entendu.', alt:['Négatif.', 'Répétez.'] },
-  { t:57.2, clk:'17:44:58', spk:'CTL', clip:'c19', txt:'18-62, quelle est votre vitesse ?', alt:['18-62, quelle est votre altitude ?', '18-62, combien de personnes à bord ?'] },
-  { t:60.0, clk:'17:45:01', spk:'CDB', clip:'c20', txt:'Vitesse de 2-6-0.', alt:['Vitesse de 1-2-0.', 'Altitude 2 600 pieds.'] },
+  { t:55.6, clk:'17:42:36', spk:'CTL', clip:'c18', radio:true, txt:'Entendu.', alt:['Négatif.', 'Répétez.'] },
+  { t:57.2, clk:'17:44:58', spk:'CTL', clip:'c19', radio:true, txt:'18-62, quelle est votre vitesse ?', alt:['18-62, quelle est votre altitude ?', '18-62, combien de personnes à bord ?'] },
+  { t:60.0, clk:'17:45:01', spk:'CDB', clip:'c20', radio:true, txt:'Vitesse de 2-6-0.', alt:['Vitesse de 1-2-0.', 'Altitude 2 600 pieds.'] },
   { t:62.4, clk:'17:45:20', spk:'OPL', clip:'c21', txt:'[…] on approche un peu trop vite.', alt:['On est un peu trop bas.', 'On approche un peu trop lentement.'] },
   { t:64.6, clk:'17:45:23', spk:'CDB', clip:'c22', txt:'L’avion est assez stable pour se poser.', alt:['L’avion est trop instable pour se poser.', 'On remet les gaz.'] },
   { t:67.0, clk:'17:45:25', spk:'OPL', clip:'c23', txt:'On verra bien.', alt:['On y va.', 'C’est bon.'] },
@@ -290,20 +290,20 @@ const CVR = [
   { t:76.2, clk:'17:46:20', spk:'BRT', fx:'flaps', txt:'[Clic du levier des volets — volets 15, becs sortis]', alt:['[Clic du pilote automatique]', '[Clic de la radio]'] },
   { t:77.6, clk:'17:46:24', spk:'OPL', clip:'tb', txt:'Très bien.', alt:['C’est fini.', 'Pas bien.'] },
   { t:79.4, clk:'17:46:31', spk:'CDB', clip:'d2', txt:'Doucement…', alt:['Plus vite…', 'Tirez…'] },
-  { t:80.6, clk:'17:46:34', spk:'ALR', clip:'al_stall', txt:'[Vibreur de manche] « STALL, STALL »', alt:['« PULL UP »', '« GLIDESLOPE »'] },
+  { t:80.6, clk:'17:46:34', spk:'ALR', clip:'al_stall', until:96.0, txt:'[Vibreur de manche] « STALL, STALL »', alt:['« PULL UP »', '« GLIDESLOPE »'] },
   { t:84.2, clk:'17:46:37', spk:'OPL', clip:'c30', txt:'Non, non, non ! On [n’y] arrive [pas] !', alt:['Oui, oui, on y arrive !', 'Non, non, non, remettez les gaz !'] },
-  { t:87.8, clk:'17:46:40', spk:'CTL', clip:'c31', txt:'[…] virez plus à droite. Cap 3-1-0. Cap 3-1-0.', alt:['Virez à gauche, cap 2-1-0.', 'Montez, montez, cap 3-1-0.'] },
-  { t:93.0, clk:'17:46:45', spk:'ALR', clip:'al_bank', txt:'« BANK ANGLE »', alt:['« FIRE, RIGHT ENGINE »', '« WINDSHEAR »'] },
+  { t:87.8, clk:'17:46:40', spk:'CTL', clip:'c31', radio:true, txt:'[…] virez plus à droite. Cap 3-1-0. Cap 3-1-0.', alt:['Virez à gauche, cap 2-1-0.', 'Montez, montez, cap 3-1-0.'] },
+  { t:93.0, clk:'17:46:45', spk:'ALR', clip:'al_bank', until:98.8, every:2.8, txt:'« BANK ANGLE »', alt:['« FIRE, RIGHT ENGINE »', '« WINDSHEAR »'] },
   { t:95.0, clk:'17:46:47', spk:'CDB', clip:'c32', txt:'J’arrive pas à compenser !', alt:['J’arrive pas à voir la piste !', 'J’arrive pas à joindre la tour !'] },
-  { t:96.8, clk:'17:46:49', spk:'CDB', clip:'c33', txt:'On a des problèmes de contrôle.', alt:['On a des problèmes de radio.', 'On a des problèmes de carburant.'] },
-  { t:98.8, clk:'17:46:51', spk:'ALR', clip:'al_sinkrate', txt:'« SINK RATE »', alt:['« DON’T SINK »', '« TOO LOW, GEAR »'] },
+  { t:96.8, clk:'17:46:49', spk:'CDB', clip:'c33', radio:true, txt:'On a des problèmes de contrôle.', alt:['On a des problèmes de radio.', 'On a des problèmes de carburant.'] },
+  { t:98.8, clk:'17:46:51', spk:'ALR', clip:'al_sinkrate', until:102.0, every:1.6, txt:'« SINK RATE »', alt:['« DON’T SINK »', '« TOO LOW, GEAR »'] },
   { t:100.6, clk:'17:46:53', spk:'OPL', clip:'c34', txt:'Non, non, non, allez !', alt:['Oui, oui, allez !', 'Non, non, non, attendez !'] },
-  { t:102.0, clk:'17:46:54', spk:'ALR', clip:'al_pullup', txt:'« PULL UP »', alt:['« TERRAIN »', '« MINIMUMS »'] },
+  { t:102.0, clk:'17:46:54', spk:'ALR', clip:'al_pullup', until:108.4, txt:'« PULL UP »', alt:['« TERRAIN »', '« MINIMUMS »'] },
   { t:103.4, clk:'17:46:55', spk:'CDB', clip:'c35', txt:'On va s’écraser !', alt:['On va se poser !', 'On va remonter !'] },
   { t:105.4, clk:'17:46:56', spk:'OPL', clip:'c36', txt:'On va s’écraser ! On va s’écraser !', alt:['On va y arriver ! On va y arriver !', 'On remonte ! On remonte !'] },
   { t:108.4, clk:'17:46:58', spk:'BRT', fx:'impact', txt:'[Bruits d’impact — fin de l’enregistrement]', fixed:true },
 ];
-const CVR_LEN = 111;
+const CVR_LEN = 111, CVR_IMPACT = 108.75;   // l'enregistrement s'arrête net à l'impact
 const SPK = { CDB:'Commandant (CDB)', OPL:'Copilote (OPL)', CTL:'Contrôle aérien (radio)', ALR:'Alarme', BRT:'Bruit' };
 
 // ---------------- survivants ----------------
@@ -327,6 +327,16 @@ const WITNESSES = [
       { q:'Comment êtes-vous sorti ?', a:'L’arrière s’est cassé et s’est arrêté dans les arbres. J’ai défait ma ceinture, j’ai aidé madame Martin, et on est sortis par l’ouverture. Les pompiers sont arrivés vingt minutes après.' },
     ] },
 ];
+
+const CONTROLLER = { id:'ctl', name:'Hugo Lefèvre', age:41, seat:'Contrôleur d’approche, Capville', look:'Il était seul sur la fréquence d’approche ce soir-là. Il a gardé son casque autour du cou.',
+  qa:[
+    { q:'Qu’avez-vous vu au radar vers 17 h 38 ?', a:'Le 1862 montait normalement vers le niveau 210. D’un coup son écho a viré à droite et il a perdu 300 pieds. Vingt secondes après, j’ai reçu le Mayday.' },
+    { q:'Qu’est-ce que l’équipage vous a dit ?', a:'« Mayday, on déclare une urgence. » Je leur ai demandé s’ils voulaient revenir, ils ont dit oui et ont demandé la piste 27, la plus longue. Je leur ai donné le cap 260, puis 360 pour les ramener vers l’axe.' },
+    { q:'Ont-ils parlé d’un moteur perdu ?', a:'Non. Ils ont parlé d’un feu sur le moteur droit, c’est tout. Personne ne savait que le moteur était TOMBÉ. On l’a appris par l’agriculteur de Boisvert, une demi-heure après.', key:'c_nolose' },
+    { q:'Pourquoi ont-ils fait un tour avant d’atterrir ?', a:'Ils étaient trop hauts et trop rapides : 260 nœuds. Le commandant m’a dit qu’il ne pouvait pas ralentir à cette distance, il a préféré faire un tour.' },
+    { q:'Comment s’est passée la fin de l’approche ?', a:'Ils étaient à gauche de l’axe, je leur ai dit de virer plus à droite, cap 310. Le commandant a répondu « on a des problèmes de contrôle ». L’écho a disparu du radar à 17 h 46 min 58 s.', key:'c_end' },
+    { q:'Pouvez-vous me faire écouter les échanges radio ?', a:'Bien sûr. Voici l’enregistrement de la fréquence d’approche, avec l’heure. Vous pouvez le réécouter quand vous voulez.', radio:true },
+  ] };
 
 // ---------------- dossier de maintenance ----------------
 const MAINT = `<h4>Compagnie Skyline — carnet de l’avion F-GSKY (MD-82)</h4>
@@ -800,7 +810,7 @@ function fxPlay(k, t, dest){
     const o = tone(55, t, .5, 'triangle', .7, dest); nodes.push(o); }
   if (k === 'gear'){ const s = AC.createBufferSource(); s.buffer = noise(3); const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 180; const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .3); g.gain.linearRampToValueAtTime(.5, t + 2.2); g.gain.linearRampToValueAtTime(0, t + 2.8); s.connect(f).connect(g).connect(dest); s.start(t); nodes.push(s); nodes.push(tone(90, t + 2.5, .12, 'square', .3, dest)); }
   if (k === 'flaps'){ nodes.push(tone(1400, t, .03, 'square', .25, dest)); nodes.push(tone(900, t + .05, .03, 'square', .2, dest)); }
-  if (k === 'fire'){ for (let i = 0; i < 6; i++){ nodes.push(tone(840, t + i*.5, .32, 'triangle', .18, dest)); nodes.push(tone(1260, t + i*.5, .32, 'sine', .08, dest)); } }
+  if (k === 'fire'){ for (let i = 0; i < (fxPlay.n || 6); i++){ nodes.push(tone(840, t + i*.5, .32, 'triangle', .12, dest)); nodes.push(tone(1260, t + i*.5, .32, 'sine', .05, dest)); } }
   return nodes;
 }
 // joue l'extrait du CVR à partir de from (s), jusqu'à to
@@ -813,15 +823,21 @@ function cvrSchedule(from, to, only){
   // le CVR « sonne » comme un enregistrement : un peu filtré
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.connect(out);
   const t0 = AC.currentTime + .08, nodes = [];
-  if (BUF.bg){ const s = AC.createBufferSource(); s.buffer = BUF.bg; s.loop = true; const g = AC.createGain(); g.gain.value = .55; s.connect(g).connect(lp); s.start(t0, from % BUF.bg.duration); s.stop(t0 + (to - from)); nodes.push(s); }
+  // tout s'arrête net à l'impact : c'est là que l'enregistreur perd son alimentation
+  if (from < CVR_IMPACT){ out.gain.setValueAtTime(1, t0 + (CVR_IMPACT - from)); out.gain.linearRampToValueAtTime(0, t0 + (CVR_IMPACT - from) + .02); } else out.gain.value = 0;
+  if (BUF.bg && from < CVR_IMPACT){ const s = AC.createBufferSource(); s.buffer = BUF.bg; s.loop = true; const g = AC.createGain(); g.gain.value = .55; s.connect(g).connect(lp); s.start(t0, from % BUF.bg.duration); s.stop(t0 + (Math.min(to, CVR_IMPACT + .1) - from)); nodes.push(s); }
   for (const l of CVR){
-    if (l.t < from - .05 || l.t >= to) continue; if (only !== null && l !== only) continue;
+    const end = l.until || l.t + (BUF[l.clip]?.duration || 1.5);
+    if (end < from - .05 || l.t >= to) continue; if (only !== null && l !== only) continue;
     const at = t0 + (l.t - from);
-    if (l.fx) nodes.push(...fxPlay(l.fx, at, lp));
+    if (l.fx && l.t >= from - .05){ fxPlay.n = l.until ? Math.ceil((l.until - l.t)/.5) : 6; nodes.push(...fxPlay(l.fx, at, lp)); fxPlay.n = 0; }
     if (l.clip && BUF[l.clip]){ const s = AC.createBufferSource(); s.buffer = BUF[l.clip]; const g = AC.createGain(); g.gain.value = l.spk === 'CTL' ? 1.6 : l.spk === 'ALR' ? .55 : 1.35;
       let node = s; if (l.spk === 'CTL'){ const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = .45; s.connect(bp); node = bp; }   // radio
-      node.connect(g).connect(lp); s.start(at); nodes.push(s);
-      if (l.clip === 'al_stall' || l.clip === 'al_pullup'){ for (let k = 1; k < 3; k++){ const s2 = AC.createBufferSource(); s2.buffer = BUF[l.clip]; s2.connect(g); s2.start(at + k*BUF[l.clip].duration*.98); nodes.push(s2); } } }
+      node.connect(g).connect(lp);
+      // une alarme continue (en même temps que les voix) jusqu'à « until »
+      const step = l.every || BUF[l.clip].duration*.98; let first = true;
+      for (let tt = l.t; tt < (l.until || l.t + .01); tt += step){ if (tt + step < from) continue; const src = first ? s : AC.createBufferSource(); if (!first){ src.buffer = BUF[l.clip]; src.connect(l.spk === 'CTL' ? node : g); } first = false;
+        const st = t0 + (tt - from); if (st < t0){ src.start(t0, t0 - st); } else src.start(st); if (l.until) src.stop(t0 + (l.until - from)); nodes.push(src); } }
   }
   return { t0, from, to, nodes, out };
 }
@@ -836,7 +852,7 @@ async function renderCvr(){
   return new Blob([ab], { type:'audio/wav' });
 }
 function cvrStop(){ if (!cvrRun) return; cvrRun.nodes.forEach(n => { try { n.stop(); } catch(e){} }); try { cvrRun.out.disconnect(); } catch(e){} cvrRun = null; }
-const cvrNow = () => cvrRun ? cvrRun.from + (AC.currentTime - cvrRun.t0) : -1;
+const cvrNow = () => cvrRun && !cvrRun.radio ? cvrRun.from + (AC.currentTime - cvrRun.t0) : -1;
 
 /* ============================ LABO : CVR ============================ */
 function shuffleOpts(l, i){ const o = [l.txt, ...(l.alt || [])]; const r = (i*7919) % 3; return o.map((x, k) => o[(k + r) % o.length]); }
@@ -853,7 +869,7 @@ function renderLabo(){
     let res = '';
     if (ST.cvrDone){ const g1 = a.spk === l.spk, g2 = a.txt === l.txt; res = `<div class="done ${g1 && g2 ? 'ok' : 'ko'}">${g1 && g2 ? '✓' : '✗'} ${esc(SPK[l.spk])} : « ${esc(l.txt)} »</div>`; }
     row.innerHTML = `<div><div class="clk">${esc(l.clk)}</div><button class="play" title="Réécouter">▶</button></div><div>${ST.cvrDone ? res : `<div style="display:flex;gap:6px;flex-wrap:wrap">${spkSel}${txtSel}</div>`}</div>`;
-    row.querySelector('.play').onclick = () => cvrPlayFrom(Math.max(0, l.t - .4), l.t + (BUF[l.clip]?.duration || 2.6)*(/stall|pullup/.test(l.clip || '') ? 3 : 1) + .6);
+    row.querySelector('.play').onclick = () => cvrPlayFrom(Math.max(0, l.t - .4), Math.min(l.until || 1e9, l.t + (BUF[l.clip]?.duration || 2.6)*(l.until ? 2.2 : 1)) + .6);
     row.querySelectorAll('select').forEach(s => s.onchange = () => { ST.cvr[i] = Object.assign(ST.cvr[i] || {}, { [s.dataset.k]: s.value }); save(); cvrScoreUpd(); });
     L.appendChild(row);
   });
@@ -870,11 +886,12 @@ $('cvrBar').onclick = e => { const r = $('cvrBar').getBoundingClientRect(); cvrP
 function drawCvrBar(){
   const c = $('cvrC'), g = c.getContext('2d'), W = c.width, Hh = c.height; g.fillStyle = '#071016'; g.fillRect(0, 0, W, Hh);
   const col = { CDB:'#5cc8ff', OPL:'#39d98a', CTL:'#c48bff', ALR:'#ff5a4f', BRT:'#ffc531' };
-  for (const l of CVR){ const x = l.t/CVR_LEN*W, w = Math.max(6, ((BUF[l.clip]?.duration || (l.fx ? 1.5 : 1)))/CVR_LEN*W); g.fillStyle = col[l.spk]; g.globalAlpha = l.fixed ? .35 : .85; g.fillRect(x, 18, w, Hh - 30); }
+  for (const l of CVR){ const x = l.t/CVR_LEN*W, w = Math.max(6, (l.until ? l.until - l.t : (BUF[l.clip]?.duration || (l.fx ? 1.5 : 1)))/CVR_LEN*W); if (l.until){ g.globalAlpha = .3; g.fillStyle = col[l.spk]; g.fillRect(x, 18, w, 12); continue; } g.fillStyle = col[l.spk]; g.globalAlpha = l.fixed ? .35 : .85; g.fillRect(x, 18, w, Hh - 30); }
   g.globalAlpha = 1; g.font = '18px Arial'; let x = 8; for (const [k, v] of Object.entries(col)){ g.fillStyle = v; g.fillRect(x, 3, 12, 12); g.fillStyle = '#9fb0bc'; g.fillText(k, x + 16, 15); x += 80; }
   const n = cvrNow(); if (n >= 0){ g.fillStyle = '#fff'; g.fillRect(n/CVR_LEN*W - 2, 0, 4, Hh); }
 }
 function cvrTick(){
+  if (cvrRun && cvrRun.radio){ const n = AC.currentTime - cvrRun.t0; if (n > cvrRun.to) cvrStop(); else { let cur = null; for (const [a, t] of cvrRun.radio) if (n >= a) cur = t; document.querySelectorAll('#radioTxt [data-r]').forEach(d => d.style.color = +d.dataset.r === cur ? '#ffc531' : ''); } return; }
   if (!$('sLabo').classList.contains('on')) return;
   const n = cvrNow(); if (cvrRun && n > cvrRun.to) cvrStop();
   const m = Math.max(0, n); $('cvrTime').textContent = `${Math.floor(m/60)}:${String(Math.floor(m%60)).padStart(2, '0')} / 1:51`;
@@ -934,21 +951,37 @@ function renderFdrQ(){
 }
 
 /* ============================ SURVIVANTS ============================ */
-const AVA = { lea:'👩🏽', karim:'👨🏻‍🦱' };
+const AVA = { lea:'👩🏽', karim:'👨🏻‍🦱', ctl:'🎧' };
 function renderTem(){
   const ok = unlocked('temoins'); $('temLock').style.display = ok ? 'none' : 'block'; $('temBody').style.display = ok ? '' : 'none'; if (!ok) return;
-  $('temBody').innerHTML = WITNESSES.map(w => `<div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:44px">${AVA[w.id]}</div><div><h3 style="margin:0">${esc(w.name)}, ${w.age} ans</h3><div class="dim">Siège ${esc(w.seat)}</div></div></div>
-    <p class="dim" style="font-size:13px">${esc(w.look)}</p><div class="chat" id="chat_${w.id}"></div><div class="qs" id="qs_${w.id}"></div></div>`).join('');
-  for (const w of WITNESSES){ const chat = $('chat_' + w.id), qs = $('qs_' + w.id), done = ST.talk[w.id];
+  const ALL = [...WITNESSES, CONTROLLER]; ST.talk.ctl = ST.talk.ctl || [];
+  $('temBody').innerHTML = ALL.map(w => `<div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:44px">${AVA[w.id]}</div><div><h3 style="margin:0">${esc(w.name)}, ${w.age} ans</h3><div class="dim">${w.id === 'ctl' ? '' : 'Siège '}${esc(w.seat)}</div></div></div>
+    <p class="dim" style="font-size:13px">${esc(w.look)}</p><div class="chat" id="chat_${w.id}"></div><div class="qs" id="qs_${w.id}"></div>${w.id === 'ctl' && w.qa.some((q, i) => q.radio && ST.talk.ctl.includes(i)) ? `<div style="margin-top:10px"><button class="btn" id="radioPlay">▶ Écouter la fréquence d’approche</button> <button class="btn2" id="radioStop">■</button><div id="radioTxt" class="dim" style="font-size:13px;margin-top:8px"></div></div>` : ''}</div>`).join('');
+  if ($('radioPlay')){ $('radioPlay').onclick = radioPlay; $('radioStop').onclick = cvrStop; $('radioTxt').innerHTML = radioLines().map(l => `<div data-r="${l.t}"><span style="font-family:monospace">${esc(l.clk)}</span> <b>${l.spk === 'CTL' ? 'Capville Approche' : 'Skyline 1862'}</b> : ${esc(l.txt)}</div>`).join(''); }
+  for (const w of ALL){ const chat = $('chat_' + w.id), qs = $('qs_' + w.id), done = ST.talk[w.id];
     chat.innerHTML = done.map(i => `<div class="bub q">${esc(w.qa[i].q)}</div><div class="bub a">${esc(w.qa[i].a)}</div>`).join('') || '<div class="dim">Pose tes questions.</div>';
     chat.scrollTop = 1e6;
-    w.qa.forEach((qa, i) => { if (done.includes(i)) return; const b = document.createElement('button'); b.className = 'btn2'; b.textContent = qa.q; b.onclick = () => { done.push(i); save(); renderTem(); if (qa.key) msg('Témoignage important noté dans le carnet.'); }; qs.appendChild(b); }); }
+    w.qa.forEach((qa, i) => { if (done.includes(i)) return; const b = document.createElement('button'); b.className = 'btn2'; b.textContent = qa.q; b.onclick = () => { done.push(i); save(); renderTem(); if (qa.key) msg('Témoignage important noté dans le carnet.'); if (qa.radio) setTimeout(radioPlay, 300); }; qs.appendChild(b); }); }
 }
 
+// enregistrement de la fréquence radio : seulement les échanges pilotes ↔ contrôle, sans le bruit du cockpit
+const radioLines = () => CVR.filter(l => l.radio);
+async function radioPlay(){
+  await unlockAudio(); cvrStop();
+  const out = AC.createGain(); out.connect(MASTER); const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = .5; bp.connect(out);
+  let t = AC.currentTime + .2; const t0 = t, nodes = [], marks = [];
+  for (const l of radioLines()){ const b = BUF[l.clip]; if (!b) continue;
+    const sq = AC.createBufferSource(); sq.buffer = noise(.12); const sg = AC.createGain(); sg.gain.value = .35; sq.connect(sg).connect(bp); sq.start(t); nodes.push(sq);   // « clic » d'alternat
+    const hs = AC.createBufferSource(); hs.buffer = noise(b.duration + .3); const hg = AC.createGain(); hg.gain.value = .05; hs.connect(hg).connect(bp); hs.start(t); nodes.push(hs);   // souffle radio
+    const s = AC.createBufferSource(); s.buffer = b; const g = AC.createGain(); g.gain.value = l.spk === 'CTL' ? 1.5 : 1.3; s.connect(g).connect(bp); s.start(t + .1); nodes.push(s);
+    marks.push([t - t0, l.t]); t += b.duration + 1.1; }
+  cvrRun = { t0, from:0, to:t - t0, nodes, out, radio:marks };
+}
 /* ============================ MAINTENANCE / CARNET ============================ */
 function renderMaint(){ const ok = unlocked('maint'); $('maintLock').style.display = ok ? 'none' : 'block'; $('maintBody').style.display = ok ? '' : 'none'; if (ok){ $('maintBody').innerHTML = MAINT; ST.maintRead = true; save(); } }
 function renderCarnet(){
-  const keysW = WITNESSES.flatMap(w => w.qa.filter((q, i) => q.key && ST.talk[w.id].includes(i)).map(q => `<li><b>${esc(w.name)}</b> : ${esc(q.a)}</li>`));
+  ST.talk.ctl = ST.talk.ctl || [];
+  const keysW = [...WITNESSES, CONTROLLER].flatMap(w => w.qa.filter((q, i) => q.key && ST.talk[w.id].includes(i)).map(q => `<li><b>${esc(w.name)}</b> : ${esc(q.a)}</li>`));
   $('carnetBody').innerHTML = `<div class="card"><h3 style="margin-top:0">Pièces à conviction (${nFound()}/${EVIDENCE.length})</h3>${EVIDENCE.map(d => has(d.id) ? `<div class="ev" data-id="${d.id}">${ST.pics[d.id] ? `<img src="${ST.pics[d.id]}">` : '<div style="width:96px"></div>'}<div><b>#${d.n} ${esc(d.name)}</b> ${d.key ? '<span class="tag key">CLÉ</span>' : ''}<div class="dim" style="font-size:13px">${esc(d.facts[0])}</div></div></div>` : `<div class="ev miss"><div style="width:96px;text-align:center;font-size:28px">?</div><div><b>#${d.n} ???</b><div class="dim" style="font-size:13px">${d.loc === 'site' ? 'Quelque part dans le bois des Hauts' : 'Dans le champ de Boisvert'}</div></div></div>`).join('')}</div>
     <div class="card"><h3 style="margin-top:0">Témoignages importants</h3>${keysW.length ? `<ul>${keysW.join('')}</ul>` : '<div class="dim">Aucun pour l’instant.</div>'}</div>`;
   $('carnetBody').querySelectorAll('.ev[data-id]').forEach(e => e.onclick = () => openEvidence(e.dataset.id, false));
@@ -984,7 +1017,8 @@ function reportHTML(){
   const q = id => REPORT_Q.find(x => x.id === id), pick = id => (ST.rep[id] || []).map(k => q(id).opts[k]);
   const cvrLines = CVR.map((l, i) => { const a = ST.cvr[i] || {}; if (l.fixed) return `<tr><td>${esc(l.clk)}</td><td colspan="2"><i>${esc(l.txt)}</i></td></tr>`; return `<tr><td>${esc(l.clk)}</td><td>${esc(a.spk ? SPK[a.spk] : '?')}</td><td>${esc(a.txt || '[non transcrit]')}</td></tr>`; }).join('');
   const evid = EVIDENCE.filter(e => has(e.id)).map(e => `<li><b>${esc(e.name)}</b> — ${esc(e.facts.join(' '))}</li>`).join('');
-  const wit = WITNESSES.map(w => `<p><b>${esc(w.name)}</b> (siège ${esc(w.seat)}) : ${ST.talk[w.id].map(i => esc(w.qa[i].a)).join(' ')}</p>`).join('');
+  ST.talk.ctl = ST.talk.ctl || [];
+  const wit = [...WITNESSES, CONTROLLER].filter(w => ST.talk[w.id].length).map(w => `<p><b>${esc(w.name)}</b> (siège ${esc(w.seat)}) : ${ST.talk[w.id].map(i => esc(w.qa[i].a)).join(' ')}</p>`).join('');
   return `<div class="report">
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div style="font:800 12px system-ui;letter-spacing:2px">BUREAU D'ENQUÊTE SUR LES ACCIDENTS — RAPPORT FINAL</div><span class="stamp">PUBLIÉ</span></div>
   <h1>Accident du ${esc(STORY.aircraft)} immatriculé ${esc(STORY.reg)}, vol ${esc(STORY.flight)}, survenu le ${esc(STORY.date)} dans le bois des Hauts (Capville)</h1>
@@ -995,7 +1029,7 @@ function reportHTML(){
   <h2>3. Facteurs contributifs</h2><ul>${pick('factors').map(x => `<li>${esc(x)}</li>`).join('')}</ul>
   <h2>4. Recommandations de sécurité</h2><ol>${pick('recos').map(x => `<li>${esc(x)}</li>`).join('')}</ol>
   <h2>5. Examen de l'épave</h2><ul>${evid}</ul>
-  <h2>6. Témoignages des survivants</h2>${wit}
+  <h2>6. Témoignages (survivants et contrôle aérien)</h2>${wit}
   <h2>7. Transcription du CVR (extraits)</h2><table class="doc" style="font:13px system-ui;color:#1b1b1b"><tr><th>Heure</th><th>Qui</th><th>Texte</th></tr>${cvrLines}</table>
   <h2>8. Évaluation de l'enquête</h2><p>Indices : ${Math.round(S.ev*100)} % · Transcription CVR : ${Math.round(S.cv*100)} % · Lecture FDR : ${Math.round(S.fd*100)} % · Conclusions : ${Math.round(S.rq*100)} %</p><p><b>Note globale : ${Math.round(S.tot*100)} / 100 — ${esc(S.grade)}</b></p>
   </div>`;
