@@ -366,7 +366,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
   <div id="pview"><canvas id="pvC"></canvas><div class="ld" id="pvLd">Chargement du modèle…</div><div class="pinfo" id="pvInfo"></div></div>
  </div>
  <div class="step" id="stMap">
-  <div><div id="mapTabs"><button data-map="arch">L'Archipel</button><button data-map="la">Los Angeles</button></div>
+  <div><div id="mapTabs"><button data-map="arch">L'Île</button><button data-map="la">Los Angeles</button></div>
    <div id="mapWrap"><canvas id="mapC" width="920" height="880"></canvas><div id="mapNote"><b id="mapNoteT"></b><button class="btn" id="mapLoad">Charger cette carte</button></div></div></div>
   <div><label>Point de départ</label><div id="sList2"></div></div>
  </div>
@@ -444,6 +444,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    ============================================================================ */
 const NEWS = [
   { date:'2026-12-26', title:'Avions en pièces, cratères, vraies vues cockpit, T.Flight X', body:"• Chaque avion est découpé en pièces (nez, fuselage, queue, dérive, stabilisateurs, ailes, moteurs, trains) qui peuvent se détacher.\n• Les trains sortent et rentrent vraiment.\n• Cratères, sillons et mottes de terre au crash, sol plus détaillé.\n• Vraies vues cockpit (737, C-212, DR400, Jodel) et cockpit générique pour les autres.\n• Joystick Thrustmaster T.Flight Hotas X reconnu, boutons modifiables dans Options.\n• Scénario « Yehma » et grandes chaînes de montagnes." },
+  { date:'2026-12-26', title:"Nouvelle carte : L'Île", body:"• Une seule petite île, plus légère : Capville au sud-est, les villages de Boisvert et Valfeuille.<br>• 3 aéroports : CAP (2 pistes), PIN, et la petite piste de La Clairière.<br>• Forêts tout autour des pistes : les arbres arrachent les bouts d'ailes, les moteurs, la dérive, et un fuselage dans les arbres, c'est le crash.<br>• Inverseurs de nouveau utilisables en vol." },
   { date:'2026-12-26', title:"L'Archipel, MD-80, Fokker 100, Dash 8 Q400 et pannes", body:"• Nouvelle carte par défaut : l'Archipel, 3 îles avec 2 grands aéroports (ARX, NRD), 4 aéroports (VLM, SRC, CPN, SUD) et 5 petites pistes (ALP, PLG, LGN, VGN, PTE). Los Angeles reste disponible dans le menu.\n• Nouveau menu : clique sur un avion pour voir son modèle 3D, puis Continuer pour choisir la carte et le départ.\n• Nouveaux avions : MD-80 (deux alarmes STALL), Fokker 100 et Dash 8 Q400.\n• Bouton PANNES : feu moteur, feu APU, dépressurisation, hydraulique, train bloqué, inverseur, panne surprise.\n• Bouton 870 (DC-9, DC-8, 737, MD-80) : la queue se détache, l'avion tombe à plat à 10 000 ft/min." },
   { date:'2026-12-26', title:'5 avions, trafic, ATC et nouvelles pannes', body:"• Au lancement, choisis ton avion : Boeing 737, DC-9, DC-8, Airbus A300 ou EMB-120 Brasilia, chacun avec ses vraies alarmes.\n• Horizon artificiel (ADI) entre la vitesse et l'altitude, manette des gaz plus fine.\n• Inverseurs de poussée utilisables en vol (un seul ou tous) : bouton REV.\n• Bouton ATC : demander le décollage ou l'atterrissage, déclarer un MAYDAY (feu moteur, hardover, panne moteur, APU, hydraulique, fumée…).\n• Trafic : avions qui atterrissent, décollent et attendent sur les pistes de LAX ; collision possible (scénario USAir 1493).\n• Panne 2574 : stabilisateur arraché, piqué violent et aile qui se détache.\n• Crashs avec survivants selon la violence de l'impact.", image:'' },
   { date:'2026-12-25', title:'Nouvelle carte : Los Angeles', body:"Vrai trait de côte, relief des Santa Monica Mountains, Hollywood Hills et San Gabriel, aéroports LAX, Burbank, Long Beach, Santa Monica et Van Nuys avec leurs vraies pistes, gratte-ciel de Downtown et Century City, autoroutes.\nInterface allégée, nouveaux crashs (l'avion se casse en morceaux), et bouton HARDOVER (gouverne de direction bloquée, comme le vol USAir 427). Choisis ton aéroport dans le menu ☰ → Aéroport de départ.", image:'' },
@@ -671,14 +672,14 @@ const NIGHT = { mats:[], pts:[], clouds:[] };   // ce qui change entre le jour e
 const sun = new THREE.DirectionalLight(0xfff3df, 2.4); sun.position.set(-30000, 50000, 20000); scene.add(sun);
 
 // ===================== CHOIX DE LA CARTE =====================
-// 'arch' = l'Archipel (3 îles, 11 terrains) · 'la' = Los Angeles. Le choix est gardé pour la session (changer de carte recharge la page).
+// 'arch' = L'Île (1 île, 3 aéroports) · 'la' = Los Angeles. Le choix est gardé pour la session (changer de carte recharge la page).
 const MAPID = (() => { try { const m = sessionStorage.getItem('skMap'); if (m === 'la' || m === 'arch') return m; } catch(e){} return 'arch'; })();
 // ===================== CARTE DE LOS ANGELES =====================
 // Côte : données réelles (OpenStreetMap, 10 m). Relief : sommets et chaînes réels (position + altitude).
 // Pistes : coordonnées réelles des seuils. Repère : x = est, z = sud (mètres), origine = LAX.
 const LON0 = -118.408, LAT0 = 33.9425, KX = Math.cos(LAT0*D2R)*111320, KZ = 110940;
 const ll = (lat, lon) => [ (lon-LON0)*KX, -(lat-LAT0)*KZ ];
-const MAP = {"X0": -50000, "X1": 42000, "Z0": -50000, "Z1": 38000, "N": 400};
+const MAP = MAPID === 'la' ? {"X0": -50000, "X1": 42000, "Z0": -50000, "Z1": 38000, "N": 400} : {"X0": -15000, "X1": 15000, "Z0": -13000, "Z1": 13000, "N": 300};
 // bruit (détails)
 function hash(x,y){ const s=Math.sin(x*127.1+y*311.7)*43758.5453; return s-Math.floor(s); }
 function vnoise(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
@@ -686,39 +687,20 @@ function vnoise(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi
 function fbm(x,y){ let a=0, f=1, s=0.5; for(let i=0;i<4;i++){ a+=vnoise(x*f,y*f)*s; f*=2.03; s*=.5; } return a; }
 const sstep = (a,b,x) => { const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
 const xz2ll = (x, z) => [LAT0 - z/KZ, LON0 + x/KX];
-// ---- l'Archipel : 3 îles dessinées à la main (centre, rayons, sommet) ----
-// chaînes de montagnes : [île, points de la ligne de crête, altitude, largeur]
-const RIDGES = [
-  { isle:0, pts:[[-27000,-17000],[-24000,-6000],[-21000,2000],[-18500,9000]], peak:2350, w:4200 },
-  { isle:0, pts:[[-31000,2000],[-27500,6000],[-25000,12000]], peak:1500, w:3000 },
-  { isle:1, pts:[[11000,-34500],[16500,-33000],[23000,-33500]], peak:1650, w:3000 },
-  { isle:2, pts:[[15500,24500],[21000,26500],[27000,25000]], peak:950, w:2300 },
-];
+// ---- L'Île : une seule petite île (≈ 21 × 16 km) : collines et une crête à l'ouest, grande plaine au sud-est pour Capville ----
 function segDist(x, z, a, b){ const dx = b[0]-a[0], dz = b[1]-a[1], t = clamp(((x-a[0])*dx + (z-a[1])*dz)/(dx*dx + dz*dz), 0, 1); return [Math.hypot(x - a[0] - dx*t, z - a[1] - dz*t), t]; }
-const ISLES = [
-  { name:'Île Majeure', cx:-20000, cz:0,      rx:21000, rz:25000, peak:1450, px:-23000, pz:-5000 },
-  { name:'Île du Nord', cx:17500,  cz:-30000, rx:15000, rz:12000, peak:880,  px:19000,  pz:-31000 },
-  { name:'Île du Sud',  cx:21000,  cz:20000,  rx:13500, rz:12500, peak:560,  px:23500,  pz:23500 },
-];
+const ISLES = [ { name:"L'Île", cx:0, cz:0, rx:10500, rz:8200 } ];
+const RIDGES = [ { pts:[[-8200,-4700],[-6600,-3700],[-5000,-2900],[-3600,-1600]], peak:940, w:1250 } ];
 function archH(x, z){
-  let best = -60;
-  const nC = fbm(x*1.1e-4 + 17, z*1.1e-4 - 9) - .5, nR = fbm(x*4.2e-4, z*4.2e-4);
-  for (const I of ISLES){
-    const d = Math.hypot((x-I.cx)/I.rx, (z-I.cz)/I.rz) + nC*.42, e = 1 - d;
-    let h;
-    if (e <= 0) h = -2 - 55*Math.min(1, -e*5);
-    else {
-      const pk = Math.hypot((x-I.px)/(I.rx*.55), (z-I.pz)/(I.rz*.55));
-      h = 3 + 55*sstep(0, .28, e) + I.peak*Math.pow(Math.max(0, 1-pk), 1.7)*(.55 + .8*nR) + 140*sstep(.25, .9, e)*nR;
-      for (const R of RIDGES){ if (ISLES[R.isle] !== I) continue; let d = 1e9;
-        for (let k = 0; k < R.pts.length-1; k++) d = Math.min(d, segDist(x, z, R.pts[k], R.pts[k+1])[0]);
-        if (d > R.w*2.2) continue;
-        const ridged = 1 - Math.abs(2*fbm(x*2.2e-4 + 5, z*2.2e-4 - 3) - 1), sharp = Math.exp(-Math.pow(d/R.w, 2)*(1.6 - .8*ridged));
-        h = Math.max(h, 30 + R.peak*sharp*(.62 + .55*ridged)*sstep(.02, .22, e)); }
-    }
-    best = Math.max(best, h);
-  }
-  return best;
+  const nC = fbm(x*2.2e-4 + 17, z*2.2e-4 - 9) - .5, nR = fbm(x*8e-4, z*8e-4);
+  const d = Math.hypot(x/10500, z/8200) + nC*.3, e = 1 - d;
+  if (e <= 0) return -2 - 45*Math.min(1, -e*6);
+  let h = 2 + 30*sstep(0, .16, e) + 110*sstep(.12, .75, e)*nR;
+  const pk = Math.hypot((x + 3200)/4300, (z + 1600)/3300); h += 420*Math.pow(Math.max(0, 1 - pk), 1.6)*(.6 + .7*nR);   // collines du centre-ouest
+  for (const R of RIDGES){ let dd = 1e9; for (let k = 0; k < R.pts.length-1; k++) dd = Math.min(dd, segDist(x, z, R.pts[k], R.pts[k+1])[0]);
+    if (dd < R.w*2.5){ const ridged = 1 - Math.abs(2*fbm(x*6e-4 + 5, z*6e-4 - 3) - 1); h = Math.max(h, 20 + R.peak*Math.exp(-Math.pow(dd/R.w, 2)*(1.5 - .7*ridged))*(.65 + .45*ridged)*sstep(.02, .2, e)); } }
+  const flat = sstep(3200, 6500, Math.hypot(x - 5200, z - 3000)); h = lerp(Math.min(h, 14 + 14*nR), h, flat);   // plaine de Capville
+  return h;
 }
 const HM = MAPID === 'la' ? (() => { const b = atob($('lamap').textContent.trim()), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new Int16Array(u.buffer); })()
   : (() => { const N = MAP.N, a = new Int16Array(N*N); for (let j=0;j<N;j++) for (let i=0;i<N;i++){ const x = MAP.X0 + (MAP.X1-MAP.X0)*i/(N-1), z = MAP.Z0 + (MAP.Z1-MAP.Z0)*j/(N-1); a[j*N+i] = Math.round(clamp(archH(x,z), -2000, 8000)*4); } return a; })();
@@ -740,19 +722,9 @@ const LA_AIRPORTS = [
 ];
 // Archipel : [x1, z1, x2, z2, largeur, suffixe (L/R/C pour le sens 1→2)] en mètres ; les numéros de piste sont calculés d'après le cap
 const ARCH_AIRPORTS = [
-  { code:'ARX', name:'Port-Archipel International', size:'big', town:'Port-Archipel', loc:[
-    [-9400, 3900, -5600, 4250, 60, 'L'], [-9200, 5250, -5800, 5560, 46, 'R'] ] },
-  { code:'NRD', name:'Nordia International', size:'big', town:'Nordia', loc:[
-    [11800, -22600, 15300, -24800, 60, ''], [14800, -20600, 16600, -23800, 46, ''] ] },
-  { code:'VLM', name:'Valmont', size:'mid', town:'Valmont', loc:[ [-31800, -19000, -29600, -17500, 45, ''] ] },
-  { code:'SRC', name:'Saint-Rocher', size:'mid', town:'Saint-Rocher', loc:[ [-30200, 14600, -28400, 16700, 45, ''] ] },
-  { code:'CPN', name:'Cap-Nord', size:'mid', town:'Cap-Nord', loc:[ [17600, -37400, 19700, -38200, 40, ''] ] },
-  { code:'SUD', name:'Sud-Régional', size:'mid', town:'Port-Sud', loc:[ [16400, 15400, 18500, 17600, 45, ''] ] },
-  { code:'ALP', name:'Altiport du Mont', size:'strip', loc:[ [-19800, -11000, -19000, -10650, 25, ''] ] },
-  { code:'PLG', name:'Plage-Sud', size:'strip', loc:[ [-17000, 20300, -16250, 20500, 23, ''] ] },
-  { code:'LGN', name:'Le Lagon', size:'strip', loc:[ [26200, -28200, 26900, -28750, 23, ''] ] },
-  { code:'VGN', name:'Les Vignes', size:'strip', loc:[ [21300, 21600, 22200, 21800, 23, ''] ] },
-  { code:'PTE', name:'La Pointe', size:'strip', loc:[ [29800, 17300, 30450, 17550, 23, ''] ] },
+  { code:'CAP', name:'Capville International', size:'big', town:'Capville', loc:[ [300, 3600, 3500, 3000, 60, 'L'], [400, 5050, 3400, 4480, 45, 'R'] ] },
+  { code:'PIN', name:'Les Pins', size:'mid', town:'Boisvert', loc:[ [-3200, -5600, -1300, -5000, 40, ''] ] },
+  { code:'CLR', name:'La Clairière', size:'strip', town:'Valfeuille', loc:[ [-7800, 1200, -7100, 1650, 23, ''] ] },
 ];
 if (MAPID !== 'la'){
   const opp = { L:'R', R:'L', C:'C', '':'' };
@@ -936,15 +908,14 @@ function glowTex(){ if (glowTex.t) return glowTex.t; const cv = document.createE
 }
 // ---- terrain ----
 // villes de l'Archipel : [nom, x, z, rayon, immeubles, h min, h max]
-const TOWNS = [ ['Port-Archipel', -2600, 3000, 3600, 170, 20, 150], ['Nordia', 20600, -19800, 2800, 110, 15, 95], ['Valmont', -28300, -14600, 1700, 45, 8, 35],
-  ['Saint-Rocher', -26000, 18200, 1800, 45, 8, 40], ['Cap-Nord', 21800, -35800, 1300, 30, 8, 30], ['Port-Sud', 20400, 12600, 2200, 60, 10, 55] ];
+const TOWNS = [ ['Capville', 6600, 2700, 2300, 230, 15, 150], ['Boisvert', -900, -6500, 600, 28, 5, 12], ['Valfeuille', -8500, 2800, 550, 24, 5, 11] ];
 const URB = MAPID !== 'la' ? TOWNS.map(([n,x,z,r]) => ({ x, z, r: r*1.6 })) : [ // [lat, lon, rayon m] : zones très urbanisées
   [34.051,-118.252,6000],[34.062,-118.33,7000],[33.96,-118.33,9000],[33.86,-118.25,9000],[33.78,-118.19,6000],[34.18,-118.40,10000],[34.15,-118.18,6000],[34.02,-118.45,4000],[33.95,-118.12,9000],[34.06,-118.10,7000],[34.22,-118.55,6000]
 ].map(([la,lo,r]) => { const [x,z]=ll(la,lo); return {x,z,r}; });
 function urban(x, z){ let u = 0; for (const c of URB){ const d = Math.hypot(x-c.x, z-c.z); u = Math.max(u, 1 - sstep(c.r*0.4, c.r*1.6, d)); } return u; }
 let terrainMesh;
 {
-  const SX = MAP.X1-MAP.X0, SZ = MAP.Z1-MAP.Z0, NS = 330, g = new THREE.PlaneGeometry(SX, SZ, NS, NS); g.rotateX(-Math.PI/2);
+  const SX = MAP.X1-MAP.X0, SZ = MAP.Z1-MAP.Z0, NS = MAPID === 'la' ? 330 : 280, g = new THREE.PlaneGeometry(SX, SZ, NS, NS); g.rotateX(-Math.PI/2);
   const p = g.attributes.position, col = new Float32Array(p.count*3), mix = new Float32Array(p.count*3), c = new THREE.Color();
   const cx = (MAP.X0+MAP.X1)/2, cz = (MAP.Z0+MAP.Z1)/2;
   const H = new Float32Array(p.count);
@@ -1141,7 +1112,7 @@ function hitBuilding(x, y, z, pad){ const l = BGRID.get(Math.floor(x/250)+','+Ma
   }
   im.count=k; scene.add(im);
   // étalement urbain : petits bâtiments bas partout dans le bassin
-  const NS = 9000, sp = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({color:0xffffff}), NS); let s=0;
+  const NS = MAPID === 'la' ? 9000 : 2600, sp = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({color:0xffffff}), NS); let s=0;
   for (let t=0; t<NS*5 && s<NS; t++){
     const x = MAP.X0 + Math.random()*(MAP.X1-MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1-MAP.Z0), u = urban(x,z), h = baseH(x,z);
     if (Math.random() > u*0.9+0.05 || h < 2 || h > 450) continue;
@@ -1164,15 +1135,96 @@ function hitBuilding(x, y, z, pad){ const l = BGRID.get(Math.floor(x/250)+','+Ma
   const dome=new THREE.Mesh(new THREE.SphereGeometry(10,16,8,0,Math.PI*2,0,Math.PI/2), new THREE.MeshStandardMaterial({color:0x2d3a36, metalness:.7, roughness:.3})); dome.position.set(gx,gy+12,gz); scene.add(dome);
   }
 }
-// ---- végétation des collines ----
+// ---- forêts : beaucoup d'arbres autour des pistes, on peut les toucher ----
+const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:null, felled:[], nRing:0 };
 {
-  const N=3500, cone=new THREE.ConeGeometry(5,12,5); cone.translate(0,6,0);
-  const im=new THREE.InstancedMesh(cone, new THREE.MeshLambertMaterial({color:0x4a5a30}), N), M=new THREE.Matrix4(); let k=0;
-  for (let i=0;i<N*6 && k<N;i++){ const x=MAP.X0+Math.random()*(MAP.X1-MAP.X0), z=MAP.Z0+Math.random()*(MAP.Z1-MAP.Z0), h=baseH(x,z);
-    if (h<60||h>1700||urban(x,z)>0.5||airportMask(x,z)[0]>0) continue;
-    const s=.8+Math.random(); M.compose(new THREE.Vector3(x,h-1,z), new THREE.Quaternion(), new THREE.Vector3(s,s,s)); im.setMatrixAt(k++,M); }
-  im.count=k; scene.add(im);
+  const MAXT = MAPID === 'la' ? 3500 : 16000, X = new Float32Array(MAXT), Z = new Float32Array(MAXT), Y = new Float32Array(MAXT), Hh = new Float32Array(MAXT), Rr = new Float32Array(MAXT);
+  let n = 0;
+  // zone dégagée autour de chaque piste (latérale selon la taille du terrain), et dans l'axe au-delà des seuils
+  const clearOf = (x, z) => { for (const r of RUNWAYS){ const [a, l] = rwyLocal(r, x, z), big = r.ap.size === 'big', side = r.w/2 + (big ? 110 : r.ap.size === 'mid' ? 55 : 22), ext = big ? 240 : 120;
+      if (a > -ext && a < r.len + ext && Math.abs(l) < side) return false;
+      if ((a < -ext || a > r.len + ext) && Math.abs(l) < side*.6 && (a > -ext - 260 && a < r.len + ext + 260)) return false; }   // dégagement court dans l'axe : les arbres arrivent vite sous l'approche
+    for (const A of APRONS){ const dx = x-A.x, dz = z-A.z, a = dx*A.ux + dz*A.uz, l = -dx*A.uz + dz*A.ux; if (Math.abs(a) < A.len/2 + 80 && Math.abs(l) < A.wid/2 + 80) return false; }
+    return true; };
+  const okGround = (x, z) => { const h = terrainH(x, z); return h > 4 && h < 900 && urban(x, z) < .35 && clearOf(x, z) && !hitBuilding(x, 1, z, 6); };
+  const add = (x, z) => { if (n >= MAXT || !okGround(x, z)) return false; X[n] = x; Z[n] = z; Y[n] = terrainH(x, z) - .5; const s = .75 + Math.random()*.6; Hh[n] = 15*s + Math.random()*5; Rr[n] = 3.2*s; n++; return true; };
+  if (MAPID !== 'la'){
+    // 1) ceinture de forêt autour de chaque piste (toujours affichée : c'est là qu'on touche les arbres)
+    for (const r of RUNWAYS){ const big = r.ap.size === 'big', side = r.w/2 + (big ? 110 : r.ap.size === 'mid' ? 55 : 22), nx = -r.uz, nz = r.ux;
+      for (let k = 0; k < (big ? 1800 : 1300); k++){
+        const a = -900 + Math.random()*(r.len + 1800), l = (Math.random() < .5 ? -1 : 1)*(side + Math.pow(Math.random(), 1.4)*650);
+        add(r.x1 + r.ux*a + nx*l, r.z1 + r.uz*a + nz*l); }
+      for (let k = 0; k < 500; k++){ const end = Math.random() < .5, a = end ? r.len + 380 + Math.random()*1400 : -380 - Math.random()*1400, l = (Math.random() - .5)*700;   // sous les approches
+        add(r.x1 + r.ux*a + nx*l, r.z1 + r.uz*a + nz*l); } }
+    TREES.nRing = n;
+    // 2) forêts de l'île (taches de bruit), plus denses sur les collines
+    for (let t = 0; t < 140000 && n < MAXT; t++){ const x = MAP.X0 + Math.random()*(MAP.X1 - MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1 - MAP.Z0);
+      if (fbm(x*6e-4 + 3, z*6e-4 + 11) < .5) continue; add(x, z); }
+  } else {
+    for (let i = 0; i < MAXT*6 && n < MAXT; i++){ const x = MAP.X0 + Math.random()*(MAP.X1 - MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1 - MAP.Z0), h = baseH(x, z);
+      if (h < 60 || h > 1700 || urban(x, z) > .5 || airportMask(x, z)[0] > 0) continue; add(x, z); }
+  }
+  Object.assign(TREES, { n, x:X, z:Z, y:Y, h:Hh, r:Rr });
+  for (let i = 0; i < n; i++){ const k = Math.floor(X[i]/40) + ',' + Math.floor(Z[i]/40); let a = TREES.grid.get(k); if (!a) TREES.grid.set(k, a = []); a.push(i); }
+  // un arbre = tronc + feuillage (sapins et feuillus), couleurs par sommet
+  const mkTree = (broad) => { const tr = new THREE.CylinderGeometry(.18, .26, .35, 5).translate(0, .175, 0), cr = broad ? new THREE.IcosahedronGeometry(.36, 0).scale(1, 1.15, 1).translate(0, .62, 0) : new THREE.ConeGeometry(.3, .78, 6).translate(0, .6, 0);
+    const parts = [[tr.toNonIndexed(), [.33, .24, .16]], [cr.toNonIndexed(), broad ? [.27, .42, .2] : [.18, .34, .2]]], P = [], C = [];
+    for (const [g, col] of parts){ P.push(...g.attributes.position.array); for (let i = 0; i < g.attributes.position.count; i++) C.push(...col); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; };
+  const mat = new THREE.MeshLambertMaterial({ vertexColors:true });
+  const geos = [mkTree(false), mkTree(true)], ims = geos.map(g => new THREE.InstancedMesh(g, mat, n)), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(), cnt = [0, 0];
+  TREES.slot = new Int32Array(n); TREES.kind = new Uint8Array(n);
+  for (let i = 0; i < n; i++){ const k = (TREES.y[i] > 250 || Math.random() < .45) ? 0 : 1, j = cnt[k]++; TREES.slot[i] = j; TREES.kind[i] = k;
+    Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random()*6.28); M.compose(new THREE.Vector3(X[i], Y[i], Z[i]), Q, new THREE.Vector3(Hh[i]*.85, Hh[i], Hh[i]*.85)); ims[k].setMatrixAt(j, M);
+    const v = .8 + Math.random()*.4; c.setRGB(v, v*(.95 + Math.random()*.1), v); ims[k].setColorAt(j, c); }
+  ims.forEach((im, k) => { im.count = cnt[k]; im.frustumCulled = false; scene.add(im); });
+  TREES.ims = ims; TREES.full = cnt.slice();
 }
+// arbre touché à la position (x, y, z) ? (rayon de la couronne + marge)
+function treeHit(x, y, z, pad){
+  const gx = Math.floor(x/40), gz = Math.floor(z/40);
+  for (let i = gx-1; i <= gx+1; i++) for (let j = gz-1; j <= gz+1; j++){ const a = TREES.grid.get(i + ',' + j); if (!a) continue;
+    for (const t of a){ if (TREES.h[t] <= 0) continue; const dx = x - TREES.x[t], dz = z - TREES.z[t], rr = TREES.r[t] + pad;
+      if (dx*dx + dz*dz < rr*rr && y < TREES.y[t] + TREES.h[t] && y > TREES.y[t] - 2) return t; } }
+  return -1;
+}
+function fellTree(t){
+  const k = TREES.kind[t], im = TREES.ims[k], M = new THREE.Matrix4(); TREES.felled.push([t, TREES.h[t]]);
+  const p = new THREE.Vector3(TREES.x[t], TREES.y[t] + TREES.h[t]*.6, TREES.z[t]);
+  M.compose(new THREE.Vector3(TREES.x[t], TREES.y[t], TREES.z[t]), new THREE.Quaternion().setFromEuler(new THREE.Euler(1.45, Math.random()*6, 0)), new THREE.Vector3(TREES.h[t]*.85, TREES.h[t], TREES.h[t]*.85));
+  im.setMatrixAt(TREES.slot[t], M); im.instanceMatrix.needsUpdate = true; TREES.h[t] = 0;   // l'arbre tombe
+  for (let i = 0; i < 6; i++) particle(smokeTex, p.clone(), new THREE.Vector3((Math.random()-.5)*8, 3 + Math.random()*4, (Math.random()-.5)*8), 1.6, 3, 10, false, .5, .6, .5);
+}
+function restoreTrees(){
+  if (!TREES.felled.length) return; const M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+  for (const [t, h] of TREES.felled){ TREES.h[t] = h; Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random()*6.28); M.compose(new THREE.Vector3(TREES.x[t], TREES.y[t], TREES.z[t]), Q, new THREE.Vector3(h*.85, h, h*.85)); TREES.ims[TREES.kind[t]].setMatrixAt(TREES.slot[t], M); }
+  TREES.ims.forEach(im => im.instanceMatrix.needsUpdate = true); TREES.felled.length = 0;
+}
+// l'avion dans les arbres : bouts d'ailes, moteurs, dérive arrachés ; le fuselage à grande vitesse = crash
+const _tv = new THREE.Vector3();
+function treeStrike(){
+  if (F.crashed || !TREES.n || !dims) return;
+  if (F.pos.y - Math.max(terrainH(F.pos.x, F.pos.z), 0) > 45) return;
+  const L = dims.len, B = dims.span, H = dims.h, kt = F.ias;
+  const pts = [ ['wingOutL', -B*.47, -H*.05, L*.06], ['wingOutR', B*.47, -H*.05, L*.06], ['engL', -B*.3, -H*.28, -L*.04], ['engR', B*.3, -H*.28, -L*.04],
+    ['nose', 0, -H*.1, -L*.48], ['belly', 0, -H*.3, 0], ['fin', 0, H*.55, L*.44] ];
+  for (const [k, x, y, z] of pts){
+    if (/wing/.test(k) && S.lost.has(k)) continue;
+    _tv.set(x, y, z).applyQuaternion(F.q).add(F.pos);
+    const t = treeHit(_tv.x, _tv.y, _tv.z, k === 'belly' || k === 'nose' ? H*.2 : .5); if (t < 0) continue;
+    fellTree(t); shakeT = Math.max(shakeT, .5); rumble(.7, 200);
+    const slow = f => { S.vx *= f; S.vy *= f; S.vz *= f; };
+    if (k === 'nose' || k === 'belly'){
+      if (kt > 60 && !F.onGround) return crash(`Collision avec des arbres à ${Math.round(kt)} kt`, { type:'trees' });
+      if (kt > 60 && F.onGround){ if (!F.slide) startSlide(`Sortie de piste dans la forêt à ${Math.round(kt)} kt`, false); return; }
+      slow(.75); msg('L’avion fauche un arbre'); continue; }
+    if (k === 'fin'){ if (!S.lost.has('fin')){ separateFin(); msg('Dérive arrachée par un arbre'); } slow(.97); continue; }
+    if (/^eng/.test(k)){ const side = k === 'engL' ? -1 : 1, ei = J.engs.findIndex(e => Math.sign(e.y) === side); if (ei >= 0 && F.eng[ei] && F.eng[ei].run && Math.random() < .6){ F.eng[ei].run = false; F.eng[ei].fire = Math.random() < .5; msg('Moteur ' + (side < 0 ? 'gauche' : 'droit') + ' touché par un arbre'); } slow(.96); continue; }
+    if (detachPart(k, { up:3, spin:4, burn:6 })) msg((k === 'wingOutL' ? 'Bout d’aile gauche' : 'Bout d’aile droit') + ' arraché par un arbre'); else S.lost.add(k);
+    slow(.95);
+  }
+}
+
 // ---- nuages ----
 {
   const cv=document.createElement('canvas'); cv.width=cv.height=128; const g=cv.getContext('2d');
@@ -1240,16 +1292,17 @@ function finalStart(r, fromN1, d, label, extra){   // en finale de la piste r, �
 }
 if (MAPID !== 'la'){
   for (const ap of AIRPORTS){ const r = RUNWAYS.find(r => r.ap === ap); STARTS.push(Object.assign(rwyStart(ap.code, r.n1), { ap })); if (ap.size === 'big') STARTS.push(Object.assign(rwyStart(ap.code, r.n2), { ap })); }
-  const arx = RUNWAYS.find(r => r.ap.code === 'ARX'), nrd = RUNWAYS.find(r => r.ap.code === 'NRD');
-  STARTS.push(finalStart(arx, false, 10000, `En finale ARX ${arx.n2} (10 km)`, { ap:arx.ap }));   // par la mer : à l'ouest il y a la chaîne de montagnes
-  STARTS.push(finalStart(nrd, true, 9000, `En finale NRD ${nrd.n1} (9 km)`, { ap:nrd.ap }));
-  const arx2 = RUNWAYS.filter(r => r.ap.code === 'ARX')[1];
-  STARTS.push(finalStart(arx2, false, 6000, `Scénario USAir 1493 : finale ARX ${arx2.n2}, un avion attend sur la piste`, { ap:arx.ap, scenario:'1493' }));
-  STARTS.push({ x:-14000, z:-2000, y:1500, psi: Math.atan2(-1, 0.1), air:true, label:"En vol au-dessus de l'Île Majeure (5000 ft)" });
-  STARTS.push({ x:-11000, z:-6000, y:1600, psi: Math.PI/2, air:true, scenario:'cfit', label:'Scénario « Yehma » : approche dans le brouillard, pilote automatique engagé, droit sur la montagne' });
-  STARTS.push(Object.assign(rwyStart('ARX', arx.n1), { ap:arx.ap, scenario:'spanair', label:`Scénario Spanair 5022 : ARX ${arx.n1}, décollage volets rentrés, alarme en panne` }));
-  STARTS.push(Object.assign(rwyStart('ARX', arx.n2), { ap:arx.ap, scenario:'usair405', label:`Scénario USAir 405 : ARX ${arx.n2}, givre sur les ailes` }));
-  STARTS.push({ x:0, z:-9000, y:2400, psi: Math.atan2(-0.6, 0.8), air:true, label:'En vol entre les îles (8000 ft)' });
+  const arx = RUNWAYS.find(r => r.ap.code === 'CAP'), nrd = RUNWAYS.find(r => r.ap.code === 'PIN'), clr = RUNWAYS.find(r => r.ap.code === 'CLR');
+  STARTS.push(finalStart(arx, false, 10000, `En finale CAP ${arx.n2} (10 km, au-dessus de Capville)`, { ap:arx.ap }));
+  STARTS.push(finalStart(nrd, true, 8000, `En finale PIN ${nrd.n1} (8 km)`, { ap:nrd.ap }));
+  STARTS.push(finalStart(clr, false, 5000, `En finale CLR ${clr.n2} (5 km) : petite piste dans la forêt`, { ap:clr.ap }));
+  const arx2 = RUNWAYS.filter(r => r.ap.code === 'CAP')[1];
+  STARTS.push(finalStart(arx2, false, 6000, `Scénario USAir 1493 : finale CAP ${arx2.n2}, un avion attend sur la piste`, { ap:arx.ap, scenario:'1493' }));
+  STARTS.push({ x:-1000, z:-1500, y:900, psi: Math.atan2(-1, 0.1), air:true, label:"En vol au-dessus de l'île (3000 ft)" });
+  STARTS.push({ x:-14300, z:-3700, y:700, psi: -Math.PI/2, air:true, scenario:'cfit', label:'Scénario « Yehma » : approche dans le brouillard, pilote automatique engagé, droit sur la crête' });
+  STARTS.push(Object.assign(rwyStart('CAP', arx.n1), { ap:arx.ap, scenario:'spanair', label:`Scénario Spanair 5022 : CAP ${arx.n1}, décollage volets rentrés, alarme en panne` }));
+  STARTS.push(Object.assign(rwyStart('CAP', arx.n2), { ap:arx.ap, scenario:'usair405', label:`Scénario USAir 405 : CAP ${arx.n2}, givre sur les ailes` }));
+  STARTS.push({ x:12500, z:-10000, y:1800, psi: Math.atan2(0.8, 0.6), air:true, label:"En vol au large, vers l'île (6000 ft)" });
 }
 if (MAPID === 'la') { // départ en vol : finale de la piste 25L de LAX (10 km, 3°)
   const r = RUNWAYS.find(r=>r.n2==='25L'), d=10000;
@@ -1324,9 +1377,9 @@ function scenarioWeather(){
 }
 function startCfit(){
   if (START.scenario !== 'cfit' || !S) return;
-  apEngage(); AP.at = true; AP.hdg = 270; AP.alt = 3600; AP.spd = 210; AP.locked = true; apSync(); msg('Brouillard épais · pilote automatique engagé (HDG 270, ALT 3600)');
+  apEngage(); AP.at = true; AP.hdg = 90; AP.alt = 2300; AP.spd = 200; AP.locked = true; apSync(); msg('Brouillard épais · pilote automatique engagé (HDG 090, ALT 2300)');
 }
-function resetFlight(){ clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
+function resetFlight(){ restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
   if (F.crashed) return;
   if (/immeuble/.test(why)) opts.building = true;
@@ -1787,6 +1840,7 @@ function step(dt){
   if (res && (res.type === 'tailoff' || res.type === 'slide')) return startSlide(res.reason, res.type === 'tailoff');
   if (res) return crash(res.reason, { type:res.type, part:res.part });
   if (!F.onGround && hitBuilding(F.pos.x, F.pos.y, F.pos.z, dims.span*.3)) return crash('Collision avec un immeuble.');
+  treeStrike();
 }
 const PH_KEYS = ['x','y','h','vx','vy','vz','qw','qx','qy','qz','wp','wq','wr','el','ai','ru','trim'], phSnap = new Float64Array(17);
 // glissade après une collision au sol (USAir 1493)
@@ -1821,6 +1875,7 @@ function slideStep(dt){
     if (Math.random() < dt*(30 + nv)){ const p = F.pos.clone().add(new THREE.Vector3(0,.8,0)).addScaledVector(fwdOf(F.q), -dims.len*(s.tail ? .22 : 0) + (Math.random()-.5)*dims.len*.4);
       particle(Math.random()<.35 ? fireTex : smokeTex, p, new THREE.Vector3(0,3,0), 2, 7, 35, Math.random()<.35, .7, .5, 1.3); }
     if (hitBuilding(F.pos.x, F.pos.y + 3, F.pos.z, dims.span*.25)) return crash(s.why + ' Puis l’avion a percuté un bâtiment.', { collision:true, slide:true, kt:s.kt });
+    { const t = treeHit(F.pos.x, F.pos.y + 3, F.pos.z, dims.h*.25); if (t >= 0){ fellTree(t); F.vel.multiplyScalar(nv > 25 ? .8 : .6); if (nv > 25 && Math.random() < .35) for (const k of ['wingOutL','wingOutR']) if (!S.lost.has(k) && Math.random() < .5) detachPart(k, { quiet:true, up:2, spin:3, burn:8 }); } }
     if (terrainH(F.pos.x, F.pos.z) < -0.5) return crash(s.why + ' L’avion a fini dans l’eau.', { slide:true, kt:s.kt, type:'water' });
     if (nv < 1.2) return crash(s.why + (s.tail ? ' L’avion s’est arrêté après avoir glissé et tourné sur lui-même.' : ' L’avion s’est arrêté sur le ventre.'), { slide:true, kt: s.tail ? s.kt : s.kt*.6 });
     return;
@@ -2115,8 +2170,7 @@ function toggleRev(ids){
   // verrou comme sur un vrai avion : les inverseurs ne sortent qu'au sol (train comprimé) et manettes au ralenti.
   // En vol, seule une panne (Lauda Air 004 ou « inverseur qui sort tout seul ») peut les sortir. On peut toujours les rentrer.
   const out = ids.some(i => F.eng[i] && !F.eng[i].rev);
-  if (out && !F.onGround){ msg('Inverseurs verrouillés en vol'); sfx.tone(120,.15,'square',.2); return; }
-  if (out && F.eng.some((e, i) => ids.includes(i) && e.lever > .3)){ msg('Réduis les gaz au ralenti avant de sortir les inverseurs'); return; }
+  if (out && !F.onGround) msg('Inverseur sorti en vol !');
   ids.forEach(i => { const e=F.eng[i]; if(!e) return; e.rev = !e.rev; if (!e.rev) e.revFail = false; }); sfx.tone(F.onGround?220:120,.15,'square',.25); syncTQ(); }
 $('fs1').onclick = () => toggleEng([0,2]); $('fs2').onclick = () => toggleEng([1,3]);
 function toggleEng(ids){ ids.forEach(i => { const e=F.eng[i]; if(!e) return; e.run = !e.run; if (e.run) e.fire = false; }); sfx.tone(180,.06,'square',.25); syncTQ(); }
@@ -2183,6 +2237,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { ctl.kb[e.key.toLowerCase()] = false; });
 
 /* manette (Gamepad API) */
+let padHeld = null;
 let padCfg = Object.assign({thrAx:-1, rudAx:-1, thrInv:true, btn:null, preset:''}, JSON.parse(localStorage.getItem('sl3d_pad')||'{}'));
 if (padCfg.v !== 2 && padCfg.v !== 3){ padCfg.preset = ''; padCfg.v = 3; }
 if (padCfg.v === 2){ padCfg.v = 3; if (padCfg.preset === 'tflight' && padCfg.btn){ padCfg.btn[7] = 'gear'; padCfg.btn[1] = 'rev'; } }   // bouton 8 du T.Flight = sortir / rentrer le train   // anciens réglages (gaz sur la torsion du manche) : on refait la détection
@@ -2233,8 +2288,12 @@ function pollPad(dt){
     let t = (p.axes[padCfg.thrAx] + 1)/2; if (padCfg.thrInv) t = 1-t;
     if (padThrLast === null || Math.abs(t - padThrLast) > 0.02){ padThrLast = t; F.eng.forEach(e=>e.lever = clamp(t,0,1)); syncTQ(); }
   }
-  const b = p.buttons.map(x=>x.pressed), pr = padPrev.b || [];
-  const edge = i => b[i] && !pr[i];
+  const b = p.buttons.map(x=>x.pressed), pr = padPrev.b || b;   // 1re lecture : pas d'appui détecté
+  // boutons « collés » (toujours appuyés, comme 7 et 8 de certains T.Flight sous Firefox) : on les ignore
+  padHeld = padHeld || []; b.forEach((x, i) => { padHeld[i] = (padHeld[i] || 0)*Math.exp(-dt/8) + (x ? dt : 0); });
+  const stuck = i => padHeld[i] > 3.5 && !padCfg.btn?.[i]?.startsWith?.('brake') && !['brake','thrUp','thrDn'].includes((padCfg.btn || {})[i]);
+  if (padCal && padCal.t < .7) padCal.stuckAt = b.slice();
+  const edge = i => b[i] && !pr[i] && !stuck(i) && !(padCal.stuckAt && padCal.stuckAt[i] && padHeld[i] > .5);
   if (padLearn){ const i = b.findIndex((x, k) => x && !pr[k]); if (i >= 0){ for (const k in padCfg.btn) if (padCfg.btn[k] === padLearn) delete padCfg.btn[k]; padCfg.btn[i] = padLearn; padLearn = null; savePad(); renderPadMap(); } padPrev = {b, axes:[...p.axes]}; return out; }
   const BM = padCfg.btn || PAD_PRESETS.standard.btn;
   out.brake = 0;
@@ -2254,7 +2313,7 @@ function pollPad(dt){
   padPrev = {b, axes:[...p.axes]};
   if ($('mOpt').classList.contains('on')) { $('oPadName').textContent = p.id + (pads.length > 1 ? ` (${pads.length} manettes branchées)` : '');
     $('oAxes').innerHTML = p.axes.map((a,i) => { const role = i===0?'roulis':i===1?'tangage':i===padCfg.thrAx?'gaz':i===padCfg.rudAx?'palonnier':''; return `<div style="display:flex;align-items:center;gap:6px"><span style="width:118px">axe ${i}${role?' · '+role:''}</span><span style="flex:1;height:8px;background:#0a141c;border-radius:4px;position:relative"><i style="position:absolute;left:${(a+1)*50}%;top:-2px;width:4px;height:12px;background:var(--acc);border-radius:2px"></i></span><span style="width:44px;text-align:right">${a.toFixed(2)}</span></div>`; }).join('')
-      + `<div style="margin-top:4px">Boutons appuyés : ${p.buttons.map((b,i)=>b.pressed?i+1:0).filter(Boolean).join(', ') || 'aucun'}</div>`; }
+      + `<div style="margin-top:4px">Boutons appuyés : ${p.buttons.map((b,i)=>b.pressed?i+1:0).filter(Boolean).join(', ') || 'aucun'}${padHeld && padHeld.some((h, i) => h > 3.5) ? ' · ignorés car toujours appuyés : ' + padHeld.map((h, i) => h > 3.5 ? i+1 : 0).filter(Boolean).join(', ') : ''}</div>`; }
   return out;
 }
 function savePad(){ localStorage.setItem('sl3d_pad', JSON.stringify(padCfg)); }
@@ -2991,12 +3050,12 @@ async function initTraffic(){
   const fromN1 = (r, name) => r.n1 === name;
   const te120 = await npcType(PLANES[4]);
   if (MAPID !== 'la'){
-    const arx = RUNWAYS.filter(r => r.ap.code === 'ARX'), nrd = RUNWAYS.filter(r => r.ap.code === 'NRD'), sc = START.scenario === '1493';
+    const arx = RUNWAYS.filter(r => r.ap.code === 'CAP'), nrd = RUNWAYS.filter(r => r.ap.code === 'PIN'), sc = START.scenario === '1493';
     addNpc(t737, 'arrive', arx[0], true);
     const skw = addNpc(sc ? te120 : tdc9, 'depart', arx[1], false, { holdForever: sc, holdS: sc ? 730 : 60, is1493:true }); if (sc) skw.call = 'SKW 5569';
-    const dep = addNpc(t737, 'depart', arx[0], true); if (START.ap && START.ap.code === 'ARX' && !START.air){ dep.state='gone'; dep.obj.visible=false; dep.timer=150; }
+    const dep = addNpc(t737, 'depart', arx[0], true); if (START.ap && START.ap.code === 'CAP' && !START.air){ dep.state='gone'; dep.obj.visible=false; dep.timer=150; }
     addNpc(tdc9, 'arrive', nrd[0], true); addNpc(t737, 'depart', nrd[0], true);
-    const A = APRONS.find(a => a.ap.code === 'ARX'), nx = -A.uz, nz = A.ux, ang = Math.atan2(-A.ux, -A.uz);
+    const A = APRONS.find(a => a.ap.code === 'CAP'), nx = -A.uz, nz = A.ux, ang = Math.atan2(-A.ux, -A.uz);
     [[-650,tdc9],[-300,t737],[50,tdc9],[400,t737],[700,te120]].forEach(([al,t]) => {
       const n = addNpc(t, 'parked', arx[0], true), lat = A.wid/2 - 200;
       n.obj.position.set(A.x + A.ux*al + nx*lat, A.elev + .2, A.z + A.uz*al + nz*lat); n.obj.rotation.set(0, ang - Math.PI/2, 0); });
@@ -3242,7 +3301,7 @@ function drawStartMap(){
   const c = $('mapC'), g = c.getContext('2d'), W = c.width, H = c.height;
   document.querySelectorAll('#mapTabs button').forEach(b => b.classList.toggle('on', b.dataset.map === mapSel));
   $('mapNote').style.display = mapSel === MAPID ? 'none' : 'flex';
-  $('mapNoteT').textContent = mapSel === 'la' ? 'Los Angeles : vrai trait de côte, LAX, Burbank, Long Beach, Santa Monica, Van Nuys.' : "L'Archipel : 3 îles, 2 grands aéroports, 4 aéroports et 5 petites pistes.";
+  $('mapNoteT').textContent = mapSel === 'la' ? 'Los Angeles : vrai trait de côte, LAX, Burbank, Long Beach, Santa Monica, Van Nuys.' : "L'Île : une petite île avec Capville (grande ville au sud-est), deux villages, trois aéroports entourés de forêt (CAP, PIN, CLR). Attention aux arbres !";
   $('sList2').style.opacity = mapSel === MAPID ? 1 : .35;
   if (!mapImg){
     const N = MAP.N, im = g.createImageData(N, N);
@@ -3454,8 +3513,8 @@ $('bOpt').addEventListener('click', () => { $('oQual').value = QUAL.mode; });
 /* ============================ QUALITÉ GRAPHIQUE (auto selon la fluidité) ============================ */
 const QUAL = { mode: localStorage.getItem('sl3d_qual') || 'auto', lvl: 2, fps: 60, acc: 0, n: 0, t: 0, low: 0 };
 function applyQual(l){
+  if (TREES.ims) TREES.ims.forEach((im, k) => { im.count = l >= 2 ? TREES.full[k] : Math.round(TREES.full[k]*(l === 1 ? .7 : .45)); });
   QUAL.lvl = l; renderer.setPixelRatio(l >= 2 ? Math.min(devicePixelRatio, 1.75) : l === 1 ? Math.min(devicePixelRatio, 1) : .7);
-  camera.far = l >= 2 ? 160000 : l === 1 ? 90000 : 50000; camera.updateProjectionMatrix();
   if (typeof layout === 'function') layout();
 }
 if (QUAL.mode !== 'auto') applyQual(+QUAL.mode);
