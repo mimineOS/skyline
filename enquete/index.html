@@ -110,7 +110,7 @@ input[type=text]{background:#0a131a;color:var(--txt);border:1px solid var(--line
 </div>
 <div id="cross"></div>
 <div id="prompt"></div>
-<div id="help">Clic sur l’écran : la vue suit la souris (Échap pour libérer) · ZQSD / WASD ou flèches : marcher · <b>E</b> ou clic : examiner · Maj : courir</div>
+<div id="help">Z / ↑ : avancer · S / ↓ : reculer · Q D / ← → : tourner en marchant · souris : regarder (clic sur l’écran, Échap pour libérer) · <b>E</b> : examiner · Maj : courir</div>
 <div id="toast"></div>
 <div id="joy"><i></i></div>
 <div id="mobile"><button id="mE">E</button></div>
@@ -685,14 +685,17 @@ canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.
 canvas.addEventListener('pointerup', e => { if (drag && drag.moved < 6 && mode === '3d' && !drag.first) examine(true); drag = null; });   // sans verrouillage (ex. bloqué par le navigateur), on peut toujours glisser pour regarder
 // joystick tactile
 const joy = { x:0, y:0, id:null }; const joyEl = $('joy');
-if (matchMedia('(pointer:coarse)').matches){ joyEl.style.display = 'block'; $('mobile').style.display = 'flex'; $('help').textContent = 'Joystick : avancer · glisser l’écran : regarder · E : examiner'; }
+if (matchMedia('(pointer:coarse)').matches){ joyEl.style.display = 'block'; $('mobile').style.display = 'flex'; $('help').textContent = 'Joystick : avancer et tourner · glisser l’écran : regarder · E : examiner'; }
 joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); });
 joyEl.addEventListener('pointermove', e => { if (e.pointerId !== joy.id) return; const r = joyEl.getBoundingClientRect(); joy.x = clamp((e.clientX - r.left - 60)/45, -1, 1); joy.y = clamp((e.clientY - r.top - 60)/45, -1, 1); joyEl.firstElementChild.style.transform = `translate(${joy.x*35}px,${joy.y*35}px)`; });
 joyEl.addEventListener('pointerup', () => { joy.id = null; joy.x = joy.y = 0; joyEl.firstElementChild.style.transform = ''; });
 $('mE').onclick = () => examine();
 let near = null;
 function updPlayer(dt){
-  const sp = (keys.shift ? 9 : 4.2)*dt, f = (keys.z || keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y, s = (keys.d || keys.arrowright ? 1 : 0) - (keys.q || keys.a || keys.arrowleft ? 1 : 0) + joy.x;
+  // Q/D (ou A/D, ←/→) : on tourne la tête ET la direction de marche en même temps, sans s'arrêter
+  const sp = (keys.shift ? 9 : 4.2)*dt, f = (keys.z || keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y, s = 0;
+  const turn = (keys.d || keys.arrowright ? 1 : 0) - (keys.q || keys.a || keys.arrowleft ? 1 : 0) + joy.x;
+  P.yaw -= turn*dt*1.9;
   // manette / joystick
   const pad = navigator.getGamepads ? [...navigator.getGamepads()].find(p => p) : null; let pf = 0, pt = 0;
   if (pad){ const dz = v => Math.abs(v) < .15 ? 0 : v; pt = dz(pad.axes[0] || 0); pf = -dz(pad.axes[1] || 0); if (pad.buttons[0]?.pressed && !updPlayer.b0) examine(); updPlayer.b0 = pad.buttons[0]?.pressed; }
