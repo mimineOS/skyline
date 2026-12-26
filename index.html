@@ -28,6 +28,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #f2574{position:absolute;left:84px;top:36px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80}
 #f870{position:absolute;left:84px;top:36px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
 #bFail{position:absolute;left:10px;top:58px;height:18px;padding:0 8px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,176,32,.55);background:rgba(40,28,6,.45);color:#ffc860}
+#bWx{position:absolute;left:10px;top:80px;height:18px;padding:0 8px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(58,214,255,.55);background:rgba(6,28,40,.45);color:#8fe3ff}
 #bFail.on{background:#b97a00;color:#fff}
 #fTam{position:absolute;left:66px;top:58px;height:18px;width:18px;padding:0;font-size:7px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(255,255,255,.35);display:none}
 #fTam.on{background:#d22a1e;color:#fff}
@@ -217,6 +218,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <button id="f611" title="Rupture en vol : queue, ailes et cockpit se détachent (China Airlines 611)">611</button>
  <div id="cvrDot" title="Enregistreur CVR actif (micro + alarmes)">● CVR</div>
  <button id="bFail" title="Déclencher une panne">PANNES</button>
+ <button id="bWx" title="Météo et état de la piste">MÉTÉO</button>
  <button id="fTam" title="?">·</button>
  <div id="annun">
   <div class="row"><div class="mw" id="mWarn">MASTER<br>WARNING</div><div class="mw c" id="mCaut">MASTER<br>CAUTION</div></div>
@@ -341,6 +343,19 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <p style="font-size:14px">Le CVR enregistre les 5 dernières minutes : les alarmes, les moteurs et ta voix au micro. Tu pourras le télécharger après un crash avec le FDR.</p>
  <p style="font-size:12px;color:var(--dim)">Le micro n'est demandé qu'une seule fois. Rien n'est envoyé : l'enregistrement reste sur ton appareil tant que tu ne le télécharges pas.</p>
  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="micYes" style="padding:9px 14px">Activer le micro</button><button id="micNo" style="padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Sans micro (alarmes seulement)</button></div></div></div>
+<div class="modal" id="mWx"><div class="box" style="width:min(520px,100%)"><h3>Météo <button data-close>✕</button></h3>
+ <div class="grid2">
+  <div><label>Temps</label><select id="oRain"><option value="0">Beau temps</option><option value="1">Pluie légère</option><option value="2">Forte pluie / orage</option><option value="3">Neige</option><option value="4">Pluie verglaçante</option></select></div>
+  <div><label>État de la piste</label><select id="oSurf"><option value="-1">Automatique (selon le temps)</option><option value="0">Sèche</option><option value="1">Mouillée</option><option value="2">Trempée (aquaplaning)</option><option value="3">Enneigée</option><option value="4">Verglacée</option></select></div>
+  <div><label>Vent venant du <span id="wxDirL" style="color:var(--acc)"></span></label><input type="range" id="oWDir" min="0" max="350" step="10"></div>
+  <div><label>Force du vent <span id="wxKtL" style="color:var(--acc)"></span></label><input type="range" id="oWKt" min="0" max="45" step="1"></div>
+ </div>
+ <label><input type="checkbox" id="oGust"> Rafales et turbulences</label>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="todB" id="oXwind">Vent de travers sur ma piste</button><button class="todB" id="oCalm">Vent calme</button><button class="todB" id="oStorm">Tempête</button><button class="todB" id="oClear">Beau temps</button></div>
+ <h4 style="margin:14px 0 4px">Trafic</h4>
+ <div><label>Avion sur la piste quand tu atterris</label><select id="oInc"><option value="0">Jamais</option><option value="0.25">Parfois</option><option value="0.6">Souvent</option></select></div>
+ <p id="wxSum" style="font-size:12px;color:var(--dim);margin-top:10px"></p>
+</div></div>
 <div class="modal" id="mFail"><div class="box"><h3>Pannes <button data-close>✕</button></h3><div id="failBody"></div></div></div>
 <div class="modal" id="mATC"><div class="box"><h3>Contrôle aérien <button data-close>✕</button></h3><div id="atcBody"></div></div></div>
 <!-- Choix de l'avion -->
@@ -370,16 +385,8 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <div class="grid2"><div><input type="range" id="oTod" min="0" max="24" step="0.25"></div>
   <div><select id="oTodRate"><option value="0">Heure fixe</option><option value="1">Temps réel</option><option value="60">1 minute = 1 heure</option><option value="600">Accéléré (×600)</option></select></div></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button data-tod="6.2" class="todB">Lever du soleil</button><button data-tod="13" class="todB">Midi</button><button data-tod="18.6" class="todB">Coucher</button><button data-tod="23" class="todB">Nuit</button></div>
- <h4 style="margin:16px 0 4px">Météo</h4>
- <div class="grid2">
-  <div><label>Vent venant du <span id="wxDirL" style="color:var(--acc)"></span></label><input type="range" id="oWDir" min="0" max="350" step="10"></div>
-  <div><label>Force du vent <span id="wxKtL" style="color:var(--acc)"></span></label><input type="range" id="oWKt" min="0" max="45" step="1"></div>
-  <div><label>Pluie</label><select id="oRain"><option value="0">Aucune</option><option value="1">Pluie légère (piste mouillée)</option><option value="2">Forte pluie (piste trempée)</option></select></div>
-  <div><label>Avions sur la piste (incursions)</label><select id="oInc"><option value="0">Jamais</option><option value="0.25">Parfois</option><option value="0.6">Souvent</option></select></div>
- </div>
- <label><input type="checkbox" id="oGust"> Rafales et turbulences</label>
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="todB" id="oXwind">Vent de travers sur ma piste</button><button class="todB" id="oCalm">Vent calme</button></div>
  <h4 style="margin:16px 0 4px">Écran et boîte noire</h4>
+ <div class="grid2"><div><label>Qualité graphique</label><select id="oQual"><option value="auto">Automatique (selon la fluidité)</option><option value="2">Haute</option><option value="1">Moyenne</option><option value="0">Basse (PC lent)</option></select></div><div id="oFps" style="font-size:12px;color:var(--dim);align-self:end"></div></div>
  <label><input type="checkbox" id="oPfdSwap"> PFD inversé (vitesse à droite, altitude à gauche)</label><br>
  <label><input type="checkbox" id="oMic"> Micro pour le CVR (voix enregistrée avec les alarmes)</label>
  <h4 style="margin:16px 0 4px">Manette / joystick</h4>
@@ -869,13 +876,14 @@ TEX.taxi = mkCanvasTex(128, 256, (g, W, H) => {
   g.fillStyle = '#d9b52f'; g.fillRect(3, 0, 3, H); g.fillRect(W-6, 0, 3, H); g.fillRect(9, 0, 2, H); g.fillRect(W-11, 0, 2, H);   // doubles bords
 });
 // matériau du terrain : couleurs + détails (rues, herbe, roche) mélangés par sommet
+const TERRAIN_U = { uSnow:{ value:0 } };
 function terrainMaterial(){
   const mat = new THREE.MeshLambertMaterial({ vertexColors:true });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.tCity = { value: TEX.city }; sh.uniforms.tGrass = { value: TEX.grass }; sh.uniforms.tRock = { value: TEX.rock };
+    sh.uniforms.uSnow = TERRAIN_U.uSnow; sh.uniforms.tCity = { value: TEX.city }; sh.uniforms.tGrass = { value: TEX.grass }; sh.uniforms.tRock = { value: TEX.rock };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aMix; varying vec3 vMix; varying vec3 vWp;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMix = aMix; vWp = (modelMatrix*vec4(position,1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tCity, tGrass, tRock; varying vec3 vMix; varying vec3 vWp;\nfloat dh(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }\nfloat dn(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.-2.*f); return mix(mix(dh(i), dh(i+vec2(1,0)), f.x), mix(dh(i+vec2(0,1)), dh(i+1.), f.x), f.y); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSnow; uniform sampler2D tCity, tGrass, tRock; varying vec3 vMix; varying vec3 vWp;\nfloat dh(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }\nfloat dn(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.-2.*f); return mix(mix(dh(i), dh(i+vec2(1,0)), f.x), mix(dh(i+vec2(0,1)), dh(i+1.), f.x), f.y); }')
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 gr = texture2D(tGrass, vWp.xz/70.).rgb * 1.22;
         vec3 rk = texture2D(tRock, vWp.xz/140.).rgb * 1.15;
@@ -897,6 +905,8 @@ function terrainMaterial(){
         col *= 1.+veg*.035*sin((vWp.x+vWp.z*.32)*.023+f0*3.)*exp(-dd/2000.);
         float far = smoothstep(9000., 26000., length(vWp - cameraPosition));
         col = mix(col, ct * 0.95, vMix.x * (0.92 - far*0.35));
+        if (uSnow > 0.){ float sn = uSnow*(1. - vMix.y*.55)*(1. - vMix.x*.45)*smoothstep(.2, .5, f2*.6 + f1*.4 + uSnow*.4);   // neige au sol
+          col = mix(col, vec3(.86,.89,.93)*(.92 + .08*f3), clamp(sn, 0., .92)); }
         diffuseColor.rgb = col;`);
   };
   return mat;
@@ -908,8 +918,8 @@ function glowTex(){ if (glowTex.t) return glowTex.t; const cv = document.createE
 {
   const g = new THREE.SphereGeometry(110000, 32, 16);
   const m = new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false, fog:false, vertexShader:`varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-   uniforms:{ uSun:{ value:new THREE.Vector3(0,1,0) }, uDay:{ value:1 } },
-   fragmentShader:`varying vec3 vP; uniform vec3 uSun; uniform float uDay;
+   uniforms:{ uSun:{ value:new THREE.Vector3(0,1,0) }, uDay:{ value:1 }, uOvc:{ value:0 }, uGray:{ value:new THREE.Color(.6,.62,.65) } },
+   fragmentShader:`varying vec3 vP; uniform vec3 uSun; uniform float uDay; uniform float uOvc; uniform vec3 uGray;
     float hs(vec3 q){ return fract(sin(dot(q, vec3(12.9898,78.233,37.719)))*43758.5453); }
     void main(){ float h = vP.y, sd = dot(vP, uSun), se = uSun.y;
       vec3 topD = vec3(.20,.45,.80), horD = vec3(.80,.85,.90), topN = vec3(.006,.012,.035), horN = vec3(.03,.05,.09);
@@ -920,6 +930,7 @@ function glowTex(){ if (glowTex.t) return glowTex.t; const cv = document.createE
       c += vec3(1.,.85,.6)*pow(max(sd,0.), 300.)*1.5*clamp(se*8.+.3,0.,1.) + vec3(1.,.9,.7)*smoothstep(.9994,.9997,sd)*clamp(se*10.+.5,0.,1.);   // soleil
       if (h > 0.){ vec3 q = floor(vP*420.); float st = step(.9978, hs(q)); c += vec3(.9,.92,1.)*st*(1.-uDay)*smoothstep(0.,.15,h)*(.4+.6*hs(q+1.)); }      // étoiles
       float md = dot(vP, -uSun); c += vec3(.85,.88,.95)*smoothstep(.99965,.9999,md)*(1.-uDay);   // lune
+      if (uOvc > 0.) c = mix(c, uGray*(h > 0. ? 1. - .25*clamp(h,0.,1.) : .9), uOvc);   // ciel couvert (pluie, neige)
       gl_FragColor = vec4(c, 1.); }`});
   const sky = new THREE.Mesh(g, m); sky.renderOrder=-1; scene.add(sky); NIGHT.sky = m;
 }
@@ -1530,9 +1541,11 @@ function phBody(n, dt, t, out){
     let je = Ue[0], gt = Ue[1]; const O = Math.hypot(je, gt) || 1; je /= O; gt /= O;
     const cm = Math.cos(lt), sm = Math.sin(lt), ne = je*cm - gt*sm, we = je*sm + gt*cm, Se = -we, Qe = ne;
     const vL = Le[0]*ne + Le[1]*we, vT = Le[0]*Se + Le[1]*Qe;
-    const wet = WX.rain, xt = paved ? .018 : .07, In = paved ? (wet ? (wet > 1 ? .24 : .34) : .55) : .28, ii = paved ? (wet ? (wet > 1 ? .5 : .65) : .9) : .55;   // piste mouillée : freinage et adhérence réduits
-    let Zs = -Xe*(xt + (B.main ? In*t.brake : 0))*Math.tanh(vL/.6), Ys = -Xe*ii*Math.tanh(vT/.35);
-    const si = Xe*(paved ? 1 : .7), ds = Math.hypot(Zs, Ys); if (ds > si && ds > 0){ Zs *= si/ds; Ys *= si/ds; }
+    const su = wxSurf(), FR = SURF[su], xt = paved ? FR.r : .07 + (su >= 3 ? .02 : 0), In = paved ? FR.b : .28*FR.g, ii = paved ? FR.l : .55*FR.g;   // piste mouillée, enneigée ou verglacée : freinage et adhérence réduits
+    if (paved && su === 2 && Math.hypot(n.vx, n.vy) > 62){ /* aquaplaning au-dessus de ~120 kt */ }
+    const aq = paved && wxSurf() === 2 ? clamp((Math.hypot(n.vx, n.vy) - 55)/15, 0, .7) : 0;   // aquaplaning : les roues flottent sur l'eau
+    let Zs = -Xe*(xt + (B.main ? In*t.brake*(1 - aq) : 0))*Math.tanh(vL/.6), Ys = -Xe*ii*(1 - aq)*Math.tanh(vT/.35);
+    const si = Xe*(paved ? Math.min(1, FR.l + .1) : .7), ds = Math.hypot(Zs, Ys); if (ds > si && ds > 0){ Zs *= si/ds; Ys *= si/ds; }
     const Gn = [ne*Zs + Se*Ys, we*Zs + Qe*Ys, Xe];
     Rw[0]+=Gn[0]; Rw[1]+=Gn[1]; Rw[2]+=Gn[2];
     Mg[0] += ee[1]*Gn[2] - ee[2]*Gn[1]; Mg[1] += ee[2]*Gn[0] - ee[0]*Gn[2]; Mg[2] += ee[0]*Gn[1] - ee[1]*Gn[0];
@@ -2156,7 +2169,8 @@ addEventListener('keyup', e => { ctl.kb[e.key.toLowerCase()] = false; });
 
 /* manette (Gamepad API) */
 let padCfg = Object.assign({thrAx:-1, rudAx:-1, thrInv:true, btn:null, preset:''}, JSON.parse(localStorage.getItem('sl3d_pad')||'{}'));
-if (padCfg.v !== 2){ padCfg.preset = ''; padCfg.v = 2; }   // anciens réglages (gaz sur la torsion du manche) : on refait la détection
+if (padCfg.v !== 2 && padCfg.v !== 3){ padCfg.preset = ''; padCfg.v = 3; }
+if (padCfg.v === 2){ padCfg.v = 3; if (padCfg.preset === 'tflight' && padCfg.btn){ padCfg.btn[7] = 'gear'; padCfg.btn[1] = 'rev'; } }   // bouton 8 du T.Flight = sortir / rentrer le train   // anciens réglages (gaz sur la torsion du manche) : on refait la détection
 // actions des boutons (remappables)
 const PAD_ACT = [
   ['brake', 'Freins (maintenir)'], ['gear', 'Train'], ['ap', 'Pilote automatique'], ['cam', 'Caméra'], ['flapUp', 'Volets −'], ['flapDn', 'Volets +'],
@@ -2164,7 +2178,7 @@ const PAD_ACT = [
   ['park', 'Frein de parc'], ['app', 'Approche auto (APP)'], ['thrUp', 'Gaz +'], ['thrDn', 'Gaz −'] ];
 const PAD_PRESETS = {
   // Thrustmaster T.Flight Hotas X : manche (axes 0/1), manette des gaz axe 2, palonnier = torsion du manche ou bascule (axe 5 ou 3), chapeau = vue
-  tflight: { name:'Thrustmaster T.Flight Hotas X', thrAx:3, rudAx:2, thrInv:true, btn:{ 0:'brake', 1:'gear', 2:'ap', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'sb', 7:'rev', 8:'pause', 9:'atc', 10:'warn', 11:'at' } },
+  tflight: { name:'Thrustmaster T.Flight Hotas X', thrAx:3, rudAx:2, thrInv:true, btn:{ 0:'brake', 1:'rev', 2:'ap', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'sb', 7:'gear', 8:'pause', 9:'atc', 10:'warn', 11:'at' } },
   standard: { name:'Manette standard', thrAx:-1, rudAx:-1, thrInv:true, btn:{ 0:'brake', 1:'gear', 2:'sb', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'rev', 7:'pause', 9:'pause', 12:'thrUp', 13:'thrDn' } } };
 let padLearn = null;   // action en attente d'un bouton
 let padPrev = [], padThrLast = null;
@@ -2831,7 +2845,7 @@ function drawPFD(){
   if (WX.kt > 0){ const e2 = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hd = ((-e2.y/D2R)%360+360)%360, rel = (WX.dir - hd)*D2R;
     g.save(); g.translate(sw ? 260 : 80, 24); g.rotate(rel + Math.PI); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0,-6); g.lineTo(0,6); g.moveTo(-3,2); g.lineTo(0,6); g.lineTo(3,2); g.stroke(); g.restore();
     g.fillStyle = '#fff'; g.font = 'bold 7px Arial'; g.textAlign = 'left'; g.fillText(String(Math.round(WX.dir)).padStart(3,'0') + '/' + Math.round(WX.kt) + (WX.gust ? 'G' : ''), sw ? 266 : 86, 27); }
-  if (WX.rain && F.onGround){ g.fillStyle = '#ffb020'; g.font = 'bold 7px Arial'; g.textAlign = 'center'; g.fillText(WX.rain > 1 ? 'PISTE TREMPÉE' : 'PISTE MOUILLÉE', 150, 106); }
+  const su = wxSurf(); if (su && (F.onGround || F.agl < 1000)){ g.fillStyle = su >= 3 ? '#ff7a6b' : '#ffb020'; g.font = 'bold 7px Arial'; g.textAlign = 'center'; g.fillText(SURF[su].n, 150, 106); }
   const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hdg = ((-e.y/D2R)%360+360)%360;
   const lev = F.eng.reduce((a,x)=>a+x.lever,0)/F.eng.length, rev = F.eng.some(x=>x.rev);
   g.font='bold 8px Arial'; g.textAlign='left';
@@ -3341,7 +3355,11 @@ $('fdrJson').onclick = () => fdrDownload(new Blob([JSON.stringify(fdrData(), nul
 $('fdrPng').onclick = () => $('fdrC').toBlob(b => b && fdrDownload(b, `fdr-${planeCfg.id}-${Date.now()}.png`), 'image/png');
 $('fdrCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(fdrData())); msg('JSON copié'); } catch(e){ msg('Copie impossible ici : télécharge le fichier'); } };
 /* ============================ MÉTÉO : vent, rafales, pluie, piste mouillée ============================ */
-const WX = Object.assign({ dir:270, kt:0, gust:false, rain:0, inc:0 }, (() => { try { return JSON.parse(localStorage.getItem('sl3d_wx') || '{}'); } catch(e){ return {}; } })());
+const WX = Object.assign({ dir:270, kt:0, gust:false, rain:0, surf:-1, inc:0 }, (() => { try { return JSON.parse(localStorage.getItem('sl3d_wx') || '{}'); } catch(e){ return {}; } })());
+// état de piste : r = roulement, b = freinage, l = adhérence latérale, g = herbe
+const SURF = [ { n:'', r:.018, b:.55, l:.9, g:1 }, { n:'PISTE MOUILLÉE', r:.02, b:.34, l:.65, g:.85 }, { n:'PISTE TREMPÉE', r:.026, b:.24, l:.5, g:.75 },
+  { n:'PISTE ENNEIGÉE', r:.035, b:.17, l:.38, g:.6 }, { n:'PISTE VERGLACÉE', r:.012, b:.07, l:.16, g:.45 } ];
+const wxSurf = () => WX.surf >= 0 ? WX.surf : [0, 1, 2, 3, 4][WX.rain] || 0;
 const saveWx = () => { try { localStorage.setItem('sl3d_wx', JSON.stringify(WX)); } catch(e){} };
 // vent en m/s dans le repère de la physique (x est, y nord, z haut), plus faible près du sol, avec rafales
 function windAt(n){
@@ -3354,54 +3372,88 @@ function windAt(n){
     up = (Math.max(6, WX.kt)*.045)*(Math.sin(t*1.9 + .7) + .6*Math.sin(t*5.3)) * clamp(agl/60, .15, 1); }
   return [-k*Math.sin(d), -k*Math.cos(d), up];
 }
-let rain = null, rainSnd = null;
+let rain = null, rainSnd = null, rainN = 0; const _cGray = new THREE.Color();
 function updRain(dt){
-  const on = WX.rain > 0 && camera;
+  const on = WX.rain > 0 && camera, snow = WX.rain === 3, N = QUAL.lvl >= 2 ? 5000 : QUAL.lvl === 1 ? 2800 : 1400;
+  if (rain && rainN !== N){ scene.remove(rain); if (rain.userData.pts) scene.remove(rain.userData.pts); rain.geometry.dispose(); rain = null; }
   if (on && !rain){
-    const N = 5000, pos = new Float32Array(N*6), g = new THREE.BufferGeometry();
+    const pos = new Float32Array(N*6), g = new THREE.BufferGeometry();
     for (let i=0;i<N;i++){ const x = (Math.random()-.5)*160, y = Math.random()*90, z = (Math.random()-.5)*160; pos.set([x,y,z,x,y-.9,z], i*6); }
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); rainN = N;
     rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color:0xaebccc, transparent:true, opacity:.35, depthWrite:false, fog:false }));
     rain.frustumCulled = false; scene.add(rain);
   }
-  if (rain) rain.visible = !!on;
+  if (on && !rain.userData.pts){ rain.userData.pts = new THREE.Points(rain.geometry, new THREE.PointsMaterial({ color:0xffffff, size:.16, transparent:true, opacity:.9, depthWrite:false, fog:false })); rain.userData.pts.frustumCulled = false; scene.add(rain.userData.pts); }
+  if (rain){ rain.visible = !!on && !snow; if (rain.userData.pts) rain.userData.pts.visible = !!on && snow; }
+  const ovc = [0, .6, .95, .92, .8][WX.rain] || 0; NIGHT.sky.uniforms.uOvc.value = ovc;
+  TERRAIN_U.uSnow.value += ((snow ? 1 : wxSurf() === 3 ? .7 : 0) - TERRAIN_U.uSnow.value)*Math.min(1, dt*.3 + (TERRAIN_U.uSnow.value === 0 ? 1 : 0)*(snow ? 1 : 0));
+  if (ovc){ sun.intensity *= 1 - .7*ovc; hemi.intensity *= 1 + .15*ovc; NIGHT.sky.uniforms.uGray.value.copy(scene.fog.color).lerp(_cGray.setRGB(.58*dayK + .05, .6*dayK + .06, .63*dayK + .08), .6); scene.fog.color.lerp(NIGHT.sky.uniforms.uGray.value, ovc*.8); for (const m of NIGHT.clouds) m.color.multiplyScalar(1 - .45*ovc); }
   if (AC && !rainSnd && on){ const src = AC.createBufferSource(); src.buffer = noiseBuf('pink'); src.loop = true; const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 900; const gg = AC.createGain(); gg.gain.value = 0; src.connect(f).connect(gg).connect(master); src.start(); rainSnd = gg; }
-  if (rainSnd) rainSnd.gain.value = on && !F.crashed ? (WX.rain > 1 ? .22 : .1)*(CAMS[camMode] === 'Cockpit' ? 1 : .6) : 0;
-  if (!on) return;
-  // gouttes autour de la caméra, poussées par le vent et par la vitesse de l'avion
-  const a = rain.geometry.attributes.position, P = a.array, cp = camera.position, fall = (WX.rain > 1 ? 11 : 8)*dt;
+  if (rainSnd) rainSnd.gain.value = on && !snow && !F.crashed ? (WX.rain === 2 ? .22 : .1)*(CAMS[camMode] === 'Cockpit' ? 1 : .6) : 0;
+  if (!on){ TERRAIN_U.uSnow.value = wxSurf() === 3 ? .7 : 0; return; }
+  // gouttes (ou flocons) autour de la caméra, poussées par le vent et par la vitesse de l'avion
+  const a = rain.geometry.attributes.position, P = a.array, cp = camera.position, fall = (snow ? 2.2 : WX.rain === 2 ? 11 : 8)*dt;
   const wv = WX.kt*EI, wx = -wv*Math.sin(WX.dir*D2R)*dt*.5, wz = wv*Math.cos(WX.dir*D2R)*dt*.5;
-  const vx = -F.vel.x*dt*.35, vz = -F.vel.z*dt*.35, n = WX.rain > 1 ? P.length : P.length/2;
-  rain.material.opacity = WX.rain > 1 ? .42 : .28;
+  const vx = -F.vel.x*dt*.35, vz = -F.vel.z*dt*.35, n = WX.rain === 1 || WX.rain === 4 ? P.length/2 : P.length, len = snow ? .12 : .9;
+  rain.material.color.setHex(snow ? 0xffffff : 0xaebccc); rain.material.opacity = snow ? .85 : WX.rain === 2 ? .42 : .28;
   rain.geometry.setDrawRange(0, n/3);
+  const t = performance.now()*.001;
   for (let i=0;i<n;i+=6){
-    let x = P[i] + wx + vx, y = P[i+1] - fall, z = P[i+2] + wz + vz;
+    let x = P[i] + wx + vx + (snow ? Math.sin(t*1.3 + i)*.02 : 0), y = P[i+1] - fall, z = P[i+2] + wz + vz;
     if (y < cp.y - 45 || Math.abs(x - cp.x) > 80 || Math.abs(z - cp.z) > 80 || Math.abs(y - cp.y) > 60){ x = cp.x + (Math.random()-.5)*160; z = cp.z + (Math.random()-.5)*160; y = cp.y + 10 + Math.random()*45; }
     const sx = (wx + vx)*3, sz = (wz + vz)*3;
-    P[i] = x; P[i+1] = y; P[i+2] = z; P[i+3] = x - sx; P[i+4] = y + .9 + fall*2; P[i+5] = z - sz;
+    P[i] = x; P[i+1] = y; P[i+2] = z; P[i+3] = x - sx*(snow ? .2 : 1); P[i+4] = y + len + (snow ? 0 : fall*2); P[i+5] = z - sz*(snow ? .2 : 1);
   }
   a.needsUpdate = true;
-  // ciel plus sombre et visibilité réduite sous la pluie
-  if (START.scenario !== 'cfit'){ scene.fog.near = WX.rain > 1 ? 600 : 2500; scene.fog.far = WX.rain > 1 ? 9000 : 25000; }
-  renderer.toneMappingExposure *= WX.rain > 1 ? .78 : .9;
+  // ciel plus sombre et visibilité réduite
+  if (START.scenario !== 'cfit'){ scene.fog.near = WX.rain === 2 || snow ? 500 : 2500; scene.fog.far = WX.rain === 2 ? 9000 : snow ? 7000 : 25000; }
+  renderer.toneMappingExposure *= WX.rain === 2 ? .78 : snow ? 1.02 : .9;
 }
 function wxUI(){
   const dirs = ['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'];
   $('wxDirL').textContent = `${String(WX.dir).padStart(3,'0')}° (${dirs[Math.round(WX.dir/45)%8]})`; $('wxKtL').textContent = WX.kt + ' kt';
-  $('oWDir').value = WX.dir; $('oWKt').value = WX.kt; $('oRain').value = String(WX.rain); $('oGust').checked = !!WX.gust; $('oInc').value = String(WX.inc);
+  $('oWDir').value = WX.dir; $('oWKt').value = WX.kt; $('oRain').value = String(WX.rain); $('oSurf').value = String(WX.surf); $('oGust').checked = !!WX.gust; $('oInc').value = String(WX.inc);
+  const su = wxSurf(), fr = SURF[su];
+  $('wxSum').textContent = `Freinage ${Math.round(fr.b/.55*100)} % d'une piste sèche, adhérence latérale ${Math.round(fr.l/.9*100)} %.` + (su === 2 ? ' Au-dessus de 110 kt les roues flottent sur l’eau (aquaplaning).' : su === 4 ? ' Sur le verglas, freine tôt et doucement : avec du vent de travers, l’avion glisse vers le bord.' : '');
+  $('bWx').textContent = 'MÉTÉO' + (WX.rain || WX.kt >= 15 || su ? ' ' + (['','☂','⛈','❄','🧊'][WX.rain] || '') + (WX.kt >= 15 ? ' ' + WX.kt + 'kt' : '') : '');
 }
-$('oWDir').oninput = e => { WX.dir = +e.target.value; saveWx(); wxUI(); };
-$('oWKt').oninput = e => { WX.kt = +e.target.value; saveWx(); wxUI(); };
-$('oRain').onchange = e => { WX.rain = +e.target.value; saveWx(); if (!WX.rain){ scene.fog.near = FOG_DEF.near; scene.fog.far = FOG_DEF.far; } };
-$('oGust').onchange = e => { WX.gust = e.target.checked; saveWx(); };
-$('oInc').onchange = e => { WX.inc = +e.target.value; saveWx(); };
-$('oXwind').onclick = () => { const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hd = ((-e.y/D2R)%360+360)%360; WX.dir = Math.round(((hd + 90)%360)/10)*10 % 360; if (WX.kt < 15) WX.kt = 22; WX.gust = true; saveWx(); wxUI(); msg(`Vent de travers : ${WX.dir}° / ${WX.kt} kt avec rafales`); };
-$('oCalm').onclick = () => { WX.kt = 0; WX.gust = false; saveWx(); wxUI(); };
+const wxSet = () => { saveWx(); wxUI(); if (!WX.rain){ scene.fog.near = FOG_DEF.near; scene.fog.far = FOG_DEF.far; } };
+$('oWDir').oninput = e => { WX.dir = +e.target.value; wxSet(); };
+$('oWKt').oninput = e => { WX.kt = +e.target.value; wxSet(); };
+$('oRain').onchange = e => { WX.rain = +e.target.value; wxSet(); };
+$('oSurf').onchange = e => { WX.surf = +e.target.value; wxSet(); };
+$('oGust').onchange = e => { WX.gust = e.target.checked; wxSet(); };
+$('oInc').onchange = e => { WX.inc = +e.target.value; wxSet(); };
+$('oXwind').onclick = () => { const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hd = ((-e.y/D2R)%360+360)%360; WX.dir = Math.round(((hd + 90)%360)/10)*10 % 360; if (WX.kt < 15) WX.kt = 22; WX.gust = true; wxSet(); msg(`Vent de travers : ${WX.dir}° / ${WX.kt} kt avec rafales`); };
+$('oCalm').onclick = () => { WX.kt = 0; WX.gust = false; wxSet(); };
+$('oStorm').onclick = () => { WX.rain = 2; WX.surf = -1; WX.kt = 32; WX.gust = true; wxSet(); };
+$('oClear').onclick = () => { WX.rain = 0; WX.surf = -1; WX.kt = 0; WX.gust = false; wxSet(); };
+$('bWx').onclick = () => { wxUI(); openModal('mWx'); };
+setTimeout(wxUI, 0);
 let pfdSwap = localStorage.getItem('sl3d_pfdSwap') === '1';
 $('oPfdSwap').checked = pfdSwap; $('oPfdSwap').onchange = e => { pfdSwap = e.target.checked; localStorage.setItem('sl3d_pfdSwap', pfdSwap ? '1' : '0'); };
 $('oMic').checked = localStorage.getItem('sl3d_mic') === 'oui';
 $('oMic').onchange = e => { if (e.target.checked){ localStorage.setItem('sl3d_mic', 'oui'); cvrMic(true); } else { localStorage.setItem('sl3d_mic', 'non'); cvrMicOff(); } };
-$('bOpt').addEventListener('click', wxUI);
+$('bOpt').addEventListener('click', () => { $('oQual').value = QUAL.mode; });
+
+/* ============================ QUALITÉ GRAPHIQUE (auto selon la fluidité) ============================ */
+const QUAL = { mode: localStorage.getItem('sl3d_qual') || 'auto', lvl: 2, fps: 60, acc: 0, n: 0, t: 0, low: 0 };
+function applyQual(l){
+  QUAL.lvl = l; renderer.setPixelRatio(l >= 2 ? Math.min(devicePixelRatio, 1.75) : l === 1 ? Math.min(devicePixelRatio, 1) : .7);
+  camera.far = l >= 2 ? 160000 : l === 1 ? 90000 : 50000; camera.updateProjectionMatrix();
+  if (typeof layout === 'function') layout();
+}
+if (QUAL.mode !== 'auto') applyQual(+QUAL.mode);
+function qualStep(dt){
+  if (!dt) return; QUAL.acc += dt; QUAL.n++;
+  if (QUAL.acc < 2) return;
+  QUAL.fps = QUAL.n/QUAL.acc; QUAL.acc = 0; QUAL.n = 0;
+  const el = $('oFps'); if (el) el.textContent = `Fluidité : ${Math.round(QUAL.fps)} images/s`;
+  if (QUAL.mode !== 'auto' || document.hidden) return;
+  if (QUAL.fps < 27 && QUAL.lvl > 0){ if (++QUAL.low >= 2){ QUAL.low = 0; applyQual(QUAL.lvl - 1); msg(QUAL.lvl ? 'Ça rame : qualité graphique moyenne' : 'Ça rame : qualité graphique basse'); } }
+  else QUAL.low = 0;
+}
+$('oQual').onchange = e => { QUAL.mode = e.target.value; localStorage.setItem('sl3d_qual', QUAL.mode); applyQual(QUAL.mode === 'auto' ? 2 : +QUAL.mode); };
 
 /* ============================ V1 / ROTATE / V2 ============================ */
 const VSPD = { b737:[140,145,152], dc9:[135,140,146], dc8:[148,155,162], a300:[148,155,162], md80:[140,146,152], f100:[125,130,137], q400:[110,116,121],
@@ -3446,12 +3498,6 @@ function incSpawn(r, a, crossing){
 }
 function incStep(dt){
   if (!WX.inc || F.crashed || F.slide || !planeCfg) return;
-  // décollage : au début du roulage sur une piste
-  if (F.onGround && !INC.done.to && F.ias > 25 && F.ias < 45){
-    INC.done.to = true; const r = onRunway(F.pos.x, F.pos.z);
-    if (r && Math.random() < WX.inc){ const [a] = rwyLocal(r, F.pos.x, F.pos.z), dir = Math.sign(F.vel.x*r.ux + F.vel.z*r.uz) || 1, ahead = a + dir*(700 + Math.random()*700);
-      if (ahead > 80 && ahead < r.len - 80) incSpawn(r, ahead, Math.random() < .6); }
-  }
   // atterrissage : en courte finale, alignée sur une piste
   if (!F.onGround && !INC.done.ld && F.agl < 700 && F.agl > 150 && F.vs < 0){
     for (const r of RUNWAYS){ const [a, l] = rwyLocal(r, F.pos.x, F.pos.z); if (Math.abs(l) > 120) continue;
@@ -3463,16 +3509,18 @@ function incStep(dt){
 /* ============================ PERSONNAGES JAUNES (évacuation, éjectés) ============================ */
 const PEOPLE = [];
 const PPL = (() => { const m = new THREE.MeshLambertMaterial({ color:0xffd21f }), mk = new THREE.MeshLambertMaterial({ color:0x2a2a2a });
-  return { m, mk, body:new THREE.CapsuleGeometry(.2, .55, 3, 8), head:new THREE.SphereGeometry(.15, 10, 8), limb:new THREE.CapsuleGeometry(.07, .5, 2, 6), eye:new THREE.SphereGeometry(.025, 6, 4) }; })();
+  return { m, mk, bh:(() => { const b = new THREE.CapsuleGeometry(.2, .55, 3, 8).translate(0, 1.12, 0), h = new THREE.SphereGeometry(.15, 10, 8).translate(0, 1.68, 0);   // corps + tête en un seul maillage
+    const m = new THREE.BufferGeometry(), P = [], N = []; for (const g of [b.toNonIndexed(), h.toNonIndexed()]){ P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); }
+    m.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return m; })(), limb:new THREE.CapsuleGeometry(.07, .5, 2, 6), eye:new THREE.SphereGeometry(.025, 6, 4) }; })();
 function makePerson(){
   const g = new THREE.Group(), add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
-  add(PPL.body, PPL.m, 0, 1.12, 0); add(PPL.head, PPL.m, 0, 1.68, 0); add(PPL.eye, PPL.mk, -.05, 1.7, -.135); add(PPL.eye, PPL.mk, .05, 1.7, -.135);
+  add(PPL.bh, PPL.m, 0, 0, 0);
   const limb = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); const o = new THREE.Mesh(PPL.limb, PPL.m); o.position.y = -.3; p.add(o); g.add(p); return p; };
   g.userData.l = [limb(-.28, 1.42), limb(.28, 1.42), limb(-.11, .82), limb(.11, .82)];   // bras G, bras D, jambe G, jambe D
   g.traverse(o => { if (o.isMesh) o.castShadow = false; });
   scene.add(g); return g;
 }
-function addPerson(o){ if (PEOPLE.length > 140){ const old = PEOPLE.shift(); scene.remove(old.g); } const p = Object.assign({ g:makePerson(), t:0, ph:Math.random()*6 }, o); p.g.position.copy(p.pos); PEOPLE.push(p); return p; }
+function addPerson(o){ if (PEOPLE.length > [40, 70, 120][QUAL.lvl]){ const old = PEOPLE.shift(); scene.remove(old.g); } const p = Object.assign({ g:makePerson(), t:0, ph:Math.random()*6 }, o); p.g.position.copy(p.pos); PEOPLE.push(p); return p; }
 function clearPeople(){ for (const p of PEOPLE) scene.remove(p.g); PEOPLE.length = 0; }
 // passagers éjectés quand le fuselage s'ouvre : ils s'envolent puis retombent
 function throwPeople(pos, vel, n){
@@ -3493,6 +3541,7 @@ function peopleOnCrash(sv, opts){
 function updPeople(dt){
   for (const p of PEOPLE){
     p.t += dt; const g = p.g, L = g.userData.l, P = g.position;
+    g.visible = camera.position.distanceToSquared(P) < 2.2e6; if (!g.visible && p.mode === 'lie') continue;
     if (p.mode === 'fly'){
       const v = p.vel, sp = v.length(); v.y -= 9.81*dt; v.multiplyScalar(1 - Math.min(.5, .0038*sp*dt));   // freinage de l'air (~50 m/s max)
       P.addScaledVector(v, dt); g.rotation.x += p.spin.x*dt; g.rotation.y += p.spin.y*dt; g.rotation.z += p.spin.z*dt;
@@ -3625,7 +3674,7 @@ function loop(now){
   if (modelRoot){ blinkT += dt; const s = modelRoot.userData.strobe; s[2].visible = (blinkT%1.2) < .08; modelRoot.userData.beacon.visible = F.eng.some(e=>e.n1>5) && (blinkT%1) < .15; }
   const gh = Math.max(terrainH(F.pos.x,F.pos.z), 0); shadow.position.set(F.pos.x, gh+0.3, F.pos.z); const hs = (F.pos.y-gh); shadow.visible = !F.crashed;
   shadow.scale.set(dims.span*1.05, dims.len*1.05, 1); shadow.rotation.z = new THREE.Euler().setFromQuaternion(F.q,'YXZ').y; shadow.material.opacity = clamp(1 - hs/300, 0, 1)*.9;
-  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); CVR.paused = paused;
+  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); CVR.paused = paused; qualStep(paused ? 0 : dt);
   if (F.bodyPart){ F.bodyPart.updateMatrixWorld(true); F.bodyPlanes[0].forEach((pl,k)=>F.bodyPlanes[1][k].copy(pl).applyMatrix4(F.bodyPart.matrixWorld)); }
   if (shakeT > 0){ shakeT -= dt; const a = shakeT*shakeT*0.6; camera.position.add(new THREE.Vector3((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a)); }
   renderer.render(scene, camera);
