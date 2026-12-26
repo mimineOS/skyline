@@ -1763,7 +1763,21 @@ function step(dt){
     if (F.alpha > (F.stallA ?? 15) - .2) F.pushT = 1.3;
     if (F.pushT > 0){ F.pushT -= dt; pIn = Math.min(pIn, -.6); }
   } else F.pushT = 0;
-  const res = phStep(S, dt, { pitch: pIn, roll: apIn ? 0 : ctl.roll, yaw:ctl.rud, brake: F.park ? 1 : Math.max(ctl.brake, AP.abrk ? .55 : 0) });
+  // protection : une valeur invalide (manette, vent…) ne doit jamais casser la simulation
+  if (!isFinite(pIn)) pIn = 0; for (const k of ['pitch','roll','rud','brake']) if (!isFinite(ctl[k])) ctl[k] = 0;
+  for (const e of F.eng){ if (!isFinite(e.lever)) e.lever = 0; if (!isFinite(e.n1)) e.n1 = 21; }
+  for (let i=0;i<PH_KEYS.length;i++) phSnap[i] = S[PH_KEYS[i]];
+  const res0 = phStep(S, dt, { pitch: pIn, roll: apIn ? 0 : ctl.roll, yaw:ctl.rud, brake: F.park ? 1 : Math.max(ctl.brake, AP.abrk ? .55 : 0) });
+  let res = res0;
+  if (res0 && res0.reason === 'Erreur de simulation'){
+    const bad = PH_KEYS.filter(k => !isFinite(S[k])).concat(['el','ai','ru','aoa','spd','g'].filter(k => !isFinite(S[k])).map(k => k + '?'));
+    F.nanWhy = `${bad.join(',')} | manche ${[ctl.pitch, ctl.roll, ctl.rud].map(v => +(+v).toFixed(2)).join('/')} | gaz ${F.eng.map(e => +(+e.lever).toFixed(2)).join('/')} | vent ${WX.kt}/${WX.dir}${WX.gust ? 'G' : ''} piste ${wxSurf()}`;
+    for (let i=0;i<PH_KEYS.length;i++) S[PH_KEYS[i]] = phSnap[i];
+    S.wp = S.wq = S.wr = 0; S.el = S.ai = S.ru = 0; if (!isFinite(S.trim)) S.trim = 0;
+    F.nanN = (F.nanN || 0) + 1; if (F.nanN === 1) console.warn('Sky Line 3D : calcul invalide corrigé', F.nanWhy);
+    phDerive(S); res = null;
+    if (F.nanN > 400) res = { type:'air', reason:'Erreur de simulation (' + F.nanWhy + ')' };
+  }
   phToGame();
   F.stallA = S.aoaStall + 5.5*(S.ice || 0); F.alpha = S.aoa;   // l'alarme de décrochage ne sait pas qu'il y a du givre
   if (S.finOff){ S.finOff = false; separateFin(); }
@@ -1774,6 +1788,7 @@ function step(dt){
   if (res) return crash(res.reason, { type:res.type, part:res.part });
   if (!F.onGround && hitBuilding(F.pos.x, F.pos.y, F.pos.z, dims.span*.3)) return crash('Collision avec un immeuble.');
 }
+const PH_KEYS = ['x','y','h','vx','vy','vz','qw','qx','qy','qz','wp','wq','wr','el','ai','ru','trim'], phSnap = new Float64Array(17);
 // glissade après une collision au sol (USAir 1493)
 function startSlide(why, tail){
   if (F.slide || F.crashed) return;
@@ -3308,7 +3323,7 @@ function fdrSample(dt){
     alarmes:[...active], pannes:{ apu:!!F.apuFire, depress:!!F.depress, hyd:!!F.hyd, train_bloque:!!F.gearStuck, cisaillement:!!(F.wshear > 0), hardover:!!F.hardover, c2574:!!F.f2574, i870:!!F.m870, aa587:!!S.aa587, tam:F.tam ? F.tam.stage : 0, inverseur_panne:F.eng.map(e => !!e.revFail) },
     pieces_perdues:[...S.lost], commandes:{ manche_tangage:+ctl.pitch.toFixed(2), manche_roulis:+ctl.roll.toFixed(2), palonnier:+ctl.rud.toFixed(2), frein:+ctl.brake.toFixed(2) },
     joystick: pd ? { nom:pd.id.slice(0,60), axes:pd.axes.map(a => +a.toFixed(2)), boutons:pd.buttons.map((b,i) => b.pressed ? i+1 : 0).filter(Boolean) } : null,
-    crash: F.crashed ? F.crashedWhy : '' });
+    crash: F.crashed ? F.crashedWhy : '', erreur_calcul: F.nanN ? F.nanN + ' · ' + (F.nanWhy || '') : '' });
   if (FDR.length > 3000) FDR.splice(0, FDR.length - 3000);
 }
 function fdrData(){ const d = fdrFrozen || FDR; return { jeu:'Sky Line 3D', date:new Date().toISOString(), avion:planeCfg.name, depart:START.label, crash:F.crashedWhy || null, duree_s: d.length ? +(d[d.length-1].t - d[0].t).toFixed(1) : 0, mesures:d.slice() }; }
