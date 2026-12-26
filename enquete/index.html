@@ -15,7 +15,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn2:hover{border-color:var(--acc)}
 .btn2.on{background:var(--acc);color:#1a1300;border-color:var(--acc);font-weight:800}
 .btn2:disabled{opacity:.35;cursor:default}
-#top{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#000c,#0000);z-index:5;flex-wrap:wrap}
+#top{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#000d,#0000);z-index:25;flex-wrap:wrap}
+#top.scr{background:#0b1117;border-bottom:1px solid var(--line)}
+.back{position:sticky;top:0;float:right;z-index:2}
 #top .ttl{font-weight:900;letter-spacing:.5px;margin-right:6px}
 #top .ttl b{color:var(--acc)}
 #tabs{display:flex;gap:6px;flex-wrap:wrap}
@@ -28,7 +30,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #help{position:fixed;left:10px;bottom:10px;font-size:12px;color:#dfe8eecc;background:#0008;padding:6px 10px;border-radius:8px;z-index:3}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);border-radius:10px;padding:8px 14px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
-.screen{position:fixed;inset:0;background:radial-gradient(ellipse at top,#16232f,#06090c);z-index:20;display:none;overflow:auto;padding:24px}
+.screen{position:fixed;inset:0;background:radial-gradient(ellipse at top,#16232f,#06090c);z-index:20;display:none;overflow:auto;padding:70px 24px 24px}
+#sIntro{z-index:30;padding-top:24px}
 .screen.on{display:block}
 .wrap{max-width:980px;margin:0 auto}
 h1{font-size:30px;margin:6px 0}
@@ -107,7 +110,7 @@ input[type=text]{background:#0a131a;color:var(--txt);border:1px solid var(--line
 </div>
 <div id="cross"></div>
 <div id="prompt"></div>
-<div id="help">Déplacement : ZQSD / WASD ou flèches · Regarder : clic + glisser la souris · <b>E</b> ou clic : examiner · Maj : courir</div>
+<div id="help">Clic sur l’écran : la vue suit la souris (Échap pour libérer) · ZQSD / WASD ou flèches : marcher · <b>E</b> ou clic : examiner · Maj : courir</div>
 <div id="toast"></div>
 <div id="joy"><i></i></div>
 <div id="mobile"><button id="mE">E</button></div>
@@ -134,14 +137,14 @@ input[type=text]{background:#0a131a;color:var(--txt);border:1px solid var(--line
 </div></div>
 
 <!-- Écrans de bureau -->
-<div class="screen" id="sLabo"><div class="wrap">
+<div class="screen" id="sLabo"><div class="wrap"><button class="btn2 back" data-back>✕ Retour au terrain</button>
  <h2>📼 Labo : boîtes noires</h2>
  <div id="laboLock" class="card lock">Il faut d'abord retrouver le FDR et le CVR sur le site du crash.</div>
  <div id="laboBody">
   <div class="card">
    <h3 style="margin-top:0">CVR : enregistreur phonique</h3>
    <p class="dim">Écoute l'extrait. Pour chaque ligne : qui parle, et qu'est-ce qui est dit ? Utilise ▶ pour réécouter une ligne. Les crochets [ ] sont des bruits, [*] veut dire « incompréhensible ».</p>
-   <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><button class="btn" id="cvrPlay">▶ Écouter tout</button><button class="btn2" id="cvrStop">■ Stop</button><span class="dim" id="cvrTime">0:00 / 1:51</span><span id="cvrScore" style="margin-left:auto;font-weight:800"></span></div>
+   <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><button class="btn" id="cvrPlay">▶ Écouter tout</button><button class="btn2" id="cvrStop">■ Stop</button><button class="btn2" id="cvrDl">⬇ Télécharger le CVR</button><span class="dim" id="cvrTime">0:00 / 1:51</span><span id="cvrScore" style="margin-left:auto;font-weight:800"></span></div>
    <div id="cvrBar"><canvas id="cvrC" width="1200" height="84"></canvas></div>
    <div id="cvrList"></div>
   </div>
@@ -154,24 +157,24 @@ input[type=text]{background:#0a131a;color:var(--txt);border:1px solid var(--line
  </div>
 </div></div>
 
-<div class="screen" id="sTem"><div class="wrap">
+<div class="screen" id="sTem"><div class="wrap"><button class="btn2 back" data-back>✕ Retour au terrain</button>
  <h2>🏥 Hôpital de Capville : les survivants</h2>
  <div id="temLock" class="card lock">Visite d'abord le site du crash (trouve au moins 3 indices).</div>
  <div id="temBody" class="grid2"></div>
 </div></div>
 
-<div class="screen" id="sMaint"><div class="wrap">
+<div class="screen" id="sMaint"><div class="wrap"><button class="btn2 back" data-back>✕ Retour au terrain</button>
  <h2>🗂️ Dossier de maintenance</h2>
  <div id="maintLock" class="card lock">Trouve d'abord la pièce qui a cédé (dans le champ de Boisvert).</div>
  <div id="maintBody" class="card"></div>
 </div></div>
 
-<div class="screen" id="sCarnet"><div class="wrap">
+<div class="screen" id="sCarnet"><div class="wrap"><button class="btn2 back" data-back>✕ Retour au terrain</button>
  <h2>📓 Carnet d'enquête</h2>
  <div id="carnetBody"></div>
 </div></div>
 
-<div class="screen" id="sRap"><div class="wrap">
+<div class="screen" id="sRap"><div class="wrap"><button class="btn2 back" data-back>✕ Retour au terrain</button>
  <h2>📝 Rapport final</h2>
  <div id="rapLock" class="card lock"></div>
  <div id="rapBody"></div>
@@ -656,13 +659,20 @@ function buildChamp(){
 const P = { x:0, z:0, yaw:0, pitch:-.05, loc:'site' };
 const keys = {};
 let mode = 'intro';   // intro, 3d, screen
-addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (mode === '3d' && (e.key === 'e' || e.key === 'E')) examine(); if (e.key === 'Escape') closeModal(); });
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (mode === '3d' && (e.key === 'e' || e.key === 'E')) examine();
+  if (e.key === 'Escape'){ if ($('mEv').classList.contains('on')) closeModal(); else if (mode === 'screen') back(); } });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 let drag = null;
-canvas.addEventListener('pointerdown', e => { drag = { x:e.clientX, y:e.clientY, moved:0, id:e.pointerId }; canvas.setPointerCapture(e.pointerId); unlockAudio(); });
-canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+// la vue suit la souris : on verrouille le pointeur au premier clic (Échap pour le libérer)
+const locked = () => document.pointerLockElement === canvas;
+document.addEventListener('mousemove', e => { if (!locked() || mode !== '3d') return; P.yaw -= e.movementX*.0025; P.pitch = clamp(P.pitch - e.movementY*.0025, -1.3, 1.2); });
+document.addEventListener('pointerlockchange', () => { $('cross').style.borderColor = locked() ? '#ffc531' : '#fff9'; });
+canvas.addEventListener('pointerdown', e => { unlockAudio();
+  if (e.pointerType === 'mouse'){ if (locked()){ if (mode === '3d') examine(true); return; } try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(err){} }
+  drag = { x:e.clientX, y:e.clientY, moved:0, id:e.pointerId, first:e.pointerType === 'mouse' }; try { canvas.setPointerCapture(e.pointerId); } catch(err){} });
+canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || locked()) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
   P.yaw -= dx*.004; P.pitch = clamp(P.pitch - dy*.004, -1.3, 1.2); });
-canvas.addEventListener('pointerup', e => { if (drag && drag.moved < 6 && mode === '3d') examine(true); drag = null; });
+canvas.addEventListener('pointerup', e => { if (drag && drag.moved < 6 && mode === '3d' && !drag.first) examine(true); drag = null; });   // sans verrouillage (ex. bloqué par le navigateur), on peut toujours glisser pour regarder
 // joystick tactile
 const joy = { x:0, y:0, id:null }; const joyEl = $('joy');
 if (matchMedia('(pointer:coarse)').matches){ joyEl.style.display = 'block'; $('mobile').style.display = 'flex'; $('help').textContent = 'Joystick : avancer · glisser l’écran : regarder · E : examiner'; }
@@ -731,7 +741,7 @@ function openEvidence(id, first){
     <p>${esc(d.desc)}</p><h4>Ce qu'on en retient</h4><ul class="facts">${d.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
   openModal();
 }
-function openModal(){ $('mEv').classList.add('on'); }
+function openModal(){ $('mEv').classList.add('on'); if (locked()) document.exitPointerLock(); }
 function closeModal(){ $('mEv').classList.remove('on'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
 $('mEv').onclick = e => { if (e.target.id === 'mEv') closeModal(); };
@@ -750,17 +760,20 @@ function go(k){
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === k));
   if (k === 'site' || k === 'champ'){
     if (k === 'champ' && !unlocked('champ')) { msg('Pas encore : trouve d’abord ce qui manque sur l’avion.'); return go('site'); }
-    mode = '3d'; LOC.site.visible = k === 'site'; LOC.champ.visible = k === 'champ';
+    mode = '3d'; $('top').classList.remove('scr'); LOC.site.visible = k === 'site'; LOC.champ.visible = k === 'champ';
     if (P.loc !== k){ P.loc = k; const s = k === 'site' ? LOC.siteStart : LOC.champStart; P.x = s.x; P.z = s.z; P.yaw = s.yaw; P.pitch = -.08; }
     scene.fog.color.setHex(k === 'site' ? 0xb9c3c8 : 0xc6cfd4);
     $('help').style.display = ''; $('cross').style.display = '';
     return;
   }
+  if (locked()) document.exitPointerLock(); $('top').classList.add('scr');
   mode = 'screen'; $('prompt').style.display = 'none'; $('help').style.display = 'none'; $('cross').style.display = 'none';
   $(SCREENS[k]).classList.add('on');
   ({ labo:renderLabo, temoins:renderTem, maint:renderMaint, carnet:renderCarnet, rapport:renderRap })[k]();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { unlockAudio(); go(b.dataset.go); });
+function back(){ cvrStop(); go(P.loc === 'champ' ? 'champ' : 'site'); }
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = back);
 function updCount(){
   const keyN = EVIDENCE.filter(e => e.key).length, keyF = EVIDENCE.filter(e => e.key && has(e.id)).length;
   $('count').innerHTML = `Indices <b>${nFound()}</b>/${EVIDENCE.length} · clés <b>${keyF}</b>/${keyN}`;
@@ -793,7 +806,9 @@ function fxPlay(k, t, dest){
 // joue l'extrait du CVR à partir de from (s), jusqu'à to
 let cvrRun = null;
 async function cvrPlayFrom(from, to = CVR_LEN, only = null){
-  await unlockAudio(); cvrStop();
+  await unlockAudio(); cvrStop(); cvrRun = cvrSchedule(from, to, only);
+}
+function cvrSchedule(from, to, only){
   const out = AC.createGain(); out.gain.value = 1; out.connect(MASTER);
   // le CVR « sonne » comme un enregistrement : un peu filtré
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.connect(out);
@@ -803,12 +818,22 @@ async function cvrPlayFrom(from, to = CVR_LEN, only = null){
     if (l.t < from - .05 || l.t >= to) continue; if (only !== null && l !== only) continue;
     const at = t0 + (l.t - from);
     if (l.fx) nodes.push(...fxPlay(l.fx, at, lp));
-    if (l.clip && BUF[l.clip]){ const s = AC.createBufferSource(); s.buffer = BUF[l.clip]; const g = AC.createGain(); g.gain.value = l.spk === 'CTL' ? .8 : l.spk === 'ALR' ? .75 : 1.25;
-      let node = s; if (l.spk === 'CTL'){ const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .8; s.connect(bp); node = bp; }   // radio
+    if (l.clip && BUF[l.clip]){ const s = AC.createBufferSource(); s.buffer = BUF[l.clip]; const g = AC.createGain(); g.gain.value = l.spk === 'CTL' ? 1.6 : l.spk === 'ALR' ? .55 : 1.35;
+      let node = s; if (l.spk === 'CTL'){ const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = .45; s.connect(bp); node = bp; }   // radio
       node.connect(g).connect(lp); s.start(at); nodes.push(s);
       if (l.clip === 'al_stall' || l.clip === 'al_pullup'){ for (let k = 1; k < 3; k++){ const s2 = AC.createBufferSource(); s2.buffer = BUF[l.clip]; s2.connect(g); s2.start(at + k*BUF[l.clip].duration*.98); nodes.push(s2); } } }
   }
-  cvrRun = { t0, from, to, nodes, out };
+  return { t0, from, to, nodes, out };
+}
+// tout le CVR rendu en fichier son (WAV)
+async function renderCvr(){
+  await unlockAudio(); const sr = 22050, off = new OfflineAudioContext(1, Math.ceil(sr*CVR_LEN), sr), a0 = AC, m0 = MASTER;
+  AC = off; MASTER = off.destination; try { cvrSchedule(0, CVR_LEN, null); } finally { AC = a0; MASTER = m0; }
+  const buf = await off.startRendering(), d = buf.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); const k = pk > .98 ? .98/pk : 1;
+  const ab = new ArrayBuffer(44 + d.length*2), v = new DataView(ab), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + d.length*2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr*2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, d.length*2, true);
+  for (let i = 0; i < d.length; i++) v.setInt16(44 + i*2, clamp(d[i]*k, -1, 1)*32767, true);
+  return new Blob([ab], { type:'audio/wav' });
 }
 function cvrStop(){ if (!cvrRun) return; cvrRun.nodes.forEach(n => { try { n.stop(); } catch(e){} }); try { cvrRun.out.disconnect(); } catch(e){} cvrRun = null; }
 const cvrNow = () => cvrRun ? cvrRun.from + (AC.currentTime - cvrRun.t0) : -1;
@@ -840,6 +865,7 @@ function cvrScore(){ const L = CVR.map((l, i) => [l, i]).filter(([l]) => !l.fixe
 function cvrScoreUpd(){ const n = CVR.filter(l => !l.fixed).length, f = Object.values(ST.cvr).filter(a => a.spk && a.txt).length; $('cvrScore').textContent = ST.cvrDone ? 'Transcription : ' + cvrScore().txt : `${f}/${n} lignes remplies`; }
 $('cvrPlay').onclick = () => { const n = cvrNow(); cvrPlayFrom(n > 0 && n < CVR_LEN - 1 ? n : 0); };
 $('cvrStop').onclick = () => cvrStop();
+$('cvrDl').onclick = async () => { msg('Préparation du son du CVR…'); const b = await renderCvr(); saveBlob(b, 'cvr-vol-1862.wav'); };
 $('cvrBar').onclick = e => { const r = $('cvrBar').getBoundingClientRect(); cvrPlayFrom((e.clientX - r.left)/r.width*CVR_LEN); };
 function drawCvrBar(){
   const c = $('cvrC'), g = c.getContext('2d'), W = c.width, Hh = c.height; g.fillStyle = '#071016'; g.fillRect(0, 0, W, Hh);
@@ -983,10 +1009,10 @@ function showReport(){
 }
 const reportDoc = () => `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Rapport final — vol ${esc(STORY.flight)}</title><style>body{margin:0;background:#ddd}.report{max-width:820px;margin:20px auto;background:#f4f1e8;color:#1b1b1b;padding:30px 38px;font:15px/1.55 Georgia,serif}.report h1{font:800 22px system-ui}.report h2{font:800 16px system-ui;border-bottom:2px solid #1b1b1b;margin-top:22px}.stamp{display:inline-block;border:3px solid #b3261e;color:#b3261e;font:900 14px system-ui;padding:4px 10px;transform:rotate(-4deg)}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}</style></head><body>${reportHTML()}</body></html>`;
 let dlCap = null; try { dlCap = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null; } catch(e){}
-async function downloadReport(){
-  const blob = new Blob([reportDoc()], { type:'text/html' }), name = `rapport-final-vol-1862.html`;
+async function downloadReport(){ saveBlob(new Blob([reportDoc()], { type:'text/html' }), 'rapport-final-vol-1862.html'); }
+async function saveBlob(blob, name){
   const dl = dlCap ? await Promise.race([dlCap, new Promise(r => setTimeout(() => r(null), 1500))]) : null;
-  if (dl){ try { await dl.save({ filename:name, data:blob }); msg('Rapport enregistré'); return; } catch(e){ if (e?.code === 'declined'){ msg('Téléchargement annulé'); return; } } }
+  if (dl){ try { await dl.save({ filename:name, data:blob }); msg('Fichier enregistré'); return; } catch(e){ if (e?.code === 'declined'){ msg('Téléchargement annulé'); return; } } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
 
@@ -1008,7 +1034,7 @@ function loop(now){
   catch(e){ console.error(e); $('loadTxt').textContent = 'Erreur de chargement : ' + e.message; return; }
   P.loc = ''; LOC.site.visible = true;
   $('load').style.display = 'none'; updCount(); requestAnimationFrame(loop);
-  window.NTSB = { ST, EVS, BUF, go, examine:() => examine(), P, renderLabo, cvrPlayFrom, FDR, scoreAll };   // pour les tests
+  window.NTSB = { ST, EVS, BUF, renderCvr, go, examine:() => examine(), P, renderLabo, cvrPlayFrom, FDR, scoreAll };   // pour les tests
 })();
 
 </script>
