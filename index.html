@@ -2038,7 +2038,13 @@ bindLever($('bridge'), $('cTH'), null, v => F.eng.forEach(e=>e.lever = 1-v));
 bindLever($('kSB'), $('cSB'), null, v => { let best=0; SB_POS.forEach((p,i)=>{ if (Math.abs(p-v) < Math.abs(SB_POS[best]-v)) best=i; }); F.sb = best; });
 bindLever($('kFL'), $('cFL'), null, v => { F.flaps = clamp(Math.round(v*8), 0, 8); });
 $('rev1').onclick = () => toggleRev([0,2]); $('rev2').onclick = () => toggleRev([1,3]);
-function toggleRev(ids){ ids.forEach(i => { const e=F.eng[i]; if(!e) return; e.rev = !e.rev; }); sfx.tone(F.onGround?220:120,.15,'square',.25); syncTQ(); }
+function toggleRev(ids){
+  // verrou comme sur un vrai avion : les inverseurs ne sortent qu'au sol (train comprimé) et manettes au ralenti.
+  // En vol, seule une panne (Lauda Air 004 ou « inverseur qui sort tout seul ») peut les sortir. On peut toujours les rentrer.
+  const out = ids.some(i => F.eng[i] && !F.eng[i].rev);
+  if (out && !F.onGround){ msg('Inverseurs verrouillés en vol'); sfx.tone(120,.15,'square',.2); return; }
+  if (out && F.eng.some((e, i) => ids.includes(i) && e.lever > .3)){ msg('Réduis les gaz au ralenti avant de sortir les inverseurs'); return; }
+  ids.forEach(i => { const e=F.eng[i]; if(!e) return; e.rev = !e.rev; if (!e.rev) e.revFail = false; }); sfx.tone(F.onGround?220:120,.15,'square',.25); syncTQ(); }
 $('fs1').onclick = () => toggleEng([0,2]); $('fs2').onclick = () => toggleEng([1,3]);
 function toggleEng(ids){ ids.forEach(i => { const e=F.eng[i]; if(!e) return; e.run = !e.run; if (e.run) e.fire = false; }); sfx.tone(180,.06,'square',.25); syncTQ(); }
 $('pbrake').onclick = () => { F.park = !F.park; syncTQ(); };
@@ -2105,6 +2111,7 @@ addEventListener('keyup', e => { ctl.kb[e.key.toLowerCase()] = false; });
 
 /* manette (Gamepad API) */
 let padCfg = Object.assign({thrAx:-1, rudAx:-1, thrInv:true, btn:null, preset:''}, JSON.parse(localStorage.getItem('sl3d_pad')||'{}'));
+if (padCfg.v !== 2){ padCfg.preset = ''; padCfg.v = 2; }   // anciens réglages (gaz sur la torsion du manche) : on refait la détection
 // actions des boutons (remappables)
 const PAD_ACT = [
   ['brake', 'Freins (maintenir)'], ['gear', 'Train'], ['ap', 'Pilote automatique'], ['cam', 'Caméra'], ['flapUp', 'Volets −'], ['flapDn', 'Volets +'],
@@ -2112,7 +2119,7 @@ const PAD_ACT = [
   ['park', 'Frein de parc'], ['app', 'Approche auto (APP)'], ['thrUp', 'Gaz +'], ['thrDn', 'Gaz −'] ];
 const PAD_PRESETS = {
   // Thrustmaster T.Flight Hotas X : manche (axes 0/1), manette des gaz axe 2, palonnier = torsion du manche ou bascule (axe 5 ou 3), chapeau = vue
-  tflight: { name:'Thrustmaster T.Flight Hotas X', thrAx:2, rudAx:5, thrInv:true, btn:{ 0:'brake', 1:'gear', 2:'ap', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'sb', 7:'rev', 8:'pause', 9:'atc', 10:'warn', 11:'at' } },
+  tflight: { name:'Thrustmaster T.Flight Hotas X', thrAx:3, rudAx:2, thrInv:true, btn:{ 0:'brake', 1:'gear', 2:'ap', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'sb', 7:'rev', 8:'pause', 9:'atc', 10:'warn', 11:'at' } },
   standard: { name:'Manette standard', thrAx:-1, rudAx:-1, thrInv:true, btn:{ 0:'brake', 1:'gear', 2:'sb', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'rev', 7:'pause', 9:'pause', 12:'thrUp', 13:'thrDn' } } };
 let padLearn = null;   // action en attente d'un bouton
 let padPrev = [], padThrLast = null;
@@ -2129,8 +2136,15 @@ function pollPad(dt){
   // reconnaissance automatique du T.Flight Hotas X (Thrustmaster 044f:b108)
   if (!padCfg.preset){ const tf = /t\.?\s*flight|hotas x|044f.*b10[0-9]/i.test(p.id); const pr = PAD_PRESETS[tf ? 'tflight' : 'standard'];
     Object.assign(padCfg, { thrAx: pr.thrAx, rudAx: pr.rudAx, thrInv: pr.thrInv, btn: {...pr.btn}, preset: tf ? 'tflight' : 'standard' });
-    if (tf && p.axes.length <= 5) padCfg.rudAx = 3; savePad(); if (tf) msg('Joystick T.Flight Hotas X reconnu'); }
+    if (tf && p.axes.length < 4){ padCfg.thrAx = 2; padCfg.rudAx = -1; } savePad(); if (tf) msg('Joystick T.Flight Hotas X reconnu : manette des gaz = axe ' + padCfg.thrAx + ', palonnier = axe ' + padCfg.rudAx); }
   // palonnier du T.Flight : torsion (axe 5) ou bascule de la manette des gaz (axe 3) — on prend celui qu'on bouge
+  if (padCal.t >= .6 && padPrev.axes){
+    padCal.seen = padCal.seen || p.axes.map(() => ({ lo:1, hi:-1, center:0, n:0 }));
+    p.axes.forEach((a, i) => { const q = padCal.seen[i]; if (!q) return; q.lo = Math.min(q.lo, a); q.hi = Math.max(q.hi, a); q.n++; if (Math.abs(a) < .08) q.center++; });
+    // la manette des gaz reste où on la met : si l'axe des gaz configuré revient tout le temps au centre (torsion du manche) et qu'un autre axe est resté à fond, on échange
+    const T = padCal.seen[padCfg.thrAx], O = padCal.seen.findIndex((q, i) => i >= 2 && i !== padCfg.thrAx && q.hi - q.lo > 1.5 && q.center < q.n*.2);
+    if (T && O >= 0 && T.hi - T.lo > 1 && T.center > T.n*.5 && !padCal.swapped){ padCal.swapped = true; const old = padCfg.thrAx; padCfg.thrAx = O; if (padCfg.rudAx === O || padCfg.rudAx < 0) padCfg.rudAx = old; savePad(); padThrLast = null; msg(`Manette des gaz = axe ${O}, palonnier = axe ${padCfg.rudAx}`); }
+  }
   if (padCfg.preset === 'tflight' && padPrev.axes && padCal.t >= .6){ for (const i of [2,3,4,5,6]) if (i !== padCfg.rudAx && i !== padCfg.thrAx && p.axes[i] !== undefined && Math.abs(padCal.rest[i] ?? 0) < .3 && Math.abs(p.axes[i]-padPrev.axes[i]) > .3 && Math.abs(p.axes[i]) > .5){ padCfg.rudAx = i; savePad(); msg('Palonnier : axe ' + i); } }
   if (padCfg.thrAx < 0 && p.axes.length > 2){ // auto : premier axe ≥2 qui bouge
     if (!padPrev.axes) padPrev.axes = [...p.axes];
@@ -2244,8 +2258,8 @@ const FAILS = [
   ['cabin', 'Dépressurisation (CABIN ALTITUDE)', () => F.depress = true],
   ['hyd', 'Panne hydraulique (commandes très dures)', () => F.hyd = true],
   ['gear', 'Train bloqué rentré', () => { F.gearStuck = true; F.gearDown = false; }],
-  ['lauda', 'Inverseur gauche sorti en vol (Lauda Air 004)', () => { if (!F.onGround && F.eng[0]) F.eng[0].rev = true; }],
-  ['rev', 'Inverseur droit qui sort tout seul', () => { const e = F.eng[1] || F.eng[0]; e.rev = true; }],
+  ['lauda', 'Inverseur gauche sorti en vol (Lauda Air 004)', () => { if (!F.onGround && F.eng[0]){ F.eng[0].rev = true; F.eng[0].revFail = true; } }],
+  ['rev', 'Inverseur droit qui sort tout seul', () => { const e = F.eng[1] || F.eng[0]; e.rev = true; e.revFail = true; }],
   ['wshear', 'Cisaillement de vent (rafale descendante)', () => F.wshear = 25],
   ['rand', 'Panne surprise dans les 2 minutes', () => { const pick = FAILS.filter(f => !/rand|fix/.test(f[0])); setTimeout(() => { if (F.crashed) return; const f = pick[Math.floor(Math.random()*pick.length)]; f[2](); msg('Panne : ' + f[1]); }, 15000 + Math.random()*105000); }],
 ];
@@ -3209,7 +3223,7 @@ function fdrSample(dt){
     gaz:F.eng.map(e => +e.lever.toFixed(2)), n1:F.eng.map(e => Math.round(e.n1)), inverseurs:F.eng.map(e => e.rev), feu:F.eng.map(e => e.fire), moteur_marche:F.eng.map(e => e.run),
     volets:FLAPS[Math.round(F.flaps)]?.d ?? F.flaps, train:+F.gearPos.toFixed(2), aerofreins:F.sb, frein_parc:F.park,
     ap:{ on:AP.on, athr:AP.at, app:AP.app, loc:AP.loc, gs:AP.gs, cap:AP.hdg, alt:AP.alt, vit:AP.spd, mode:$('apMode').textContent },
-    alarmes:[...active], pannes:{ apu:!!F.apuFire, depress:!!F.depress, hyd:!!F.hyd, train_bloque:!!F.gearStuck, cisaillement:!!(F.wshear > 0), hardover:!!F.hardover, c2574:!!F.f2574, i870:!!F.m870, aa587:!!S.aa587, tam:F.tam ? F.tam.stage : 0 },
+    alarmes:[...active], pannes:{ apu:!!F.apuFire, depress:!!F.depress, hyd:!!F.hyd, train_bloque:!!F.gearStuck, cisaillement:!!(F.wshear > 0), hardover:!!F.hardover, c2574:!!F.f2574, i870:!!F.m870, aa587:!!S.aa587, tam:F.tam ? F.tam.stage : 0, inverseur_panne:F.eng.map(e => !!e.revFail) },
     pieces_perdues:[...S.lost], commandes:{ manche_tangage:+ctl.pitch.toFixed(2), manche_roulis:+ctl.roll.toFixed(2), palonnier:+ctl.rud.toFixed(2), frein:+ctl.brake.toFixed(2) },
     joystick: pd ? { nom:pd.id.slice(0,60), axes:pd.axes.map(a => +a.toFixed(2)), boutons:pd.buttons.map((b,i) => b.pressed ? i+1 : 0).filter(Boolean) } : null,
     crash: F.crashed ? F.crashedWhy : '' });
