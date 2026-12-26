@@ -194,6 +194,18 @@ function loadJSON(obj){
   $('title').innerHTML = `${esc(obj.avion || M[0].avion)} <small>· ${esc(obj.depart || '')} · ${tMax.toFixed(0)} s${obj.crash ? ' · ' + esc(obj.crash) : ''}</small>`;
   ['load'].forEach(id => $(id).style.display = 'none'); ['top','hud','data','ctl'].forEach(id => $(id).style.display = '');
   T = 0; playing = true; $('play').textContent = '❚❚ Pause';
+  // CVR (son du cockpit) s'il est dans le fichier
+  if (cvrAudio){ cvrAudio.pause(); cvrAudio = null; }
+  if (obj.cvr && obj.cvr.wav_base64){ try { const bin = atob(obj.cvr.wav_base64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+    cvrAudio = new Audio(URL.createObjectURL(new Blob([u], { type:'audio/wav' }))); cvrAudio.preservesPitch = false; cvrOff = t0 - obj.cvr.debut_t; $('title').innerHTML += ' <small style="color:#ff5a4f">· 🔊 CVR' + (obj.cvr.micro ? ' avec micro' : '') + '</small>'; } catch(e){ cvrAudio = null; } }
+}
+let cvrAudio = null, cvrOff = 0;
+function cvrSync(){
+  if (!cvrAudio) return; const tgt = T + cvrOff, dur = cvrAudio.duration || 0;
+  if (!playing || tgt < 0 || (dur && tgt >= dur) || speed > 4){ if (!cvrAudio.paused) cvrAudio.pause(); return; }
+  cvrAudio.playbackRate = speed;
+  if (Math.abs(cvrAudio.currentTime - tgt) > .35) cvrAudio.currentTime = tgt;
+  if (cvrAudio.paused) cvrAudio.play().catch(() => {});
 }
 function sampleAt(t){
   let lo = 0, hi = M.length-1; while (hi - lo > 1){ const mid = (lo+hi) >> 1; if (M[mid].tt <= t) lo = mid; else hi = mid; }
@@ -264,7 +276,7 @@ function frame(now){
     }
     if (mode !== 'ground') groundCam = null;
     camera.updateProjectionMatrix();
-    dataT += dt; if (dataT > .1){ dataT = 0; drawADI(s); renderData(s); }
+    dataT += dt; if (dataT > .1){ dataT = 0; drawADI(s); renderData(s); cvrSync(); }
   }
   renderer.render(scene, camera);
 }

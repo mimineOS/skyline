@@ -31,7 +31,10 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #bFail.on{background:#b97a00;color:#fff}
 #fTam{position:absolute;left:66px;top:58px;height:18px;width:18px;padding:0;font-size:7px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(255,255,255,.35);display:none}
 #fTam.on{background:#d22a1e;color:#fff}
-#f870.on,#f2574.on,#hardover.on{background:#d22a1e;color:#fff;border-color:#ff8a80;box-shadow:0 0 10px #ff3b2f}
+#f611{position:absolute;left:84px;top:58px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
+#cvrDot{position:absolute;right:10px;bottom:6px;font:900 9px Arial;color:#ff5a4f;letter-spacing:1px;display:none;pointer-events:none;text-shadow:0 0 4px #000}
+#rainC{position:fixed;inset:0;pointer-events:none;display:none}
+#f611.on,#f870.on,#f2574.on,#hardover.on{background:#d22a1e;color:#fff;border-color:#ff8a80;box-shadow:0 0 10px #ff3b2f}
 #menuBar{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #bATC{width:auto;padding:0 12px;border-radius:17px;font-size:11px;font-weight:900;letter-spacing:1px;color:#e8f2f4}
 #bATC.emerg{background:#d22a1e;border-color:#ff8a80;animation:blink 1s steps(2) infinite}
@@ -211,6 +214,8 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <button id="hardover" title="Panne de gouverne de direction bloquée (hard over, USAir 427)">HARDOVER</button>
  <button id="f2574" title="Stabilisateur arraché, piqué et aile détachée (Continental Express 2574)">2574</button>
  <button id="f870" title="Queue arrachée en vol, l'avion tombe à plat (Itavia 870)">870</button>
+ <button id="f611" title="Rupture en vol : queue, ailes et cockpit se détachent (China Airlines 611)">611</button>
+ <div id="cvrDot" title="Enregistreur CVR actif (micro + alarmes)">● CVR</div>
  <button id="bFail" title="Déclencher une panne">PANNES</button>
  <button id="fTam" title="?">·</button>
  <div id="annun">
@@ -330,7 +335,12 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 <!-- ATC -->
 <div class="modal" id="mFdr"><div class="box" style="width:min(980px,100%)"><h3>Boîte noire (FDR) <button data-close>✕</button></h3>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" id="fdrPng" style="padding:8px 12px;font-size:13px">Télécharger l'image</button><button class="btn" id="fdrJson" style="padding:8px 12px;font-size:13px">Télécharger le fichier JSON</button><button id="fdrCopy" style="padding:8px 12px;font-size:13px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Copier le JSON</button><span id="fdrInfo" style="font-size:12px;color:var(--dim);align-self:center"></span></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" id="fdrWav" style="padding:8px 12px;font-size:13px">Télécharger le CVR (son, WAV)</button><button id="fdrAll" style="padding:8px 12px;font-size:13px;border:1px solid var(--line);border-radius:10px;background:#0a141c">FDR + CVR dans un seul JSON (pour le replay)</button><span id="cvrInfo" style="font-size:12px;color:var(--dim);align-self:center"></span></div>
  <canvas id="fdrC" width="1800" height="1500" style="width:100%;border-radius:10px;background:#071017"></canvas></div></div>
+<div class="modal" id="mMic"><div class="box" style="width:min(440px,100%)"><h3>Boîte noire CVR <button data-close>✕</button></h3>
+ <p style="font-size:14px">Le CVR enregistre les 5 dernières minutes : les alarmes, les moteurs et ta voix au micro. Tu pourras le télécharger après un crash avec le FDR.</p>
+ <p style="font-size:12px;color:var(--dim)">Le micro n'est demandé qu'une seule fois. Rien n'est envoyé : l'enregistrement reste sur ton appareil tant que tu ne le télécharges pas.</p>
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="micYes" style="padding:9px 14px">Activer le micro</button><button id="micNo" style="padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Sans micro (alarmes seulement)</button></div></div></div>
 <div class="modal" id="mFail"><div class="box"><h3>Pannes <button data-close>✕</button></h3><div id="failBody"></div></div></div>
 <div class="modal" id="mATC"><div class="box"><h3>Contrôle aérien <button data-close>✕</button></h3><div id="atcBody"></div></div></div>
 <!-- Choix de l'avion -->
@@ -360,6 +370,18 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <div class="grid2"><div><input type="range" id="oTod" min="0" max="24" step="0.25"></div>
   <div><select id="oTodRate"><option value="0">Heure fixe</option><option value="1">Temps réel</option><option value="60">1 minute = 1 heure</option><option value="600">Accéléré (×600)</option></select></div></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button data-tod="6.2" class="todB">Lever du soleil</button><button data-tod="13" class="todB">Midi</button><button data-tod="18.6" class="todB">Coucher</button><button data-tod="23" class="todB">Nuit</button></div>
+ <h4 style="margin:16px 0 4px">Météo</h4>
+ <div class="grid2">
+  <div><label>Vent venant du <span id="wxDirL" style="color:var(--acc)"></span></label><input type="range" id="oWDir" min="0" max="350" step="10"></div>
+  <div><label>Force du vent <span id="wxKtL" style="color:var(--acc)"></span></label><input type="range" id="oWKt" min="0" max="45" step="1"></div>
+  <div><label>Pluie</label><select id="oRain"><option value="0">Aucune</option><option value="1">Pluie légère (piste mouillée)</option><option value="2">Forte pluie (piste trempée)</option></select></div>
+  <div><label>Avions sur la piste (incursions)</label><select id="oInc"><option value="0">Jamais</option><option value="0.25">Parfois</option><option value="0.6">Souvent</option></select></div>
+ </div>
+ <label><input type="checkbox" id="oGust"> Rafales et turbulences</label>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="todB" id="oXwind">Vent de travers sur ma piste</button><button class="todB" id="oCalm">Vent calme</button></div>
+ <h4 style="margin:16px 0 4px">Écran et boîte noire</h4>
+ <label><input type="checkbox" id="oPfdSwap"> PFD inversé (vitesse à droite, altitude à gauche)</label><br>
+ <label><input type="checkbox" id="oMic"> Micro pour le CVR (voix enregistrée avec les alarmes)</label>
  <h4 style="margin:16px 0 4px">Manette / joystick</h4>
  <div id="oPadName" style="font-size:13px;color:var(--dim)">Aucune manette détectée : branche-la puis appuie sur un bouton.</div>
  <div class="grid2">
@@ -369,7 +391,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <label><input type="checkbox" id="oThrInv" checked> Inverser l'axe des gaz</label>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="oPresetTF" style="padding:7px 10px;font-size:12px">Réglages T.Flight Hotas X</button><button id="oPresetStd" style="padding:7px 10px;font-size:12px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Manette standard</button></div>
  <div id="oPadMap" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px"></div>
- <p style="font-size:12px;color:var(--dim)">Clique sur une action puis appuie sur le bouton du joystick à lui donner. T.Flight : manche = axes 0/1, manette des gaz = axe 2, palonnier = torsion du manche ou bascule de la manette (détecté quand tu le bouges), chapeau = regarder autour.<br>Clavier : flèches/ZQSD manche · A/E palonnier · Page↑/↓ ou +/− gaz · F/V volets · G train · B frein · P frein parking · R inverseurs · / aérofreins · C caméra · 1/2 moteurs.</p>
+ <p style="font-size:12px;color:var(--dim)">Clique sur une action puis appuie sur le bouton du joystick à lui donner. T.Flight : manche = axes 0/1, manette des gaz = axe 3 (détectée toute seule si c'est un autre), palonnier = torsion du manche (axe 2). Les manettes qui vibrent tremblent au décrochage (stick shaker), chapeau = regarder autour.<br>Clavier : flèches/ZQSD manche · A/E palonnier · Page↑/↓ ou +/− gaz · F/V volets · G train · B frein · P frein parking · R inverseurs · / aérofreins · C caméra · 1/2 moteurs.</p>
  <button id="oCal" style="margin:6px 0;padding:7px 10px;font-size:12px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Recalibrer (lâche le manche puis clique)</button>
  <div id="oAxes" style="font-family:monospace;font-size:11px;color:var(--dim)"></div>
 </div></div>
@@ -513,7 +535,7 @@ function parseModel(buf, fmt){
 /* ============================ AUDIO ============================ */
 let AC = null, master = null, customSounds = {}, vol = +(localStorage.getItem('sl3d_vol') ?? .8);
 function unlockAudio(){
-  if (!AC){ AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = vol; master.connect(AC.destination); initEngineSound(); }
+  if (!AC){ AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = vol; master.connect(AC.destination); initEngineSound(); setTimeout(() => { cvrInit(); if (localStorage.getItem('sl3d_mic') === 'oui') cvrMic(false); }, 0); }
   if (AC.state==='suspended') AC.resume();
 }
 document.addEventListener('pointerdown', unlockAudio, {once:false, passive:true});
@@ -1208,18 +1230,22 @@ function finalStart(r, fromN1, d, label, extra){   // en finale de la piste r, �
 if (MAPID !== 'la'){
   for (const ap of AIRPORTS){ const r = RUNWAYS.find(r => r.ap === ap); STARTS.push(Object.assign(rwyStart(ap.code, r.n1), { ap })); if (ap.size === 'big') STARTS.push(Object.assign(rwyStart(ap.code, r.n2), { ap })); }
   const arx = RUNWAYS.find(r => r.ap.code === 'ARX'), nrd = RUNWAYS.find(r => r.ap.code === 'NRD');
-  STARTS.push(finalStart(arx, true, 10000, `En finale ARX ${arx.n1} (10 km)`, { ap:arx.ap }));
-  STARTS.push(finalStart(nrd, false, 9000, `En finale NRD ${nrd.n2} (9 km)`, { ap:nrd.ap }));
+  STARTS.push(finalStart(arx, false, 10000, `En finale ARX ${arx.n2} (10 km)`, { ap:arx.ap }));   // par la mer : à l'ouest il y a la chaîne de montagnes
+  STARTS.push(finalStart(nrd, true, 9000, `En finale NRD ${nrd.n1} (9 km)`, { ap:nrd.ap }));
   const arx2 = RUNWAYS.filter(r => r.ap.code === 'ARX')[1];
   STARTS.push(finalStart(arx2, false, 6000, `Scénario USAir 1493 : finale ARX ${arx2.n2}, un avion attend sur la piste`, { ap:arx.ap, scenario:'1493' }));
   STARTS.push({ x:-14000, z:-2000, y:1500, psi: Math.atan2(-1, 0.1), air:true, label:"En vol au-dessus de l'Île Majeure (5000 ft)" });
   STARTS.push({ x:-11000, z:-6000, y:1600, psi: Math.PI/2, air:true, scenario:'cfit', label:'Scénario « Yehma » : approche dans le brouillard, pilote automatique engagé, droit sur la montagne' });
+  STARTS.push(Object.assign(rwyStart('ARX', arx.n1), { ap:arx.ap, scenario:'spanair', label:`Scénario Spanair 5022 : ARX ${arx.n1}, décollage volets rentrés, alarme en panne` }));
+  STARTS.push(Object.assign(rwyStart('ARX', arx.n2), { ap:arx.ap, scenario:'usair405', label:`Scénario USAir 405 : ARX ${arx.n2}, givre sur les ailes` }));
   STARTS.push({ x:0, z:-9000, y:2400, psi: Math.atan2(-0.6, 0.8), air:true, label:'En vol entre les îles (8000 ft)' });
 }
 if (MAPID === 'la') { // départ en vol : finale de la piste 25L de LAX (10 km, 3°)
   const r = RUNWAYS.find(r=>r.n2==='25L'), d=10000;
   STARTS.push({ x: r.x2 + r.ux*d, z: r.z2 + r.uz*d, y: r.elev + d*Math.tan(3*D2R) + 15, psi: Math.atan2(r.ux, r.uz), air:true, label:'En finale LAX 25L (10 km)' });
   const r2 = RUNWAYS.find(r=>r.n2==='24L'), d2 = 6000;
+  STARTS.push(Object.assign(rwyStart('LAX','06R'), { scenario:'spanair', label:'Scénario Spanair 5022 : LAX 06R, décollage volets rentrés, alarme en panne' }));
+  STARTS.push(Object.assign(rwyStart('LAX','25R'), { scenario:'usair405', label:'LAX piste 25R · Scénario USAir 405 : givre sur les ailes' }));
   STARTS.push({ x: r2.x2 + r2.ux*d2, z: r2.z2 + r2.uz*d2, y: r2.elev + d2*Math.tan(3*D2R) + 15, psi: Math.atan2(r2.ux, r2.uz), air:true, scenario:'1493', label:'Scénario USAir 1493 : finale LAX 24L, un avion attend sur la piste' });
   STARTS.push({ x: ll(34.02,-118.35)[0], z: ll(34.02,-118.35)[1], y: 1200, psi: Math.atan2(-1, 0.2), air:true, label:'En vol au-dessus de la ville (4000 ft)' });
 }
@@ -1289,13 +1315,14 @@ function startCfit(){
   if (START.scenario !== 'cfit' || !S) return;
   apEngage(); AP.at = true; AP.hdg = 270; AP.alt = 3600; AP.spd = 210; AP.locked = true; apSync(); msg('Brouillard épais · pilote automatique engagé (HDG 270, ALT 3600)');
 }
-function resetFlight(){ if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
+function resetFlight(){ clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
   if (F.crashed) return;
   if (/immeuble/.test(why)) opts.building = true;
   const sv = survivability(opts);
   F.crashed=true; F.crashedWhy=why; F.surv = sv;
-  fdrT = 1; fdrSample(0); fdrFrozen = FDR.slice();
+  fdrT = 1; fdrSample(0); fdrFrozen = FDR.slice(); cvrCrash(); rumble(1, 600);
+  peopleOnCrash(sv, opts);
   if (F.slide && F.slide.npc){ scene.attach(F.slide.npc.obj); F.slide.npc.obj.position.y = Math.max(F.slide.npc.obj.position.y, terrainH(F.pos.x,F.pos.z)); }
   $('crashWhy').innerHTML = `${esc(why)}<br><b style="color:${sv.surv/sv.total>.5?'#39e17a':sv.surv?'#ffb020':'#ff5a4f'}">Survivants : ${sv.surv} / ${sv.total}</b>`;
   setTimeout(()=>{ if (F.crashed) $('crash').style.display='flex'; }, 3200);
@@ -1399,8 +1426,8 @@ function phSetAttitude(n, hdg, pitch, roll){
   const u=c.map((d,p)=>d*Math.cos(o)-l[p]*Math.sin(o)), f=l.map((d,p)=>d*Math.cos(o)+c[p]*Math.sin(o));
   const q = phQuatFromRows(a, u, f.map(d=>-d)); n.qw=q[0]; n.qx=q[1]; n.qy=q[2]; n.qz=q[3]; phNorm(n);
 }
-function phCL(al, fl){
-  const CL0 = J.CL0 + (fl > .5 ? .18 + .024*fl : .03*fl), aS = (15 + (fl > .5 ? 2.5 : 0) - .1*fl)*D2R, aN = -11*D2R;   // volets + becs de bord d'attaque
+function phCL(al, fl, ice = 0){
+  const CL0 = J.CL0 + (fl > .5 ? .18 + .024*fl : .03*fl) - .06*ice, aS = (15 + (fl > .5 ? 2.5 : 0) - .1*fl - 5.5*ice)*D2R, aN = -11*D2R;   // givre (USAir 405) : décroche 5° plus tôt   // volets + becs de bord d'attaque
   const r = CL0 + J.CLa*al, o = CL0 + J.CLa*aS, a = CL0 + J.CLa*aN;
   let c; if (al > 0) c = Math.max(1.05*Math.sin(2*Math.min(al,1.5)), o*Math.exp(-(al-aS)/.24)); else c = Math.min(1.05*Math.sin(2*Math.max(al,-1.5)), a*Math.exp((al-aN)/.24));
   const k = 28, u = 1/(1+Math.exp(k*(al-aS)))/(1+Math.exp(-k*(al-aN)));
@@ -1409,9 +1436,10 @@ function phCL(al, fl){
 const phHardQ = () => .5*RHO0*Math.pow(J.vx*EI, 2);
 function phAero(n, V, al, be, p, q, r, el, ai, ru, agl, qb){
   const lost = n.lost, d = n.flaps, Vv = Math.max(V, 25), pn = p*J.b/(2*Vv), qn = q*J.c/(2*Vv), rn = r*J.b/(2*Vv);
-  let { CL, sg, as } = phCL(al, d);
+  let { CL, sg, as } = phCL(al, d, n.ice || 0);
   const hb = Math.max(agl, 1)/J.b, gEff = Math.pow(16*hb, 2)/(1 + Math.pow(16*hb, 2));
-  let CD0 = J.CD0 + 7e-4*d + .016*n.gearPos + .035*n.spoil;
+  CL *= 1 + .11*(1 - gEff);   // effet de sol : l'avion décolle trop lent, puis décroche en sortant de l'effet de sol (Spanair 5022)
+  let CD0 = J.CD0 + 7e-4*d + .016*n.gearPos + .035*n.spoil + .012*(n.ice || 0);
   const sa = Math.sin(al), elA = Math.min(1, 8e3/Math.max(qb,1)), aiA = Math.min(1, Math.max(.3, 1e4/Math.max(qb,1)));
   let ruA = Math.min(1, Math.max(.22, 4200/Math.max(qb,1))); if (n.hardover) ruA = 1;
   let dCl = 0, dCm = 0, liftK = 1, ailK = 1, tailK = 1, noTail = 0;
@@ -1444,6 +1472,8 @@ function phAero(n, V, al, be, p, q, r, el, ai, ru, agl, qb){
   let CmX = 0;
   const st = 1 - sg;
   if (st > .25){ const auto = clamp(rn*10 + be*1.5, -1, 1); Cl += st*.09*auto; Cn += st*.035*auto; }   // autorotation : vrille
+  if (st > .04){ if (!n.dropSide) n.dropSide = Math.random() < .55 ? 1 : -1; Cl += clamp(st*2.2, 0, 1)*.028*n.dropSide*(1 + (n.ice||0)*.6); Cn += clamp(st*2.2, 0, 1)*.006*n.dropSide; }   // une aile décroche avant l'autre : l'avion bascule
+  else if (st < .01) n.dropSide = 0;
   if (deepK > 0) CmX += deepK*(-1.4*(al - .72));                                                   // deep stall : l'avion reste bloqué vers 40° d'incidence, nez à plat, chute rapide
   if (finLost) Cn += .028;                                                                          // dérive arrachée : lacet incontrôlable
   if (n.flatK){ CmX += n.flatK*(-Cma*al*.92); Cn += n.flatK*.03*Math.sign(rn||1); }               // vrille à plat : le nez remonte, la rotation s'accélère
@@ -1462,7 +1492,7 @@ function phDerive(n){
   const e = phMat(n), t = [e[0],e[3],e[6]], i = [e[1],e[4],e[7]], s = [e[2],e[5],e[8]];
   n.pitch = Math.asin(clamp(t[2],-1,1))/D2R; n.roll = Math.atan2(-i[2], -s[2])/D2R;
   n.hdg = Math.hypot(t[0],t[1]) > .02 ? ((Math.atan2(t[0],t[1])/D2R)%360+360)%360 : ((Math.atan2(-i[1],i[0])/D2R)%360+360)%360;
-  const at = phAtmo(n.h), V = Math.hypot(n.vx,n.vy,n.vz);
+ const wd = windAt(n), at = phAtmo(n.h), V = Math.hypot(n.vx - wd[0], n.vy - wd[1], n.vz - wd[2]);
   n.alt = (n.h - J.ZREF)/ON; n.agl = (n.h - J.ZREF - phGround(n.x,n.y))/ON; n.spd = V*Math.sqrt(at.sig)/EI; n.vs = n.vz/ON*60;
   n.gamma = V > 1 ? Math.asin(clamp(n.vz/V,-1,1))/D2R : 0;
 }
@@ -1470,7 +1500,7 @@ function phDerive(n){
 function phBody(n, dt, t, out){
   const M = phMat(n), toW = v => [M[0]*v[0]+M[1]*v[1]+M[2]*v[2], M[3]*v[0]+M[4]*v[1]+M[5]*v[2], M[6]*v[0]+M[7]*v[1]+M[8]*v[2]];
   const toB = v => [M[0]*v[0]+M[3]*v[1]+M[6]*v[2], M[1]*v[0]+M[4]*v[1]+M[7]*v[2], M[2]*v[0]+M[5]*v[1]+M[8]*v[2]];
-  const at = phAtmo(n.h), vb = toB([n.vx,n.vy,n.vz]), V = Math.hypot(vb[0],vb[1],vb[2]);
+  const wnd = windAt(n), at = phAtmo(n.h), vb = toB([n.vx - wnd[0], n.vy - wnd[1], n.vz - wnd[2]]), V = Math.hypot(vb[0],vb[1],vb[2]);
   const al = V > 1 ? Math.atan2(vb[2], vb[0]) : 0, be = V > 1 ? Math.asin(clamp(vb[1]/V,-1,1)) : 0, qb = .5*at.rho*V*V, mach = V/at.a;
   const thr = phThrust(n, at.rho, mach), k = Math.min(1, dt/.12);
   n.el += (t.el - n.el)*k; n.ai += (t.ai - n.ai)*k;
@@ -1500,7 +1530,7 @@ function phBody(n, dt, t, out){
     let je = Ue[0], gt = Ue[1]; const O = Math.hypot(je, gt) || 1; je /= O; gt /= O;
     const cm = Math.cos(lt), sm = Math.sin(lt), ne = je*cm - gt*sm, we = je*sm + gt*cm, Se = -we, Qe = ne;
     const vL = Le[0]*ne + Le[1]*we, vT = Le[0]*Se + Le[1]*Qe;
-    const xt = paved ? .018 : .07, In = paved ? .55 : .28, ii = paved ? .9 : .55;
+    const wet = WX.rain, xt = paved ? .018 : .07, In = paved ? (wet ? (wet > 1 ? .24 : .34) : .55) : .28, ii = paved ? (wet ? (wet > 1 ? .5 : .65) : .9) : .55;   // piste mouillée : freinage et adhérence réduits
     let Zs = -Xe*(xt + (B.main ? In*t.brake : 0))*Math.tanh(vL/.6), Ys = -Xe*ii*Math.tanh(vT/.35);
     const si = Xe*(paved ? 1 : .7), ds = Math.hypot(Zs, Ys); if (ds > si && ds > 0){ Zs *= si/ds; Ys *= si/ds; }
     const Gn = [ne*Zs + Se*Ys, we*Zs + Qe*Ys, Xe];
@@ -1598,6 +1628,12 @@ function phStep(n, dt, t){
     n.vz += (-152 - n.vz)*Math.min(1, dt*.45);   // ≈ -30 000 ft/min
     const gs = Math.hypot(n.vx, n.vy); if (gs > 60){ const f = 1 - dt*.06; n.vx *= f; n.vy *= f; }
   }
+  if (n.m611){   // China Airlines 611 : l'avion se disloque, la carcasse tombe en tournant
+    phDerive(n); n.m611T = (n.m611T || 0) + dt; const k = Math.min(1, dt*.8), tt = n.m611T;
+    n.wp = 0; n.wq = 0; n.wr = 0;
+    phSetAttitude(n, n.hdg + (14 + tt*2)*dt, n.pitch + (-55 + 18*Math.sin(tt*.9) - n.pitch)*k, n.roll + (40 + tt*6)*dt);
+    n.vz += (-95 - n.vz)*Math.min(1, dt*.25); const gs = Math.hypot(n.vx, n.vy); if (gs > 40){ const f = 1 - dt*.18; n.vx *= f; n.vy *= f; }
+  }
   if (!isFinite(n.x + n.y + n.h + n.qw)) return { type:'air', reason:'Erreur de simulation' };
   const kt = Math.round(Math.hypot(n.vx,n.vy,n.vz)/EI), water = phWater(n.x, n.y);
   if (out.hit !== undefined){
@@ -1657,7 +1693,7 @@ function phToGame(){
   _m4.makeBasis(_xr, _yu, _zb); F.q.setFromRotationMatrix(_m4);
   F.pos.set(S.x, S.h, -S.y).addScaledVector(_yu, -J.R0).addScaledVector(_zb, J.cgX);
   F.vel.set(S.vx, S.vz, -S.vy); F.w.set(S.wq, -S.wr, -S.wp);
-  F.alpha = S.aoa; F.stallA = S.aoaStall; F.ias = S.spd; F.vs = S.vs; F.agl = Math.max(0, S.agl); F.g = S.g; F.onGround = S.touching;
+  F.alpha = S.aoa; F.stallA = S.aoaStall + 5.5*(S.ice || 0); F.ias = S.spd; F.vs = S.vs; F.agl = Math.max(0, S.agl); F.g = S.g; F.onGround = S.touching;
 }
 function phFromStart(st){
   S = phNew(); S.x = st.x; S.y = -st.z; const hdg = ((-st.psi/D2R)%360+360)%360;
@@ -1669,7 +1705,7 @@ function phFromStart(st){
   else {
     const gamma = st.y > 800 ? 0 : -3*D2R, kt = st.y > 800 ? Math.min(230, J.vmo*.72) : J.maxLand*.84, altFt = (st.y + J.R0)/ON, tr = phTrim(S, kt, altFt, gamma);
     S.h = st.y + J.ZREF; phSetAttitude(S, hdg, tr.al/D2R, 0);
-    S.gRef = gamma/D2R; S.vx = tr.V*Math.sin(hdg*D2R)*Math.cos(gamma); S.vy = tr.V*Math.cos(hdg*D2R)*Math.cos(gamma); S.vz = tr.V*Math.sin(gamma);
+    const w0 = windAt(S); S.gRef = gamma/D2R; S.vx = tr.V*Math.sin(hdg*D2R)*Math.cos(gamma) + w0[0]; S.vy = tr.V*Math.cos(hdg*D2R)*Math.cos(gamma) + w0[1]; S.vz = tr.V*Math.sin(gamma);
     F.eng.forEach(e => { e.lever = tr.thr; e.n1 = 22 + 78*e.lever; });
   }
   phDerive(S); phToGame();
@@ -1705,11 +1741,18 @@ function step(dt){
   tamStep(dt);
   if (F.wshear > 0){ F.wshear -= dt; const k = Math.sin(clamp((25 - F.wshear)/25, 0, 1)*Math.PI); S.vz -= 7*k*dt; const gs = Math.hypot(S.vx, S.vy) || 1; S.vx -= S.vx/gs*3.2*k*dt; S.vy -= S.vy/gs*3.2*k*dt; }
   if (F.gearStuck) F.gearDown = false;
-  S.hyd = !!F.hyd;
+  S.hyd = !!F.hyd; S.ice = F.ice || 0;
+  step611(dt);
   const apIn = apStep(dt);
-  const res = phStep(S, dt, { pitch: apIn ? 0 : ctl.pitch, roll: apIn ? 0 : ctl.roll, yaw:ctl.rud, brake: F.park ? 1 : Math.max(ctl.brake, AP.abrk ? .55 : 0) });
+  let pIn = apIn ? 0 : ctl.pitch;
+  // stick pusher (Fokker 100, Dash 8, EMB-120) : pousse le manche quand l'avion décroche
+  if (PUSHER.has(planeCfg.id) && !F.onGround && F.ias > 40 && !S.aa587 && !F.m611){
+    if (F.alpha > (F.stallA ?? 15) - .2) F.pushT = 1.3;
+    if (F.pushT > 0){ F.pushT -= dt; pIn = Math.min(pIn, -.6); }
+  } else F.pushT = 0;
+  const res = phStep(S, dt, { pitch: pIn, roll: apIn ? 0 : ctl.roll, yaw:ctl.rud, brake: F.park ? 1 : Math.max(ctl.brake, AP.abrk ? .55 : 0) });
   phToGame();
-  F.stallA = S.aoaStall; F.alpha = S.aoa;
+  F.stallA = S.aoaStall + 5.5*(S.ice || 0); F.alpha = S.aoa;   // l'alarme de décrochage ne sait pas qu'il y a du givre
   if (S.finOff){ S.finOff = false; separateFin(); }
   if (S.scrape && /fuseAft|fuseTail/.test(S.scrape)){ F.tailStrike = true; F.tsT = performance.now(); S.scrape = null; }
   if (res && res.type === 'detach'){ if (detachPart(res.part, { up: 4 })) msg(res.reason); else S.lost.add(res.part); return; }
@@ -1774,7 +1817,7 @@ const AL = {
   // id : [type, priorité, texte]
   //  W = master WARNING (rouge, voyant + son)   C = master CAUTION (ambre, voyant + carillon)
   //  R = alerte GPWS/décrochage rouge (sans voyant master, comme sur 737)   A = alerte GPWS ambre (sans voyant)
-  pullup:['R',1,'PULL UP'], stall:['R',2,'STALL'], spin:['R',2.1,'SPIN'], flatspin:['R',2.05,'FLAT SPIN'], deepstall:['R',2.2,'DEEP STALL'], rudder:['W',2.3,'RUDDER / FIN LOST'], overspeed:['W',3,'OVERSPEED'], terrain:['R',4,'TERRAIN'],
+  pullup:['R',1,'PULL UP'], stall:['R',2,'STALL'], pusher:['R',1.95,'STICK PUSHER'], spin:['R',2.1,'SPIN'], flatspin:['R',2.05,'FLAT SPIN'], deepstall:['R',2.2,'DEEP STALL'], rudder:['W',2.3,'RUDDER / FIN LOST'], overspeed:['W',3,'OVERSPEED'], terrain:['R',4,'TERRAIN'],
   gear:['A',5,'TOO LOW GEAR'], flaps:['A',6,'TOO LOW FLAPS'], sinkrate:['A',7,'SINK RATE'], dontsink:['A',8,"DON'T SINK"], bank:['A',9,'BANK ANGLE'],
   fire:['W',2,'ENG FIRE'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'],
   traffic:['A',8.5,'TRAFFIC'], tahead:['A',3.5,'CAUTION TERRAIN'], taheadpu:['R',.9,'TERRAIN AHEAD PULL UP'], windshear:['W',1.5,'WINDSHEAR'], glideslope:['A',7.5,'GLIDESLOPE'], retard:['A',9.5,'RETARD'], rev:['C',11,'REVERSER'], engout:['C',11,'ENG FAIL'], flapover:['C',11,'FLAP OVERSPEED'], park:['C',11,'PARKING BRAKE'], tail:['C',11,'TAIL STRIKE'], spdbrk:['C',11,'SPEEDBRAKE EXT']
@@ -1836,7 +1879,8 @@ function evalAlarms(now){
   if (S && S.lost.has('fin') && !S.lost.has('fuseTail')) on.add('rudder');
   if (ias > (planeCfg.vmo||340) + 3) on.add('overspeed');
   if (ias > FLAPS[Math.round(F.flaps)].vfe + 5 && F.flaps > 0) on.add('flapover');
-  if (F.onGround && levers > 0.45 && ias < 150 && !F.eng.some(x=>x.rev) && (F.flaps === 0 || F.flaps > 6 || F.sb >= 2 || F.park)) on.add('config');
+  if (F.onGround && levers > 0.45 && ias < 150 && !F.eng.some(x=>x.rev) && (F.flaps === 0 || F.flaps > 6 || F.sb >= 2 || F.park) && !F.towsFail) on.add('config');
+  if (F.pushT > 0 && air) on.add('pusher');
   if (F.eng.some(x=>!x.run || x.n1 < 15)) on.add('engout');
   if (air && F.eng.some(x=>x.rev)) on.add('rev');
   { const tr = air && agl > 500 ? nearestTraffic() : null;
@@ -1900,6 +1944,7 @@ function evalAlarms(now){
   for (const k of on) if (!active.has(k) && AL[k][0]==='C'){ cautionLatched = true; if (now - (lastVoice['ch_'+k] || -1e9) > 8000 && now - (lastVoice.chime || -1e9) > 1500){ lastVoice.chime = now; if (!(customSounds.caution && playCustom('caution', false))) sfx.cautionChime(); } }
   for (const k of on) if (AL[k][0]==='C') lastVoice['ch_'+k] = now;   // tant qu'elle reste active (ou revient vite), pas de nouveau carillon
   active.clear(); on.forEach(k=>active.add(k));
+  if (on.has('stall')) rumble(.9, 110); else if (F.onGround && F.ias > 60 && S && S.compMax > .02 && Math.random() < .3) rumble(.12, 90);
   renderAlarms(on);
 }
 const ALL_CALLOUTS = [2500, 1500, 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10];
@@ -2261,6 +2306,8 @@ const FAILS = [
   ['lauda', 'Inverseur gauche sorti en vol (Lauda Air 004)', () => { if (!F.onGround && F.eng[0]){ F.eng[0].rev = true; F.eng[0].revFail = true; } }],
   ['rev', 'Inverseur droit qui sort tout seul', () => { const e = F.eng[1] || F.eng[0]; e.rev = true; e.revFail = true; }],
   ['wshear', 'Cisaillement de vent (rafale descendante)', () => F.wshear = 25],
+  ['ice', 'Givre sur les ailes (USAir 405) : décroche plus tôt, sans alarme', () => { F.ice = 1; }],
+  ['tows', 'Alarme de configuration en panne (Spanair 5022)', () => { F.towsFail = true; }],
   ['rand', 'Panne surprise dans les 2 minutes', () => { const pick = FAILS.filter(f => !/rand|fix/.test(f[0])); setTimeout(() => { if (F.crashed) return; const f = pick[Math.floor(Math.random()*pick.length)]; f[2](); msg('Panne : ' + f[1]); }, 15000 + Math.random()*105000); }],
 ];
 function renderFail(){
@@ -2279,6 +2326,7 @@ function renderFail(){
 }
 function updFailButtons(){
   $('f870').style.display = /^(dc9|dc8|b737|md80|a300)$/.test(planeCfg.id) ? 'block' : 'none';
+  $('f611').style.display = !planeCfg.light && !F.crashed && !F.onGround ? 'block' : 'none';
   $('f2574').style.display = planeCfg.id === 'e120' ? 'block' : 'none';
   $('fTam').style.display = planeCfg.id === 'f100' && !F.crashed && (F.tam || (F.onGround && onRunway(F.pos.x, F.pos.z))) ? 'block' : 'none';
 }
@@ -2440,6 +2488,7 @@ function detachPart(id, o = {}){
         if (/^eng|wing/.test(k) && i % 2) particle(fireTex, root.clone(), F.vel.clone().multiplyScalar(.6).addScaledVector(d, 7), 1, 3, 14, true, .7, .8, 2); } }
   }
   if (!o.quiet){ explosionSound(false); shakeT = Math.max(shakeT, .7); }
+  for (const k of ids) if (/^fuse(Nose|Fwd|Mid|Aft|Tail)$/.test(k) && (!F.onGround || F.ias > 80)) throwPeople(partWorld(k), F.vel, k === 'fuseNose' ? 3 : 6 + Math.floor(Math.random()*6));
   if (J.engs.some(e => ids.includes(e.n))) F.eng.forEach((e, i) => { if (J.engs[i] && ids.includes(J.engs[i].n)){ e.run = false; e.fire = !F.crashed && Math.random() < .6; } });
   return true;
 }
@@ -2461,6 +2510,7 @@ function breakApart(sev, crush){
   else if (sev === 'medium') list = [...pick(/^eng/, .9), ...pick(/^wingIn/, .55), ...pick(/^wingOut/, .8), ...pick(/^fuseTail$/, .7), ...pick(/^fuseNose$/, .3)];
   else list = ids.filter(k => !/^fuse(Fwd|Mid)$/.test(k));
   const power = sev === 'light' ? .4 : sev === 'medium' ? .9 : 1.6;
+  if (sev === 'heavy') throwPeople(F.pos.clone().add(new THREE.Vector3(0, 2, 0)), F.vel.clone().multiplyScalar(.35), 14);
   for (const k of list) detachPart(k, { quiet:true, power, keep: crush ? .25 : sev === 'heavy' ? .55 : .75, up: sev === 'heavy' ? 8 : 4, spin: sev === 'heavy' ? 6 : 3, burn: sev === 'light' ? 4 + Math.random()*5 : 12 + Math.random()*14 });
 }
 // découpe le maillage de l'avion en morceaux (Voronoï sur les triangles), selon la gravité
@@ -2765,14 +2815,23 @@ function drawADI(x, y, w, h){
 }
 function drawPFD(){
   const g = pg; g.clearRect(0,0,300,128);
-  const ias = Math.max(0, F.ias), altFt = F.pos.y*FT;
-  g.fillStyle='rgba(220,230,235,.8)'; g.font='bold 7px Arial'; g.textAlign='left'; g.fillText('ALT FT', 4, 8); g.textAlign='right'; g.fillText('IAS KT', 296, 8);
-  tape(244, 12, 52, 96, ias, 10, 2, 'R', (g,cy,pp)=>{
+  const ias = Math.max(0, F.ias), altFt = F.pos.y*FT, sw = pfdSwap, xs = sw ? 244 : 4, xa = sw ? 4 : 244;
+  g.fillStyle='rgba(220,230,235,.8)'; g.font='bold 7px Arial'; g.textAlign = sw ? 'right' : 'left'; g.fillText('IAS KT', sw ? 296 : 4, 8); g.textAlign = sw ? 'left' : 'right'; g.fillText('ALT FT', sw ? 4 : 296, 8);
+  const vsp = VSPD[planeCfg.id] || VSPD.b737;
+  tape(xs, 12, 52, 96, ias, 10, 2, sw ? 'R' : 'L', (g,cy,pp)=>{
+    const ex = sw ? xs : xs + 47;
     const vs = F.stallA !== undefined ? Math.sqrt(Math.max(0, (planeCfg.mass*1000*9.81)/(0.5*1.225*(planeCfg.wing||125)*(0.22+0.092*F.stallA+FLAPS[F.flaps].cl))))*KT : 0;
-    g.fillStyle='rgba(230,40,30,.85)'; g.fillRect(244, cy-(vs-ias)*pp, 5, 300);
-    const yo = cy - (Math.min(planeCfg.vmo||340, FLAPS[F.flaps].vfe)-ias)*pp; for (let yy=yo-300; yy<yo; yy+=6){ g.fillStyle=(Math.floor(yy/6)%2)?'#e22':'#000'; g.fillRect(244,yy,5,6); } });
-  tape(4, 12, 52, 96, altFt, 20, 5, 'L', (g,cy,pp)=>{ const gy = cy + (altFt - Math.max(0,terrainH(F.pos.x,F.pos.z))*FT)*pp; if (gy < 150){ g.fillStyle='rgba(200,120,40,.6)'; g.fillRect(4, gy, 52, 150); } });
+    g.fillStyle='rgba(230,40,30,.85)'; g.fillRect(ex, cy-(vs-ias)*pp, 5, 300);
+    const yo = cy - (Math.min(planeCfg.vmo||340, FLAPS[F.flaps].vfe)-ias)*pp; for (let yy=yo-300; yy<yo; yy+=6){ g.fillStyle=(Math.floor(yy/6)%2)?'#e22':'#000'; g.fillRect(ex,yy,5,6); }
+    if (F.onGround || F.agl < 1500){ g.font='bold 8px Arial'; g.textAlign = sw ? 'left' : 'right';
+      [['1', vsp[0]], ['R', vsp[1]], ['2', vsp[2]]].forEach(([l, v]) => { const yy = cy - (v - ias)*pp; g.fillStyle = '#3ad6ff'; g.fillRect(sw ? xs : xs + 42, yy - .7, 10, 1.4); g.fillText(l, sw ? xs + 12 : xs + 40, yy + 3); }); } });
+  tape(xa, 12, 52, 96, altFt, 20, 5, sw ? 'L' : 'R', (g,cy,pp)=>{ const gy = cy + (altFt - Math.max(0,terrainH(F.pos.x,F.pos.z))*FT)*pp; if (gy < 150){ g.fillStyle='rgba(200,120,40,.6)'; g.fillRect(xa, gy, 52, 150); } });
   drawADI(66, 10, 168, 100);
+  if (vFlash.t > 0){ g.save(); g.globalAlpha = Math.min(1, vFlash.t); g.fillStyle = '#3ad6ff'; g.font = 'bold 15px Arial'; g.textAlign = 'center'; g.fillText(vFlash.txt, 150, 34); g.restore(); }
+  if (WX.kt > 0){ const e2 = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hd = ((-e2.y/D2R)%360+360)%360, rel = (WX.dir - hd)*D2R;
+    g.save(); g.translate(sw ? 260 : 80, 24); g.rotate(rel + Math.PI); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0,-6); g.lineTo(0,6); g.moveTo(-3,2); g.lineTo(0,6); g.lineTo(3,2); g.stroke(); g.restore();
+    g.fillStyle = '#fff'; g.font = 'bold 7px Arial'; g.textAlign = 'left'; g.fillText(String(Math.round(WX.dir)).padStart(3,'0') + '/' + Math.round(WX.kt) + (WX.gust ? 'G' : ''), sw ? 266 : 86, 27); }
+  if (WX.rain && F.onGround){ g.fillStyle = '#ffb020'; g.font = 'bold 7px Arial'; g.textAlign = 'center'; g.fillText(WX.rain > 1 ? 'PISTE TREMPÉE' : 'PISTE MOUILLÉE', 150, 106); }
   const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hdg = ((-e.y/D2R)%360+360)%360;
   const lev = F.eng.reduce((a,x)=>a+x.lever,0)/F.eng.length, rev = F.eng.some(x=>x.rev);
   g.font='bold 8px Arial'; g.textAlign='left';
@@ -2838,11 +2897,20 @@ function resetNpc(n){
   if (n.mode === 'arrive'){ n.s = -(9000 + Math.random()*7000); n.h = -n.s*Math.tan(3*D2R) + 15; n.v = 72; n.pitch = 0.04; n.state = 'final'; }
   else if (n.mode === 'depart'){ n.s = n.holdS || 60; n.h = 0; n.v = 0; n.pitch = 0; n.state = 'hold'; n.timer = n.holdForever ? 1e9 : 25 + Math.random()*40; }
   else if (n.mode === 'parked'){ n.state = 'parked'; }
+  else if (n.mode === 'incursion'){ n.state = 'gone'; n.obj.visible = false; return; }
   n.obj.visible = true;
 }
 function updNpcs(dt){
+  incStep(dt);
   for (const n of NPCS){
     if (n.mode === 'parked'){ }
+    else if (n.mode === 'incursion'){
+      if (n.state === 'gone'){ if (n.obj.parent === scene) n.obj.visible = false; continue; }
+      n.timer -= dt; n.lat += n.vl*dt; if (Math.abs(n.lat) > n.rwy.w/2 + 60 && n.vl) n.vl = 0;
+      const r = n.rwy; n.obj.position.set(r.x1 + r.ux*n.a - r.uz*n.lat, r.elev + .2, r.z1 + r.uz*n.a + r.ux*n.lat);
+      n.obj.rotation.set(0, n.yaw, 0); if (n.timer <= 0){ n.state = 'gone'; n.obj.visible = false; }
+      const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue;
+    }
     else if (n.state === 'gone'){ n.timer -= dt; if (n.timer <= 0 && !(n.mode==='arrive' && atcEmergency)) resetNpc(n); continue; }
     else if (n.mode === 'arrive'){
       if (n.state === 'final'){
@@ -3204,7 +3272,7 @@ function showChooser(fromGame){
   $('choose').style.display = 'flex';
   $('cNext').onclick = () => chooserStep('map');
   $('cBack').onclick = () => chooserStep('plane');
-  $('cGo').onclick = async () => { if (mapSel !== MAPID) return $('mapLoad').click(); unlockAudio(); PV.on = false; try { sessionStorage.setItem('skPlane', chosen.id); } catch(e){} $('choose').style.display='none';
+  $('cGo').onclick = async () => { if (mapSel !== MAPID) return $('mapLoad').click(); unlockAudio(); if (!localStorage.getItem('sl3d_mic')) setTimeout(() => openModal('mMic'), 1500); PV.on = false; try { sessionStorage.setItem('skPlane', chosen.id); } catch(e){} $('choose').style.display='none';
     if (!started){ started = true; requestAnimationFrame(loop); }
     if (paused) $('bPause').click();
     if (planeCfg === chosen && modelRoot) resetFlight(); else await selectPlane(chosen); };
@@ -3272,6 +3340,266 @@ $('bFdr').onclick = openFdr;
 $('fdrJson').onclick = () => fdrDownload(new Blob([JSON.stringify(fdrData(), null, 1)], { type:'application/json' }), `fdr-${planeCfg.id}-${Date.now()}.json`);
 $('fdrPng').onclick = () => $('fdrC').toBlob(b => b && fdrDownload(b, `fdr-${planeCfg.id}-${Date.now()}.png`), 'image/png');
 $('fdrCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(fdrData())); msg('JSON copié'); } catch(e){ msg('Copie impossible ici : télécharge le fichier'); } };
+/* ============================ MÉTÉO : vent, rafales, pluie, piste mouillée ============================ */
+const WX = Object.assign({ dir:270, kt:0, gust:false, rain:0, inc:0 }, (() => { try { return JSON.parse(localStorage.getItem('sl3d_wx') || '{}'); } catch(e){ return {}; } })());
+const saveWx = () => { try { localStorage.setItem('sl3d_wx', JSON.stringify(WX)); } catch(e){} };
+// vent en m/s dans le repère de la physique (x est, y nord, z haut), plus faible près du sol, avec rafales
+function windAt(n){
+  if (!WX.kt && !WX.gust) return [0, 0, 0];
+  const agl = J ? Math.max(.5, n.h - J.ZREF - phGround(n.x, n.y)) : 300;
+  const prof = clamp(.62 + .17*Math.log10(agl), .55, 1.15), t = n.t || 0;
+  let k = WX.kt*EI*prof, d = WX.dir*D2R, up = 0;
+  if (WX.gust){ const gu = .3*Math.sin(t*.83) + .22*Math.sin(t*2.17 + 1.3) + .12*Math.sin(t*4.9 + .4) + .08*Math.sin(t*9.3);
+    k *= 1 + gu; d += (.09*Math.sin(t*.61 + 2) + .05*Math.sin(t*3.1))*(1 + 4/Math.max(4, WX.kt));
+    up = (Math.max(6, WX.kt)*.045)*(Math.sin(t*1.9 + .7) + .6*Math.sin(t*5.3)) * clamp(agl/60, .15, 1); }
+  return [-k*Math.sin(d), -k*Math.cos(d), up];
+}
+let rain = null, rainSnd = null;
+function updRain(dt){
+  const on = WX.rain > 0 && camera;
+  if (on && !rain){
+    const N = 5000, pos = new Float32Array(N*6), g = new THREE.BufferGeometry();
+    for (let i=0;i<N;i++){ const x = (Math.random()-.5)*160, y = Math.random()*90, z = (Math.random()-.5)*160; pos.set([x,y,z,x,y-.9,z], i*6); }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color:0xaebccc, transparent:true, opacity:.35, depthWrite:false, fog:false }));
+    rain.frustumCulled = false; scene.add(rain);
+  }
+  if (rain) rain.visible = !!on;
+  if (AC && !rainSnd && on){ const src = AC.createBufferSource(); src.buffer = noiseBuf('pink'); src.loop = true; const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 900; const gg = AC.createGain(); gg.gain.value = 0; src.connect(f).connect(gg).connect(master); src.start(); rainSnd = gg; }
+  if (rainSnd) rainSnd.gain.value = on && !F.crashed ? (WX.rain > 1 ? .22 : .1)*(CAMS[camMode] === 'Cockpit' ? 1 : .6) : 0;
+  if (!on) return;
+  // gouttes autour de la caméra, poussées par le vent et par la vitesse de l'avion
+  const a = rain.geometry.attributes.position, P = a.array, cp = camera.position, fall = (WX.rain > 1 ? 11 : 8)*dt;
+  const wv = WX.kt*EI, wx = -wv*Math.sin(WX.dir*D2R)*dt*.5, wz = wv*Math.cos(WX.dir*D2R)*dt*.5;
+  const vx = -F.vel.x*dt*.35, vz = -F.vel.z*dt*.35, n = WX.rain > 1 ? P.length : P.length/2;
+  rain.material.opacity = WX.rain > 1 ? .42 : .28;
+  rain.geometry.setDrawRange(0, n/3);
+  for (let i=0;i<n;i+=6){
+    let x = P[i] + wx + vx, y = P[i+1] - fall, z = P[i+2] + wz + vz;
+    if (y < cp.y - 45 || Math.abs(x - cp.x) > 80 || Math.abs(z - cp.z) > 80 || Math.abs(y - cp.y) > 60){ x = cp.x + (Math.random()-.5)*160; z = cp.z + (Math.random()-.5)*160; y = cp.y + 10 + Math.random()*45; }
+    const sx = (wx + vx)*3, sz = (wz + vz)*3;
+    P[i] = x; P[i+1] = y; P[i+2] = z; P[i+3] = x - sx; P[i+4] = y + .9 + fall*2; P[i+5] = z - sz;
+  }
+  a.needsUpdate = true;
+  // ciel plus sombre et visibilité réduite sous la pluie
+  if (START.scenario !== 'cfit'){ scene.fog.near = WX.rain > 1 ? 600 : 2500; scene.fog.far = WX.rain > 1 ? 9000 : 25000; }
+  renderer.toneMappingExposure *= WX.rain > 1 ? .78 : .9;
+}
+function wxUI(){
+  const dirs = ['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'];
+  $('wxDirL').textContent = `${String(WX.dir).padStart(3,'0')}° (${dirs[Math.round(WX.dir/45)%8]})`; $('wxKtL').textContent = WX.kt + ' kt';
+  $('oWDir').value = WX.dir; $('oWKt').value = WX.kt; $('oRain').value = String(WX.rain); $('oGust').checked = !!WX.gust; $('oInc').value = String(WX.inc);
+}
+$('oWDir').oninput = e => { WX.dir = +e.target.value; saveWx(); wxUI(); };
+$('oWKt').oninput = e => { WX.kt = +e.target.value; saveWx(); wxUI(); };
+$('oRain').onchange = e => { WX.rain = +e.target.value; saveWx(); if (!WX.rain){ scene.fog.near = FOG_DEF.near; scene.fog.far = FOG_DEF.far; } };
+$('oGust').onchange = e => { WX.gust = e.target.checked; saveWx(); };
+$('oInc').onchange = e => { WX.inc = +e.target.value; saveWx(); };
+$('oXwind').onclick = () => { const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hd = ((-e.y/D2R)%360+360)%360; WX.dir = Math.round(((hd + 90)%360)/10)*10 % 360; if (WX.kt < 15) WX.kt = 22; WX.gust = true; saveWx(); wxUI(); msg(`Vent de travers : ${WX.dir}° / ${WX.kt} kt avec rafales`); };
+$('oCalm').onclick = () => { WX.kt = 0; WX.gust = false; saveWx(); wxUI(); };
+let pfdSwap = localStorage.getItem('sl3d_pfdSwap') === '1';
+$('oPfdSwap').checked = pfdSwap; $('oPfdSwap').onchange = e => { pfdSwap = e.target.checked; localStorage.setItem('sl3d_pfdSwap', pfdSwap ? '1' : '0'); };
+$('oMic').checked = localStorage.getItem('sl3d_mic') === 'oui';
+$('oMic').onchange = e => { if (e.target.checked){ localStorage.setItem('sl3d_mic', 'oui'); cvrMic(true); } else { localStorage.setItem('sl3d_mic', 'non'); cvrMicOff(); } };
+$('bOpt').addEventListener('click', wxUI);
+
+/* ============================ V1 / ROTATE / V2 ============================ */
+const VSPD = { b737:[140,145,152], dc9:[135,140,146], dc8:[148,155,162], a300:[148,155,162], md80:[140,146,152], f100:[125,130,137], q400:[110,116,121],
+  e120:[100,106,112], casa:[80,86,92], robin:[52,58,65], jodel:[48,54,60] };
+const vFlash = { txt:'', t:0 }, vDone = new Set();
+function vspdStep(){
+  if (vFlash.t > 0) vFlash.t -= 1/60;
+  if (!planeCfg || F.crashed || F.slide) return;
+  const v = VSPD[planeCfg.id] || VSPD.b737, lev = F.eng.reduce((a,e)=>a+e.lever,0)/F.eng.length;
+  if (F.onGround && F.ias < 30){ vDone.clear(); return; }
+  if (F.agl > 1500) return;
+  const call = (k, txt, f) => { if (vDone.has(k)) return; vDone.add(k); vFlash.txt = txt; vFlash.t = 2; sfx.tone(f, .09, 'sine', .14); sfx.tone(f*1.26, .12, 'sine', .12, .1); };
+  if (F.onGround && lev > .4 && !vDone.has('80') && F.ias >= 80 && !planeCfg.light) call('80', '80 KNOTS', 660);
+  if (F.onGround && lev > .4 && F.ias >= v[0]) call('v1', 'V1', 780);
+  if (F.onGround && lev > .4 && F.ias >= v[1]) call('vr', 'ROTATE', 880);
+  if (!F.onGround && vDone.has('vr') && F.ias >= v[2]) call('v2', 'V2', 990);
+  if (!F.onGround && vDone.has('v2') && F.vs > 300 && F.agl > 35 && !vDone.has('pr')){ vDone.add('pr'); vFlash.txt = 'POSITIVE RATE'; vFlash.t = 2; }
+}
+
+/* ============================ VIBRATION (stick shaker) ============================ */
+let rumbleT = 0;
+function rumble(k, ms){
+  const now = performance.now(); if (now < rumbleT) return; rumbleT = now + ms*.8;
+  try { const p = padSel && navigator.getGamepads ? [...navigator.getGamepads()].find(q => q && q.id === padSel.id) : null;
+    const va = p && p.vibrationActuator; if (va && va.playEffect) va.playEffect(va.type || 'dual-rumble', { duration:ms, strongMagnitude:k, weakMagnitude:Math.min(1, k*1.1) }).catch(() => {}); } catch(e){}
+}
+const PUSHER = new Set(['f100','q400','e120']);
+
+/* ============================ INCURSIONS DE PISTE ============================ */
+const INC = { done:{ to:false, ld:false }, npc:null };
+function incSpawn(r, a, crossing){
+  const types = Object.values(npcTypes); if (!types.length) return;
+  const t = types[Math.floor(Math.random()*types.length)];
+  let n = INC.npc;
+  if (!n || n.t !== t){ if (n){ scene.remove(n.obj); NPCS.splice(NPCS.indexOf(n), 1); } n = INC.npc = addNpc(t, 'incursion', r, true, { call: ['DAL 1288','SKW 3201','UAL 863','ASA 412'][Math.floor(Math.random()*4)] }); }
+  n.rwy = r; n.a = a; n.state = 'on'; n.obj.visible = true; n.timer = 90;
+  if (crossing){ const v0 = Math.max(5, Math.hypot(F.vel.x, F.vel.z)), dist = Math.abs(a - rwyLocal(r, F.pos.x, F.pos.z)[0]), acc = F.onGround ? 1.9 : -.3;
+    const tArr = acc > 0 ? (-v0 + Math.sqrt(v0*v0 + 2*acc*dist))/acc : dist/v0;   // il arrive au milieu de la piste en même temps que toi
+    n.vl = 3 + Math.random()*1.5; n.lat = -Math.min(r.w/2 + 260, Math.max(r.w/2 + 10, n.vl*tArr*(.85 + Math.random()*.25))); n.yaw = Math.atan2(r.uz, -r.ux) + Math.PI/2; }   // traverse la piste
+  else { n.lat = (Math.random()-.5)*6; n.vl = 0; n.yaw = Math.atan2(-r.ux, -r.uz) + (Math.random() < .5 ? 0 : Math.PI); }   // aligné, arrêté sur la piste
+  if (Math.random() < .5) setTimeout(() => { if (!F.crashed && n.state === 'on') msg(F.onGround ? `ATC : ${CALLSIGN}, STOP ! Avion sur la piste !` : `ATC : ${CALLSIGN}, remettez les gaz, piste occupée !`); }, 1500 + Math.random()*3000);
+}
+function incStep(dt){
+  if (!WX.inc || F.crashed || F.slide || !planeCfg) return;
+  // décollage : au début du roulage sur une piste
+  if (F.onGround && !INC.done.to && F.ias > 25 && F.ias < 45){
+    INC.done.to = true; const r = onRunway(F.pos.x, F.pos.z);
+    if (r && Math.random() < WX.inc){ const [a] = rwyLocal(r, F.pos.x, F.pos.z), dir = Math.sign(F.vel.x*r.ux + F.vel.z*r.uz) || 1, ahead = a + dir*(700 + Math.random()*700);
+      if (ahead > 80 && ahead < r.len - 80) incSpawn(r, ahead, Math.random() < .6); }
+  }
+  // atterrissage : en courte finale, alignée sur une piste
+  if (!F.onGround && !INC.done.ld && F.agl < 700 && F.agl > 150 && F.vs < 0){
+    for (const r of RUNWAYS){ const [a, l] = rwyLocal(r, F.pos.x, F.pos.z); if (Math.abs(l) > 120) continue;
+      const dir = Math.sign(F.vel.x*r.ux + F.vel.z*r.uz); if (dir > 0 && a > -4500 && a < 0 || dir < 0 && a > r.len && a < r.len + 4500){
+        INC.done.ld = true; if (Math.random() < WX.inc) incSpawn(r, dir > 0 ? 350 + Math.random()*500 : r.len - 350 - Math.random()*500, Math.random() < .4); break; } }
+  }
+}
+
+/* ============================ PERSONNAGES JAUNES (évacuation, éjectés) ============================ */
+const PEOPLE = [];
+const PPL = (() => { const m = new THREE.MeshLambertMaterial({ color:0xffd21f }), mk = new THREE.MeshLambertMaterial({ color:0x2a2a2a });
+  return { m, mk, body:new THREE.CapsuleGeometry(.2, .55, 3, 8), head:new THREE.SphereGeometry(.15, 10, 8), limb:new THREE.CapsuleGeometry(.07, .5, 2, 6), eye:new THREE.SphereGeometry(.025, 6, 4) }; })();
+function makePerson(){
+  const g = new THREE.Group(), add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
+  add(PPL.body, PPL.m, 0, 1.12, 0); add(PPL.head, PPL.m, 0, 1.68, 0); add(PPL.eye, PPL.mk, -.05, 1.7, -.135); add(PPL.eye, PPL.mk, .05, 1.7, -.135);
+  const limb = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); const o = new THREE.Mesh(PPL.limb, PPL.m); o.position.y = -.3; p.add(o); g.add(p); return p; };
+  g.userData.l = [limb(-.28, 1.42), limb(.28, 1.42), limb(-.11, .82), limb(.11, .82)];   // bras G, bras D, jambe G, jambe D
+  g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  scene.add(g); return g;
+}
+function addPerson(o){ if (PEOPLE.length > 140){ const old = PEOPLE.shift(); scene.remove(old.g); } const p = Object.assign({ g:makePerson(), t:0, ph:Math.random()*6 }, o); p.g.position.copy(p.pos); PEOPLE.push(p); return p; }
+function clearPeople(){ for (const p of PEOPLE) scene.remove(p.g); PEOPLE.length = 0; }
+// passagers éjectés quand le fuselage s'ouvre : ils s'envolent puis retombent
+function throwPeople(pos, vel, n){
+  for (let i=0;i<n;i++){ const d = new THREE.Vector3(Math.random()-.5, Math.random()*.6, Math.random()-.5).normalize();
+    addPerson({ mode:'fly', pos:pos.clone().addScaledVector(d, 2), vel:vel.clone().multiplyScalar(.85).addScaledVector(d, 6 + Math.random()*12), spin:new THREE.Vector3(Math.random()-.5, Math.random()-.5, Math.random()-.5).multiplyScalar(9) }); }
+}
+// évacuation après un crash avec des survivants : ils sortent par les portes et s'éloignent de l'épave en courant
+function peopleOnCrash(sv, opts){
+  if (!sv || sv.surv <= 0) return;
+  const n = Math.min(sv.surv, 48), c = F.pos.clone(), fw = fwdOf(F.q).setY(0).normalize(), side = new THREE.Vector3(-fw.z, 0, fw.x), water = terrainH(c.x, c.z) < 0;
+  for (let i=0;i<n;i++) setTimeout(() => { if (!F.crashed) return;
+    const s = Math.random() < .5 ? -1 : 1, along = (Math.random() < .5 ? .3 : -.2)*dims.len + (Math.random()-.5)*4;
+    const p0 = c.clone().addScaledVector(fw, along).addScaledVector(side, s*(dims.h*.25 + 1.5));
+    const dir = side.clone().multiplyScalar(s).addScaledVector(fw, (Math.random()-.5)*1.2).normalize();
+    addPerson({ mode: water ? 'swim' : 'run', pos:p0, dir, spd: water ? .9 : 3.2 + Math.random()*1.8, goal: (water ? 25 : 55) + Math.random()*70, from:p0.clone() });
+  }, 3500 + i*(260 + Math.random()*220));
+}
+function updPeople(dt){
+  for (const p of PEOPLE){
+    p.t += dt; const g = p.g, L = g.userData.l, P = g.position;
+    if (p.mode === 'fly'){
+      const v = p.vel, sp = v.length(); v.y -= 9.81*dt; v.multiplyScalar(1 - Math.min(.5, .0038*sp*dt));   // freinage de l'air (~50 m/s max)
+      P.addScaledVector(v, dt); g.rotation.x += p.spin.x*dt; g.rotation.y += p.spin.y*dt; g.rotation.z += p.spin.z*dt;
+      L[0].rotation.z = 1.2 + Math.sin(p.t*11)*.6; L[1].rotation.z = -1.2 - Math.sin(p.t*13)*.6; L[2].rotation.x = Math.sin(p.t*9)*.7; L[3].rotation.x = -Math.sin(p.t*10)*.7;
+      const gy = Math.max(terrainH(P.x, P.z), 0);
+      if (P.y <= gy + .15){ P.y = gy + .15; p.mode = 'lie'; g.rotation.set(-Math.PI/2, Math.random()*6.28, 0, 'YXZ'); L.forEach((l, i) => l.rotation.set(0, 0, i < 2 ? (i ? -1 : 1)*.9 : (i === 2 ? .3 : -.3))); }
+    } else if (p.mode === 'run' || p.mode === 'swim'){
+      const d = P.distanceTo(p.from);
+      if (d < p.goal){ P.addScaledVector(p.dir, p.spd*dt); p.dir.applyAxisAngle(new THREE.Vector3(0,1,0), Math.sin(p.t*.7 + p.ph)*.25*dt); }
+      else if (p.mode === 'run') p.mode = 'stand';
+      const gy = Math.max(terrainH(P.x, P.z), 0); P.y = p.mode === 'swim' ? -1.1 : gy;
+      g.rotation.set(0, Math.atan2(-p.dir.x, -p.dir.z), 0);
+      const sw = Math.sin(p.t*(p.mode === 'swim' ? 3 : 10) + p.ph);
+      if (p.mode === 'swim'){ L[0].rotation.x = -1.6 + sw; L[1].rotation.x = -1.6 - sw; L[2].rotation.x = sw*.3; L[3].rotation.x = -sw*.3; }
+      else { L[0].rotation.x = sw*.9; L[1].rotation.x = -sw*.9; L[2].rotation.x = -sw*.8; L[3].rotation.x = sw*.8; }
+    } else if (p.mode === 'stand'){
+      const w = Math.sin(p.t*6 + p.ph); L[1].rotation.set(0, 0, -2.6 + w*.35); L[0].rotation.set(0,0,0); L[2].rotation.x = 0; L[3].rotation.x = 0;   // fait signe aux secours
+      if (Math.random() < dt*.15) p.dir.negate();
+      g.rotation.y = Math.atan2(F.pos.x - P.x, F.pos.z - P.z) + Math.PI;
+    }
+  }
+}
+
+/* ============================ CHINA AIRLINES 611 ============================ */
+$('f611').onclick = () => start611();
+function start611(){
+  if (F.crashed || F.onGround || F.m611 || planeCfg.light) return;
+  F.m611 = { t:0, done:new Set() }; $('f611').classList.add('on'); msg('Rupture structurale : la queue se détache !');
+}
+function step611(dt){
+  const m = F.m611; if (!m || F.crashed) return; m.t += dt;
+  const at = (k, t, fn) => { if (m.t >= t && !m.done.has(k)){ m.done.add(k); fn(); } };
+  at('tail', 0, () => { detachPart('fuseTail', { up:3, spin:2.5, burn:0 }); ['fuseTail','fin','stabL','stabR'].forEach(k => S.lost.add(k)); F.depress = true; explosionSound(false); shakeT = 1.5; });
+  at('aft', 1.3, () => { detachPart('fuseAft', { up:2, spin:3, burn:0 }); S.lost.add('fuseAft'); S.m611 = true; });
+  at('wo', 2.6, () => { detachPart('wingOutL', { up:5, spin:4, burn:8 }); detachPart('wingOutR', { up:5, spin:4, burn:8 }); });
+  at('wl', 3.6, () => detachPart('wingInL', { up:4, spin:3, burn:20 }));
+  at('wr', 4.4, () => detachPart('wingInR', { up:4, spin:3, burn:20 }));
+  at('nose', 5.6, () => { detachPart('fuseNose', { up:3, spin:3, burn:0 }); shakeT = 1.2; });
+}
+
+/* ============================ SCÉNARIOS DE DÉCOLLAGE ============================ */
+function startScenario(){
+  if (!S) return;
+  if (START.scenario === 'spanair'){ F.flaps = 0; F.flapsAct = 0; F.towsFail = true; syncTQ(); msg('Spanair 5022 : volets et becs rentrés, et l’alarme de configuration ne marche pas. Décolle…'); }
+  if (START.scenario === 'usair405'){ F.ice = 1; WX.rain = Math.max(WX.rain, 1); msg('USAir 405 : neige, givre sur les ailes. L’alarme de décrochage ne le sait pas.'); }
+}
+
+/* ============================ CVR : 5 minutes d'alarmes, de moteurs et de micro ============================ */
+const CVR = { sr:12000, sec:300, buf:null, w:0, total:0, node:null, mic:null, micSrc:null, frozen:null, startT:0, paused:false, crashTotal:0, crashT:0 };
+function cvrInit(){
+  if (CVR.node || !AC || !master || !AC.createScriptProcessor) return;
+  CVR.buf = new Int16Array(CVR.sr*CVR.sec);
+  const node = AC.createScriptProcessor(4096, 2, 1), ratio = AC.sampleRate/CVR.sr; let acc = 0, sum = 0, cnt = 0;
+  node.onaudioprocess = e => {
+    e.outputBuffer.getChannelData(0).fill(0);
+    if (CVR.frozen || CVR.paused) return;
+    const a = e.inputBuffer.getChannelData(0), b = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : a, B = CVR.buf, L = B.length;
+    for (let i=0;i<a.length;i++){ sum += a[i] + b[i]; cnt += 2; acc += 1;
+      if (acc >= ratio){ acc -= ratio; const v = sum/cnt; B[CVR.w] = (v > 1 ? 1 : v < -1 ? -1 : v)*32767; CVR.w = (CVR.w + 1) % L; CVR.total++; sum = 0; cnt = 0; } }
+  };
+  master.connect(node); const z = AC.createGain(); z.gain.value = 0; node.connect(z); z.connect(AC.destination); CVR.node = node;
+}
+async function cvrMic(ask){
+  if (CVR.mic) return true;
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } });
+    CVR.mic = st; if (!AC) unlockAudio(); cvrInit();
+    const src = AC.createMediaStreamSource(st), g = AC.createGain(); g.gain.value = 1.6; src.connect(g); g.connect(CVR.node); CVR.micSrc = g;
+    $('cvrDot').style.display = 'block'; if (ask) msg('Micro activé : le CVR enregistre ta voix'); return true;
+  } catch(e){
+    if (e && e.name === 'NotAllowedError'){ localStorage.setItem('sl3d_mic', 'non'); $('oMic').checked = false; }
+    if (ask) msg('Micro indisponible : le CVR enregistre seulement les alarmes et les moteurs'); return false;
+  }
+}
+function cvrMicOff(){ if (CVR.mic){ CVR.mic.getTracks().forEach(t => t.stop()); CVR.mic = null; } if (CVR.micSrc){ try { CVR.micSrc.disconnect(); } catch(e){} CVR.micSrc = null; } $('cvrDot').style.display = 'none'; }
+$('micYes').onclick = () => { localStorage.setItem('sl3d_mic', 'oui'); $('oMic').checked = true; closeModals(); cvrMic(true); };
+$('micNo').onclick = () => { localStorage.setItem('sl3d_mic', 'non'); closeModals(); };
+function cvrReset(){ CVR.w = 0; CVR.total = 0; CVR.frozen = null; CVR.crashTotal = 0; clearTimeout(cvrCrash.t); }
+function cvrSnap(){
+  if (!CVR.buf || !CVR.total) return null;
+  const L = CVR.buf.length, n = Math.min(CVR.total, L), out = new Int16Array(n), st = (CVR.w - n + L) % L;
+  for (let i=0;i<n;i++) out[i] = CVR.buf[(st + i) % L];
+  return { pcm:out, total:CVR.total };
+}
+function cvrCrash(){
+  if (!CVR.buf) return; CVR.crashT = fdrClock; CVR.crashTotal = CVR.total;
+  clearTimeout(cvrCrash.t); cvrCrash.t = setTimeout(() => { if (F.crashed && !CVR.frozen) CVR.frozen = cvrSnap(); }, 4000);   // on garde 4 s après l'impact
+}
+function cvrGet(){
+  const sn = CVR.frozen || cvrSnap(); if (!sn) return null;
+  const endT = CVR.frozen ? CVR.crashT + (sn.total - CVR.crashTotal)/CVR.sr : fdrClock;
+  return { pcm:sn.pcm, debut_t: +(endT - sn.pcm.length/CVR.sr).toFixed(2), sr:CVR.sr, micro: !!CVR.mic };
+}
+function wavBlob(pcm, sr){
+  const b = new ArrayBuffer(44 + pcm.length*2), v = new DataView(b), w = (o, s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4, 36 + pcm.length*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr*2, true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40, pcm.length*2, true);
+  new Int16Array(b, 44).set(pcm); return new Blob([b], { type:'audio/wav' });
+}
+async function blobB64(blob){ const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); return btoa(s); }
+$('fdrWav').onclick = () => { const c = cvrGet(); if (!c) return msg('Pas encore de son enregistré'); fdrDownload(wavBlob(c.pcm, c.sr), `cvr-${planeCfg.id}-${Date.now()}.wav`); };
+$('fdrAll').onclick = async () => { const d = fdrData(), c = cvrGet();
+  if (c) d.cvr = { debut_t:c.debut_t, frequence:c.sr, micro:c.micro, wav_base64: await blobB64(wavBlob(c.pcm, c.sr)) };
+  fdrDownload(new Blob([JSON.stringify(d)], { type:'application/json' }), `fdr-cvr-${planeCfg.id}-${Date.now()}.json`); };
+function cvrInfoUpd(){ const c = CVR.buf ? Math.min(CVR.total, CVR.buf.length)/CVR.sr : 0; $('cvrInfo').textContent = c ? `CVR : ${Math.round(c)} s enregistrées${CVR.mic ? ' (avec micro)' : ' (sans micro)'}` : 'CVR : rien enregistré'; }
+$('bFdr').addEventListener('click', cvrInfoUpd); $('crashFdr').addEventListener('click', cvrInfoUpd);
+
 let last = performance.now(), hudT = 0, alT = 0, blinkT = 0;
 function loop(now){
   requestAnimationFrame(loop);
@@ -3297,7 +3625,7 @@ function loop(now){
   if (modelRoot){ blinkT += dt; const s = modelRoot.userData.strobe; s[2].visible = (blinkT%1.2) < .08; modelRoot.userData.beacon.visible = F.eng.some(e=>e.n1>5) && (blinkT%1) < .15; }
   const gh = Math.max(terrainH(F.pos.x,F.pos.z), 0); shadow.position.set(F.pos.x, gh+0.3, F.pos.z); const hs = (F.pos.y-gh); shadow.visible = !F.crashed;
   shadow.scale.set(dims.span*1.05, dims.len*1.05, 1); shadow.rotation.z = new THREE.Euler().setFromQuaternion(F.q,'YXZ').y; shadow.material.opacity = clamp(1 - hs/300, 0, 1)*.9;
-  if (!paused) updFx(dt); updCamera(dt); updDayNight(paused ? 0 : dt);
+  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); CVR.paused = paused;
   if (F.bodyPart){ F.bodyPart.updateMatrixWorld(true); F.bodyPlanes[0].forEach((pl,k)=>F.bodyPlanes[1][k].copy(pl).applyMatrix4(F.bodyPart.matrixWorld)); }
   if (shakeT > 0){ shakeT -= dt; const a = shakeT*shakeT*0.6; camera.position.add(new THREE.Vector3((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a)); }
   renderer.render(scene, camera);
