@@ -1212,15 +1212,16 @@ function treeStrike(){
     if (/wing/.test(k) && S.lost.has(k)) continue;
     _tv.set(x, y, z).applyQuaternion(F.q).add(F.pos);
     const t = treeHit(_tv.x, _tv.y, _tv.z, k === 'belly' || k === 'nose' ? H*.2 : .5); if (t < 0) continue;
-    fellTree(t); shakeT = Math.max(shakeT, .5); rumble(.7, 200);
+    fellTree(t); shakeT = Math.max(shakeT, .5); rumble(.7, 200); crunchSound(.5); leafBurst(_tv, F.vel, 10);
+    const side = clamp(_tv.clone().sub(F.pos).dot(new THREE.Vector3(1,0,0).applyQuaternion(F.q))/(B*.25), -1, 1);
     const slow = f => { S.vx *= f; S.vy *= f; S.vz *= f; };
     if (k === 'nose' || k === 'belly'){
-      if (kt > 60 && !F.onGround) return crash(`Collision avec des arbres à ${Math.round(kt)} kt`, { type:'trees' });
+      if (kt > 60 && !F.onGround) return crash(`Collision avec des arbres à ${Math.round(kt)} kt : l’avion s’est disloqué dans la forêt.`, { type:'trees', trees:true, side });
       if (kt > 60 && F.onGround){ if (!F.slide) startSlide(`Sortie de piste dans la forêt à ${Math.round(kt)} kt`, false); return; }
       slow(.75); msg('L’avion fauche un arbre'); continue; }
-    if (k === 'fin'){ if (!S.lost.has('fin')){ separateFin(); msg('Dérive arrachée par un arbre'); } slow(.97); continue; }
+    if (k === 'fin'){ if (!S.lost.has('fin')){ detachPart('fin', { quiet:true, burn:0, up:2, keep:.85, coherent:true, side }); S.lost.add('fin'); msg('Dérive arrachée par un arbre'); } slow(.97); continue; }
     if (/^eng/.test(k)){ const side = k === 'engL' ? -1 : 1, ei = J.engs.findIndex(e => Math.sign(e.y) === side); if (ei >= 0 && F.eng[ei] && F.eng[ei].run && Math.random() < .6){ F.eng[ei].run = false; F.eng[ei].fire = Math.random() < .5; msg('Moteur ' + (side < 0 ? 'gauche' : 'droit') + ' touché par un arbre'); } slow(.96); continue; }
-    if (detachPart(k, { up:3, spin:4, burn:6 })) msg((k === 'wingOutL' ? 'Bout d’aile gauche' : 'Bout d’aile droit') + ' arraché par un arbre'); else S.lost.add(k);
+    if (detachPart(k, { quiet:true, up:1.5, keep:.85, burn:0, coherent:true, side })) msg((k === 'wingOutL' ? 'Bout d’aile gauche' : 'Bout d’aile droit') + ' arraché par un arbre'); else S.lost.add(k);
     slow(.95);
   }
 }
@@ -1392,7 +1393,7 @@ function crash(why, opts={}){
   setTimeout(()=>{ if (F.crashed) $('crash').style.display='flex'; }, 3200);
   stopAllSounds(); F.eng.forEach(e=>{e.run=false; e.n1=0;});
   if (customSounds.evac && sv.surv > 0) [4500, 7000, 9500].forEach(t => setTimeout(() => { if (F.crashed) playCustom('evac', false); }, t));
-  spawnCrash(terrainH(F.pos.x,F.pos.z) < 0 ? 'water' : 'ground', sv.f > 0.6 ? 'light' : sv.f > 0.25 ? 'medium' : 'heavy');
+  spawnCrash(terrainH(F.pos.x,F.pos.z) < 0 ? 'water' : 'ground', sv.f > 0.6 ? 'light' : sv.f > 0.25 ? 'medium' : 'heavy', opts);
 }
 const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
 /* =====================================================================================
@@ -1875,7 +1876,7 @@ function slideStep(dt){
     if (Math.random() < dt*(30 + nv)){ const p = F.pos.clone().add(new THREE.Vector3(0,.8,0)).addScaledVector(fwdOf(F.q), -dims.len*(s.tail ? .22 : 0) + (Math.random()-.5)*dims.len*.4);
       particle(Math.random()<.35 ? fireTex : smokeTex, p, new THREE.Vector3(0,3,0), 2, 7, 35, Math.random()<.35, .7, .5, 1.3); }
     if (hitBuilding(F.pos.x, F.pos.y + 3, F.pos.z, dims.span*.25)) return crash(s.why + ' Puis l’avion a percuté un bâtiment.', { collision:true, slide:true, kt:s.kt });
-    { const t = treeHit(F.pos.x, F.pos.y + 3, F.pos.z, dims.h*.25); if (t >= 0){ fellTree(t); F.vel.multiplyScalar(nv > 25 ? .8 : .6); if (nv > 25 && Math.random() < .35) for (const k of ['wingOutL','wingOutR']) if (!S.lost.has(k) && Math.random() < .5) detachPart(k, { quiet:true, up:2, spin:3, burn:8 }); } }
+    { const t = treeHit(F.pos.x, F.pos.y + 3, F.pos.z, dims.h*.25); if (t >= 0){ fellTree(t); F.vel.multiplyScalar(nv > 25 ? .8 : .6); if (nv > 25 && Math.random() < .35) for (const k of ['wingOutL','wingOutR']) if (!S.lost.has(k) && Math.random() < .5) detachPart(k, { quiet:true, up:1, keep:.85, burn:0, coherent:true }); } }
     if (terrainH(F.pos.x, F.pos.z) < -0.5) return crash(s.why + ' L’avion a fini dans l’eau.', { slide:true, kt:s.kt, type:'water' });
     if (nv < 1.2) return crash(s.why + (s.tail ? ' L’avion s’est arrêté après avoir glissé et tourné sur lui-même.' : ' L’avion s’est arrêté sur le ventre.'), { slide:true, kt: s.tail ? s.kt : s.kt*.6 });
     return;
@@ -2439,7 +2440,7 @@ const steamTex = mkTex([[0,'rgba(255,255,255,.95)'],[.5,'rgba(230,240,245,.5)'],
 function particle(tex, pos, vel, life, s0, s1, add, op=1, drag=.5, rise=0){
   if (fx.length > 600) return;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, blending: add?THREE.AdditiveBlending:THREE.NormalBlending, opacity:op}));
-  s.position.copy(pos); s.userData = {v:vel, life:0, max:life, s0, s1, op, drag, rise}; s.material.rotation = Math.random()*6.28; scene.add(s); fx.push(s);
+  s.position.copy(pos); s.userData = {v:vel, life:0, max:life, s0, s1, op, drag, rise}; s.material.rotation = Math.random()*6.28; scene.add(s); fx.push(s); return s;
 }
 function explosionSound(water){
   if (!AC) return; const t=AC.currentTime, len=AC.sampleRate*3.5, b=AC.createBuffer(1,len,AC.sampleRate), d=b.getChannelData(0);
@@ -2447,6 +2448,28 @@ function explosionSound(water){
   const src=AC.createBufferSource(); src.buffer=b; const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(water?1800:2600,t); lp.frequency.exponentialRampToValueAtTime(120,t+3);
   const g=AC.createGain(); g.gain.value=1.4; src.connect(lp).connect(g).connect(master); src.start();
   const o=AC.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(70,t); o.frequency.exponentialRampToValueAtTime(28,t+1.5); const og=AC.createGain(); og.gain.setValueAtTime(.9,t); og.gain.exponentialRampToValueAtTime(.001,t+1.8); o.connect(og).connect(master); o.start(); o.stop(t+2);
+}
+// choc dans les arbres : craquement de bois et de tôle, sans détonation
+function crunchSound(vol = 1){
+  if (!AC) return; const t = AC.currentTime, len = AC.sampleRate*1.6, b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++){ const k = i/len; d[i] = (Math.random()*2-1)*Math.pow(1-k, 3)*(Math.random() < .08 ? 1.6 : .55); }
+  const src = AC.createBufferSource(); src.buffer = b; const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(250, t+1.4); bp.Q.value = .7;
+  const g = AC.createGain(); g.gain.value = .9*vol; src.connect(bp).connect(g).connect(master); src.start();
+}
+// rotation cohérente d'un morceau (rad/s, repère monde) : il garde la rotation de l'avion, bascule vers l'avant
+// dans le sens où il avance (le bas est freiné par les arbres) et pivote du côté qui a accroché
+function coherentAng(vel, rad, side){
+  const wW = F.w ? F.w.clone().applyQuaternion(F.q) : new THREE.Vector3();
+  const h = new THREE.Vector3(vel.x, 0, vel.z), sp = h.length();
+  const axis = sp > .5 ? new THREE.Vector3(0, 1, 0).cross(h).normalize() : new THREE.Vector3();
+  const tumble = clamp(sp/Math.max(4, (rad||2)*8), .25, 2.2)*(.8 + Math.random()*.4);
+  return wW.multiplyScalar(.8).addScaledVector(axis, tumble).add(new THREE.Vector3(0, -(side||0)*(.5 + Math.random()*.4), 0))
+    .add(new THREE.Vector3(Math.random()-.5, Math.random()-.5, Math.random()-.5).multiplyScalar(.25));
+}
+function leafBurst(pos, vel, n = 14){
+  for (let i = 0; i < n; i++){ const d = new THREE.Vector3(Math.random()-.5, Math.random()*.8, Math.random()-.5).normalize();
+    const sp = particle(smokeTex, pos.clone().add(new THREE.Vector3((Math.random()-.5)*4, Math.random()*3, (Math.random()-.5)*4)), vel.clone().multiplyScalar(.3).addScaledVector(d, 3 + Math.random()*5), 1.5 + Math.random()*2, .6, 2.5 + Math.random()*2, false, .85, 1.2, -2.5);
+    if (sp) sp.material.color.setHex(Math.random() < .7 ? 0x3e6a2a : 0x6b5236); }
 }
 // ===================== L'AVION EN PIÈCES =====================
 // À l'installation, le modèle est découpé en pièces réelles : nez, 4 tronçons de fuselage, queue, dérive, stabilisateurs,
@@ -2568,8 +2591,8 @@ function detachPart(id, o = {}){
     const rW = g.position.clone().sub(F.pos), out = rW.clone().setY(0).normalize();
     const pw = o.power ?? 1;
     const vel = F.vel.clone().add(new THREE.Vector3().crossVectors(wW, rW)).multiplyScalar(o.keep ?? .92).addScaledVector(out, (2 + Math.random()*6)*pw).add(new THREE.Vector3(0, (o.up ?? 3) + Math.random()*4*pw, 0));
-    const ang = new THREE.Vector3(Math.random()-.5, Math.random()-.5, Math.random()-.5).multiplyScalar((o.spin ?? 3)*(Q.tris > 6000 ? .5 : 1));
-    wreck.push({ part:g, local:[], world:[], vel, ang, rest:false, burn: o.burn ?? (/^eng|wing/.test(k) ? 18 + Math.random()*12 : 6 + Math.random()*6), mid:false, char:0, rad: Math.max(.6, Q.rad*.3), big: Q.tris > 4000, isPart:k });
+    const ang = o.coherent ? coherentAng(vel, Q.rad*.3, o.side ?? Math.sign(rW.dot(new THREE.Vector3(1,0,0).applyQuaternion(F.q)))) : new THREE.Vector3(Math.random()-.5, Math.random()-.5, Math.random()-.5).multiplyScalar((o.spin ?? 3)*(Q.tris > 6000 ? .5 : 1));
+    wreck.push({ part:g, local:[], world:[], vel, ang, rest:false, burn: o.burn ?? (/^eng|wing/.test(k) ? 18 + Math.random()*12 : 6 + Math.random()*6), mid:false, char:0, rad: Math.max(.6, Q.rad*.3), big: Q.tris > 4000, isPart:k, wAng: !!o.coherent, noCrater: !!o.coherent });
     if (!o.quiet){ const root = g.position.clone();
       for (let i=0;i<10;i++){ const d = new THREE.Vector3(Math.random()-.5, Math.random()-.3, Math.random()-.5).normalize();
         particle(smokeTex, root.clone(), F.vel.clone().multiplyScalar(.5).addScaledVector(d, 5), 3, 4, 24, false, .65, .7, 1);
@@ -2591,7 +2614,7 @@ function restoreParts(){
   }
 }
 // au crash : les grandes pièces se séparent avant que le reste se disloque
-function breakApart(sev, crush){
+function breakApart(sev, crush, tr){
   const ids = Object.keys(PARTS).filter(k => !PARTS[k].detached), pick = (re, p) => ids.filter(k => re.test(k) && Math.random() < p);
   let list;
   if (sev === 'light') list = [...pick(/^eng/, .5), ...pick(/^wingOut/, .4)];
@@ -2599,10 +2622,11 @@ function breakApart(sev, crush){
   else list = ids.filter(k => !/^fuse(Fwd|Mid)$/.test(k));
   const power = sev === 'light' ? .4 : sev === 'medium' ? .9 : 1.6;
   if (sev === 'heavy') throwPeople(F.pos.clone().add(new THREE.Vector3(0, 2, 0)), F.vel.clone().multiplyScalar(.35), 14);
+  if (tr){ for (const k of list) detachPart(k, { quiet:true, power:.25, keep:.85 + Math.random()*.08, up:1 + Math.random()*1.5, burn:0, coherent:true, side:tr.side }); return; }
   for (const k of list) detachPart(k, { quiet:true, power, keep: crush ? .25 : sev === 'heavy' ? .55 : .75, up: sev === 'heavy' ? 8 : 4, spin: sev === 'heavy' ? 6 : 3, burn: sev === 'light' ? 4 + Math.random()*5 : 12 + Math.random()*14 });
 }
 // découpe le maillage de l'avion en morceaux (Voronoï sur les triangles), selon la gravité
-function fragmentAircraft(level, crush){
+function fragmentAircraft(level, crush, tr){
   if (!modelRoot) return;
   const L = dims.len, B = dims.span, H = dims.h, seeds = [];
   const fus = n => { for (let i=0;i<n;i++) seeds.push(new THREE.Vector3(0, H*0.3, lerp(-0.42, 0.42, n===1?0.5:i/(n-1))*L)); };
@@ -2669,6 +2693,11 @@ function fragmentAircraft(level, crush){
       .addScaledVector(dirOut, (4 + Math.random()*16)*power).add(new THREE.Vector3(0, (3 + Math.random()*14)*power, 0));
     const ang = new THREE.Vector3(Math.random()-.5, Math.random()-.5, Math.random()-.5).multiplyScalar(level==='light' ? 0.4 : 5*power*(1.5 - Math.min(1, n/20000)));
     const item = { part:grp, local:[], world:[], vel, ang, rest:false, burn: level==='light' ? 5+Math.random()*6 : 15+Math.random()*15, mid: k===Math.floor(seeds.length/2) || (level!=='heavy' && k===1), char:0, rad: Math.max(1, rad*0.35), big: n > 4000 };
+    if (tr){   // dans les arbres : les tronçons gardent leur élan, s'écartent à peine et basculent dans le sens du mouvement
+      item.vel = F.vel.clone().add(new THREE.Vector3().crossVectors(wW, rW)).multiplyScalar(.84 + Math.random()*.1)
+        .addScaledVector(dirOut, 1 + Math.random()*3).add(new THREE.Vector3(0, .5 + Math.random()*1.5, 0));
+      item.ang = coherentAng(item.vel, item.rad, tr.side); item.wAng = true; item.noCrater = true; item.burn = 0;
+    }
     if (crush){   // piqué : l'avion se télescope et s'aplatit contre le point d'impact
       const from = grp.position.clone(), to = crush.nose.clone().addScaledVector(from.clone().sub(crush.nose), 0.22);
       to.y = Math.max(to.y, crush.floor + 0.3);
@@ -2742,7 +2771,14 @@ function gougeStep(px, pz, sp){   // sillon labouré par le fuselage qui glisse
 }
 function freeCrater(c){ for (const m of [...c.meshes, ...c.cracks]){ scene.remove(m); m.geometry.dispose(); if (m.material !== crMatDisk && m.material !== crMatClear && m.material !== crMatBowl && m.material !== crMatRim) m.material.dispose(); } }
 function clearCraters(){ craters.splice(0).forEach(freeCrater); for (const m of gouges.splice(0)){ scene.remove(m); m.geometry.dispose(); m.material.dispose(); } gougeLast = null; }
-function spawnCrash(kind, sev='heavy'){
+function spawnCrash(kind, sev='heavy', opts={}){
+  if (opts.trees){   // arbres : pas d'explosion, l'avion se disloque et ses morceaux continuent en basculant
+    const tr = { side: opts.side || 0 };
+    crunchSound(1.2); shakeT = 1.2; slowMo = 0;
+    breakApart('medium', null, tr); fragmentAircraft('medium', null, tr);
+    leafBurst(F.pos.clone().add(new THREE.Vector3(0, 2, 0)), F.vel, 40);
+    return;
+  }
   const p = F.pos.clone(), water = kind === 'water', light = sev === 'light', medium = sev === 'medium';
   explosionSound(water || light); shakeT = light ? 0.8 : medium ? 1.2 : 1.6; slowMo = light ? 0 : 1.3;
   const steep = !light && (fwdOf(F.q).y < -0.42 || F.vel.y < -28);
@@ -2808,12 +2844,29 @@ function updFx(dt){
     }
     if (!w.rest){
       w.vel.y -= 9.81*dt; w.part.position.addScaledVector(w.vel, dt);
-      _q.setFromEuler(new THREE.Euler(w.ang.x*dt, w.ang.y*dt, w.ang.z*dt)); w.part.quaternion.multiply(_q);
+      if (w.wAng){ const a = w.ang.length(); if (a > 1e-4){ _q.setFromAxisAngle(_v.copy(w.ang).divideScalar(a), a*dt); w.part.quaternion.premultiply(_q); } }
+      else { _q.setFromEuler(new THREE.Euler(w.ang.x*dt, w.ang.y*dt, w.ang.z*dt)); w.part.quaternion.multiply(_q); }
       const gh = terrainH(w.part.position.x, w.part.position.z), water = gh < 0;
       const floor = water ? -(w.rad||2) : gh + (w.rad||0)*0.35;
+      if (w.wAng && !water){
+        const hs = Math.hypot(w.vel.x, w.vel.z);
+        if (w.part.position.y < floor + .6){   // au sol : frottement, et la rotation suit le sens de la glissade
+          const nh = Math.max(0, hs - (4.5 + hs*.35)*dt); if (hs > 1e-3){ w.vel.x *= nh/hs; w.vel.z *= nh/hs; }
+          const roll = new THREE.Vector3(0, 1, 0).cross(new THREE.Vector3(w.vel.x, 0, w.vel.z)).multiplyScalar(.35/Math.max(1.5, w.rad||1.5));
+          if (roll.length() > 2.5) roll.setLength(2.5);
+          roll.y = w.ang.y*Math.exp(-dt*1.5);
+          w.ang.lerp(roll, Math.min(1, dt*3));
+        }
+        else if (treeHit(w.part.position.x, w.part.position.y, w.part.position.z, .5) >= 0){   // le morceau fauche d'autres arbres
+          const t = treeHit(w.part.position.x, w.part.position.y, w.part.position.z, .5); fellTree(t);
+          w.vel.x *= .85; w.vel.z *= .85; if (Math.random() < .5) leafBurst(w.part.position, w.vel, 5);
+        }
+      }
       if (w.part.position.y < floor){
         w.part.position.y = floor;
         if (water){ w.vel.multiplyScalar(.2); w.ang.multiplyScalar(.3); if (Math.random()<.5) particle(steamTex, w.part.position.clone().add(new THREE.Vector3(0,2,0)), new THREE.Vector3((Math.random()-.5)*6, 10+Math.random()*10, (Math.random()-.5)*6), 2, 5, 16, false, .8, .3, -9.8); }
+        else if (w.wAng){ w.vel.y = Math.abs(w.vel.y)*0.2;
+          if (Math.hypot(w.vel.x,w.vel.z) > 6 && Math.random() < .3) particle(smokeTex, w.part.position.clone(), new THREE.Vector3(0,2,0), 2, 4, 14, false, .45, .8, .5); }
         else { if (!w.clod && !w.crated && w.vel.length() > 16 && (w.big || w.isPart)){ w.crated = true; addCrater(w.part.position.x, w.part.position.z, w.vel.length()*.6, clamp((w.rad||1)/2.5, .4, 1.4)); }
           w.vel.y = Math.abs(w.vel.y)*0.25; w.vel.x *= .55; w.vel.z *= .55; w.ang.multiplyScalar(.5);
           if (Math.hypot(w.vel.x,w.vel.z) > 6) particle(smokeTex, w.part.position.clone(), new THREE.Vector3(0,4,0), 3, 8, 30, false, .6, .5, 1); }
