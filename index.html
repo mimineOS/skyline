@@ -351,7 +351,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
   <div><div id="mapTabs"><button data-map="arch">L'Île</button><button data-map="la">Los Angeles</button></div>
    <div id="mapWrap"><canvas id="mapC" width="920" height="880"></canvas><div id="mapNote"><b id="mapNoteT"></b><button class="btn" id="mapLoad">Charger cette carte</button></div></div></div>
   <div><div id="freeBox"><label style="cursor:pointer"><input type="checkbox" id="freeOn"> <b style="font-family:inherit;color:#39e1c8">📍 Départ libre</b> : clique où tu veux sur la carte</label>
-    <div class="fr">Altitude <input type="range" id="freeAlt" min="500" max="60000" step="500" value="5000"><b id="freeAltL">5000 ft</b></div>
+    <div class="fr">Altitude <input type="range" id="freeAlt" min="500" max="60000" step="500" value="5000"><input type="number" id="freeAltN" min="500" max="60000" step="100" value="5000" style="width:78px;background:#0a141c;color:#e8f2f4;border:1px solid var(--line);border-radius:6px;padding:3px 5px"> ft</div>
     <div class="fr">Cap <input type="range" id="freeHdg" min="0" max="355" step="5" value="90"><b id="freeHdgL">090°</b></div></div>
    <label>Point de départ</label><div id="sList2"></div></div>
  </div>
@@ -1404,7 +1404,7 @@ function startCfit(){
   if (START.scenario !== 'cfit' || !S) return;
   apEngage(); AP.at = true; AP.hdg = 90; AP.alt = 2300; AP.spd = 200; AP.locked = true; apSync(); msg('Brouillard épais · pilote automatique engagé (HDG 090, ALT 2300)');
 }
-function resetFlight(){ restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
+function resetFlight(){ padThrLast = null; if (START && START.free) setTimeout(() => msg(`Départ libre : ${Math.round(START.y/.3048)} ft, cap ${String(Math.round(((-START.psi/D2R)%360+360)%360)).padStart(3,'0')}°`), 300); restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
   if (F.crashed) return;
   if (opts.stopped){   // glissade finie sans obstacle : pas d'explosion, l'avion s'arrête, le CVR continue jusqu'à END CVR
@@ -2490,7 +2490,8 @@ function pollPad(dt){
   if (axLearn){ axLearnStep(p); }
   if (padCfg.thrAx >= 0 && p.axes[padCfg.thrAx] !== undefined){
     let t = (p.axes[padCfg.thrAx] + 1)/2; if (padCfg.thrInv) t = 1-t;
-    if (padThrLast === null || Math.abs(t - padThrLast) > 0.02){ padThrLast = t; F.eng.forEach(e=>e.lever = clamp(t,0,1)); syncTQ(); }
+    if (padThrLast === null) padThrLast = t;   // début du vol : on garde les gaz du départ tant que la manette ne bouge pas
+    else if (Math.abs(t - padThrLast) > 0.02){ padThrLast = t; F.eng.forEach(e=>e.lever = clamp(t,0,1)); syncTQ(); }
   }
   const b = p.buttons.map(x=>x.pressed), pr = padPrev.b || b;   // 1re lecture : pas d'appui détecté
   // boutons « collés » (toujours appuyés, comme 7 et 8 de certains T.Flight sous Firefox) : on les ignore
@@ -2581,7 +2582,7 @@ $('bCam').onclick = () => { camMode = (camMode+1)%CAMS.length; $('camLab').textC
 $('bMenu').onclick = e => { e.stopPropagation(); $('mmenu').classList.toggle('on'); };
 addEventListener('pointerdown', e => { if (!e.target.closest('#mmenu') && !e.target.closest('#bMenu')) $('mmenu').classList.remove('on'); });
 document.querySelectorAll('#mmenu button').forEach(b => b.addEventListener('click', () => $('mmenu').classList.remove('on')));
-$('bStart').onclick = () => { $('sList').innerHTML = STARTS.map((s,i)=>`<div class="pl ${s===START?'on':''}" data-s="${i}"><span class="ic">${s.air?'✈':'🛫'}</span><div style="flex:1"><b>${esc(s.label)}</b><small>${s.air?'Départ en vol':esc(AIRPORTS.find(a=>s.label.startsWith(a.code)).name)}</small></div></div>`).join(''); $('sList').querySelectorAll('[data-s]').forEach(el => el.onclick = () => { START = STARTS[+el.dataset.s]; closeModals(); resetFlight(); }); openModal('mStart'); };
+$('bStart').onclick = () => { $('sList').innerHTML = (FREE ? `<div class="pl ${START===FREE?'on':''}" data-free="1"><span class="ic">📍</span><div style="flex:1"><b>${esc(FREE.label)}</b><small>Départ libre (change-le sur la carte du hangar)</small></div></div>` : '') + STARTS.map((s,i)=>`<div class="pl ${s===START?'on':''}" data-s="${i}"><span class="ic">${s.air?'✈':'🛫'}</span><div style="flex:1"><b>${esc(s.label)}</b><small>${s.air?'Départ en vol':esc(AIRPORTS.find(a=>s.label.startsWith(a.code)).name)}</small></div></div>`).join(''); $('sList').querySelectorAll('[data-s]').forEach(el => el.onclick = () => { START = STARTS[+el.dataset.s]; closeModals(); resetFlight(); }); { const fe = $('sList').querySelector('[data-free]'); if (fe) fe.onclick = () => { START = FREE; closeModals(); resetFlight(); }; } openModal('mStart'); };
 $('f2574').onclick = () => startFailure2574();
 $('f870').onclick = () => start870();
 $('f301').onclick = () => start301();
@@ -3654,13 +3655,16 @@ $('mapC').addEventListener('click', e => {
 // départ libre : n'importe où sur la carte, de 500 à 60 000 ft, cap au choix
 let FREE = null;
 function freeStart(x, z){
-  const altFt = +$('freeAlt').value, hdg = +$('freeHdg').value, gnd = Math.max(terrainH(x, z), 0);
+  const altFt = clamp(+$('freeAltN').value || +$('freeAlt').value, 500, 60000), hdg = +$('freeHdg').value, gnd = Math.max(terrainH(x, z), 0);
   const y = Math.max(altFt*.3048, gnd + 150);
   FREE = { x, z, y, psi: -hdg*D2R, air:true, free:true, label:`Départ libre · ${Math.round(y/.3048/100)*100} ft · cap ${String(hdg).padStart(3,'0')}°` };
   START = FREE; drawStartList(); drawStartMap();
+  try { sessionStorage.setItem('skFree', JSON.stringify({ map:MAPID, x, z, alt:altFt, hdg })); } catch(e){}
 }
-function freeUpd(){ $('freeAltL').textContent = (+$('freeAlt').value).toLocaleString('fr-FR') + ' ft'; $('freeHdgL').textContent = String($('freeHdg').value).padStart(3,'0') + '°'; if (FREE && START === FREE) freeStart(FREE.x, FREE.z); }
-$('freeAlt').oninput = freeUpd; $('freeHdg').oninput = freeUpd;
+// le départ libre est gardé si la page se recharge (changement de carte, F5)
+setTimeout(() => { try { const f = JSON.parse(sessionStorage.getItem('skFree') || 'null'); if (f && f.map === MAPID){ $('freeAlt').value = f.alt; $('freeAltN').value = f.alt; $('freeHdg').value = f.hdg; $('freeHdgL').textContent = String(f.hdg).padStart(3,'0') + '°'; $('freeOn').checked = true; freeStart(f.x, f.z); } } catch(e){} }, 0);
+function freeUpd(e){ if (e && e.target.id === 'freeAltN') $('freeAlt').value = clamp(+$('freeAltN').value || 500, 500, 60000); else $('freeAltN').value = $('freeAlt').value; $('freeHdgL').textContent = String($('freeHdg').value).padStart(3,'0') + '°'; if (FREE && START === FREE) freeStart(FREE.x, FREE.z); }
+$('freeAlt').oninput = freeUpd; $('freeHdg').oninput = freeUpd; $('freeAltN').oninput = freeUpd; $('freeAltN').onchange = freeUpd;
 $('freeOn').onchange = () => { msg($('freeOn').checked ? 'Clique sur la carte pour choisir où tu commences' : 'Départ libre coupé'); if ($('freeOn').checked && !FREE) freeStart((MAP.X0+MAP.X1)/2, (MAP.Z0+MAP.Z1)/2); };
 document.querySelectorAll('#mapTabs button').forEach(b => b.onclick = () => { mapSel = b.dataset.map; drawStartMap(); drawStartList(); });
 $('mapLoad').onclick = () => { try { sessionStorage.setItem('skMap', mapSel); sessionStorage.setItem('skPlane', chosen.id); sessionStorage.setItem('skStep', 'map'); } catch(e){} location.reload(); };
