@@ -403,8 +403,9 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
   <div><label>Axe manette des gaz</label><select id="oThrAx"></select></div>
   <div><label>Axe palonnier</label><select id="oRudAx"></select></div>
  </div>
- <label><input type="checkbox" id="oThrInv" checked> Inverser l'axe des gaz</label>
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="oPresetTF" style="padding:7px 10px;font-size:12px">Réglages T.Flight Hotas X</button><button id="oPresetStd" style="padding:7px 10px;font-size:12px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Manette standard</button></div>
+ <label><input type="checkbox" id="oThrInv" checked> Inverser l'axe des gaz</label><br>
+ <label><input type="checkbox" id="oVib" checked> Vibrations de la manette (vibreur quand l'avion décroche, chocs, crash)</label> <button id="oVibTest" style="padding:4px 8px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:#0a141c">Tester</button>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="oPresetTF" style="padding:7px 10px;font-size:12px">Réglages T.Flight Hotas X</button><button id="oPresetStd" style="padding:7px 10px;font-size:12px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Manette Xbox / PlayStation / Bluetooth</button></div>
  <div id="oPadMap" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px"></div>
  <p style="font-size:12px;color:var(--dim)">Clique sur une action puis appuie sur le bouton du joystick à lui donner. T.Flight : manche = axes 0/1, manette des gaz = axe 3 (détectée toute seule si c'est un autre), palonnier = torsion du manche (axe 2). Les manettes qui vibrent tremblent au décrochage (stick shaker), chapeau = regarder autour.<br>Clavier : flèches/ZQSD manche · A/E palonnier · Page↑/↓ ou +/− gaz · F/V volets · G train · B frein · P frein parking · R inverseurs · / aérofreins · C caméra · 1/2 moteurs.</p>
  <button id="oCal" style="margin:6px 0;padding:7px 10px;font-size:12px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Recalibrer (lâche le manche puis clique)</button>
@@ -451,6 +452,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'2026-12-28', title:'Manettes Bluetooth et vibreur de décrochage', body:"• Manettes de console (Xbox, PlayStation, Switch Pro, 8BitDo…) en Bluetooth ou USB reconnues toutes seules : stick gauche = manche, stick droit = palonnier, RT/LT = gaz (plus on appuie, plus ça va vite), croix = regarder autour, A freins, B train, X aérofreins, Y caméra, LB/RB volets, Select pilote auto, Start pause.<br>• Chaque manette garde ses propres réglages (le T.Flight et la manette Bluetooth ne se mélangent plus).<br>• La manette vibre quand l'avion décroche (vibreur de manche), et aux chocs et crashs. Réglage et bouton Tester dans Options." },
   { date:'2026-12-28', title:'Évacuation, panne 301, toutes les pannes sur tous les avions', body:"• Bouton 🚨 ÉVACUATION quand l'avion est arrêté au sol : toboggans jaunes et tout le monde sort en courant (ou à la nage).<br>• Nouvelle panne 301 (Birgenair 301) : tube de Pitot bouché, la vitesse affichée monte toute seule, le pilote auto cabre et réduit les gaz, l'avion décroche ailes à plat, puis tombe en tournant sur lui-même.<br>• Toutes les pannes marchent sur tous les avions (870, 611, 2574, 301, TAM, inverseurs, feux…), aussi dans le menu PANNES.<br>• Arbres : chaque partie de l'avion peut toucher (ailes, moteurs, empennage, fuselage) ; dégâts selon la vitesse, l'avion fauche les arbres et s'abîme petit à petit avant de se disloquer.<br>• Sol : un contact à faible pente, ailes à plat, fait glisser l'avion au lieu de l'exploser ; un toucher un peu trop rapide casse le train au lieu de tout détruire." },
   { date:'2026-12-28', title:'Nouveau pilote auto, palonnier, aéroports, feu moteur, END CVR', body:"• Pilote automatique refait : montées et descentes en douceur sans dépasser l'altitude, vitesse tenue (aérofreins si besoin), virages progressifs, protections de vitesse.<br>• Bouton NAV (touche Y) : direction l'aéroport le plus proche (appuie encore pour le suivant), descente, puis approche toute seule.<br>• Approche auto (APP) : choisit la meilleure piste, fait le tour pour s'aligner si besoin, sort volets et train, se pose et garde l'axe au roulage. Marche sur tous les avions.<br>• Palonnier du T.Flight Hotas X sur l'axe 5 : il commande vraiment la gouverne de direction.<br>• Nouveaux aéroports : Port-Nord, Les Dunes et l'altiport du Belvédère sur L'Île ; Hawthorne, Torrance, Compton, El Monte, Whiteman et Fullerton à Los Angeles.<br>• Feu moteur visible (flammes et fumée noire).<br>• Volumes séparés pour les alarmes et les moteurs (Options).<br>• Arbres : l'avion se disloque au lieu d'exploser.<br>• Glissade finie sans obstacle : l'avion s'arrête, le CVR continue jusqu'au bouton END CVR.<br>• 611 : le CVR se coupe entre 4 et 14 s après la rupture.<br>• Le CVR note les paroles (micro, Chrome/Edge) et l'heure, pour la nouvelle relecture." },
   { date:'2026-12-26', title:'Avions en pièces, cratères, vraies vues cockpit, T.Flight X', body:"• Chaque avion est découpé en pièces (nez, fuselage, queue, dérive, stabilisateurs, ailes, moteurs, trains) qui peuvent se détacher.\n• Les trains sortent et rentrent vraiment.\n• Cratères, sillons et mottes de terre au crash, sol plus détaillé.\n• Vraies vues cockpit (737, C-212, DR400, Jodel) et cockpit générique pour les autres.\n• Joystick Thrustmaster T.Flight Hotas X reconnu, boutons modifiables dans Options.\n• Scénario « Yehma » et grandes chaînes de montagnes." },
@@ -2417,8 +2419,14 @@ const PAD_ACT = [
 const PAD_PRESETS = {
   // Thrustmaster T.Flight Hotas X : manche (axes 0/1), manette des gaz axe 2, palonnier = torsion du manche ou bascule (axe 5 ou 3), chapeau = vue
   tflight: { name:'Thrustmaster T.Flight Hotas X', thrAx:2, rudAx:5, thrInv:true, btn:{ 0:'brake', 1:'rev', 2:'ap', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'sb', 7:'gear', 8:'pause', 9:'atc', 10:'warn', 11:'at' } },
-  standard: { name:'Manette standard', thrAx:-1, rudAx:-1, thrInv:true, btn:{ 0:'brake', 1:'gear', 2:'sb', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'rev', 7:'pause', 9:'pause', 12:'thrUp', 13:'thrDn' } } };
+  // manette de console (Xbox, PlayStation, Switch Pro, 8BitDo… en USB ou Bluetooth) : stick gauche = manche, stick droit gauche/droite = palonnier,
+  // gâchettes = gaz (RT plus, LT moins), croix directionnelle = regarder autour
+  standard: { name:'Manette (Xbox, PlayStation, Bluetooth…)', thrAx:-1, rudAx:2, thrInv:true, btn:{ 0:'brake', 1:'gear', 2:'sb', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'thrDn', 7:'thrUp', 8:'ap', 9:'pause', 10:'rev', 11:'at' } } };
 let padLearn = null;   // action en attente d'un bouton
+let padStore = (() => { try { return JSON.parse(localStorage.getItem('sl3d_pads') || '{}'); } catch(e){ return {}; } })();
+let vibOn = localStorage.getItem('sl3d_vib') !== '0';
+addEventListener('gamepadconnected', e => { const g = e.gamepad; msg('🎮 Manette connectée : ' + g.id.slice(0, 40) + (g.mapping === 'standard' ? ' (manette de console)' : '')); rumble(.6, 250, g); });
+addEventListener('gamepaddisconnected', e => msg('🎮 Manette déconnectée'));
 let padPrev = [], padThrLast = null;
 let padSel = null, padCal = null;   // manette utilisée + position de repos de chaque axe (calibrage)
 function pollPad(dt){
@@ -2426,16 +2434,22 @@ function pollPad(dt){
   // on prend de préférence un vrai joystick (T.Flight, Thrustmaster, HOTAS…), sinon la première manette qui a des axes
   const p = pads.find(q => /t\.?\s*flight|hotas|thrustmaster|044f|joystick|logitech extreme|x52|x56/i.test(q.id)) || pads.find(q => q.axes.length >= 2) || pads[0]; const info = $('padInfo');
   if (!p){ info.style.display='none'; padSel = null; return null; }
-  if (p !== padSel || !padCal || padCal.id !== p.id){ padSel = p; padCal = { id:p.id, c:p.axes.map(a => Math.abs(a) < .25 ? a : 0), rest:p.axes.slice(), t:0 }; }
+  if (p !== padSel || !padCal || padCal.id !== p.id){
+    // nouvelle manette : on range les réglages de l'ancienne et on reprend ceux de celle-ci (ou on la reconnaît)
+    if (!padCfg.padId && padCfg.preset){ padCfg.padId = p.id; savePad(); }   // anciens réglages : ils restent pour cette manette
+    if (padCfg.padId && padCfg.padId !== p.id){ padStore[padCfg.padId] = JSON.parse(JSON.stringify(padCfg)); try { localStorage.setItem('sl3d_pads', JSON.stringify(padStore)); } catch(e){} }
+    if (padCfg.padId !== p.id){ const st = padStore[p.id]; if (st) Object.assign(padCfg, st); else Object.assign(padCfg, { preset:'', padId:p.id }); padCfg.padId = p.id; }
+    padSel = p; padCal = { id:p.id, c:p.axes.map(a => Math.abs(a) < .25 ? a : 0), rest:p.axes.slice(), t:0 }; }
   // les 0,6 premières secondes : on mesure le repos des axes (manche lâché)
   if (padCal.t < .6){ padCal.t += dt; p.axes.forEach((a, i) => { if (Math.abs(a) < .25) padCal.c[i] = a; padCal.rest[i] = a; }); }
   info.style.display='block'; info.textContent = '🎮 ' + p.id.slice(0,40);
   // reconnaissance automatique du T.Flight Hotas X (Thrustmaster 044f:b108)
-  if (!padCfg.preset){ const tf = /t\.?\s*flight|hotas x|044f.*b10[0-9]/i.test(p.id); const pr = PAD_PRESETS[tf ? 'tflight' : 'standard'];
-    Object.assign(padCfg, { thrAx: pr.thrAx, rudAx: pr.rudAx, thrInv: pr.thrInv, btn: {...pr.btn}, preset: tf ? 'tflight' : 'standard' });
+  if (!padCfg.preset){ const tf = /t\.?\s*flight|hotas x|044f.*b10[0-9]/i.test(p.id), std = !tf && p.mapping === 'standard'; const pr = PAD_PRESETS[tf ? 'tflight' : 'standard'];
+    Object.assign(padCfg, { thrAx: pr.thrAx, rudAx: std ? 2 : -1, thrInv: pr.thrInv, btn: {...pr.btn}, preset: tf ? 'tflight' : 'standard', std, rudLock: std });
+    if (std) msg('🎮 Manette reconnue : stick gauche = manche, stick droit = palonnier, gâchettes = gaz (RT +, LT −)');
     if (tf){ padCfg.rudLock = p.axes.length > 5; if (p.axes.length <= 5){ padCfg.thrAx = 2; padCfg.rudAx = p.axes.length > 3 ? 3 : -1; } } savePad(); if (tf) msg('Joystick T.Flight Hotas X reconnu : manette des gaz = axe ' + padCfg.thrAx + ', palonnier = axe ' + padCfg.rudAx); }
   // palonnier du T.Flight : torsion (axe 5) ou bascule de la manette des gaz (axe 3) — on prend celui qu'on bouge
-  if (padCal.t >= .6 && padPrev.axes){
+  if (padCal.t >= .6 && padPrev.axes && !padCfg.std){
     padCal.seen = padCal.seen || p.axes.map(() => ({ lo:1, hi:-1, center:0, n:0 }));
     p.axes.forEach((a, i) => { const q = padCal.seen[i]; if (!q) return; q.lo = Math.min(q.lo, a); q.hi = Math.max(q.hi, a); q.n++; if (Math.abs(a) < .08) q.center++; });
     // la manette des gaz reste où on la met : si l'axe des gaz configuré revient tout le temps au centre (torsion du manche) et qu'un autre axe est resté à fond, on échange
@@ -2443,11 +2457,11 @@ function pollPad(dt){
     if (T && O >= 0 && O !== padCfg.rudAx && T.hi - T.lo > 1 && T.center > T.n*.5 && !padCal.swapped){ padCal.swapped = true; const old = padCfg.thrAx; padCfg.thrAx = O; if (!padCfg.rudLock && (padCfg.rudAx === O || padCfg.rudAx < 0)) padCfg.rudAx = old; savePad(); padThrLast = null; msg(`Manette des gaz = axe ${O}, palonnier = axe ${padCfg.rudAx}`); }
   }
   if (padCfg.preset === 'tflight' && !padCfg.rudLock && padPrev.axes && padCal.t >= .6){ for (const i of [2,3,4,5,6]) if (i !== padCfg.rudAx && i !== padCfg.thrAx && p.axes[i] !== undefined && Math.abs(padCal.rest[i] ?? 0) < .3 && Math.abs(p.axes[i]-padPrev.axes[i]) > .3 && Math.abs(p.axes[i]) > .5){ padCfg.rudAx = i; savePad(); msg('Palonnier : axe ' + i); } }
-  if (padCfg.thrAx < 0 && p.axes.length > 2){ // auto : premier axe ≥2 qui bouge
+  if (padCfg.thrAx < 0 && p.axes.length > 2 && !padCfg.std){ // auto : premier axe ≥2 qui bouge
     if (!padPrev.axes) padPrev.axes = [...p.axes];
     for (let i=2;i<p.axes.length;i++) if (Math.abs(p.axes[i]-padPrev.axes[i]) > .25 && i !== padCfg.rudAx){ padCfg.thrAx = i; savePad(); break; }
   }
-  const dz = v => Math.abs(v) < .1 ? 0 : clamp((v - Math.sign(v)*.1)/.9, -1, 1);
+  const dzv = padCfg.std ? .15 : .1, dz = v => Math.abs(v) < dzv ? 0 : clamp((v - Math.sign(v)*dzv)/(1 - dzv), -1, 1);   // les sticks de manette dérivent un peu : zone morte plus grande
   const ax = i => (p.axes[i] || 0) - (padCal.c[i] || 0);
   // un axe de palonnier qui reste collé à ±1 au repos n'est pas un palonnier (curseur, gâchette) : on l'ignore
   let rudOk = padCfg.rudAx >= 0 && p.axes[padCfg.rudAx] !== undefined && (padCfg.rudLock || Math.abs(padCal.rest[padCfg.rudAx] ?? 0) < .6);
@@ -2467,8 +2481,9 @@ function pollPad(dt){
   out.brake = 0;
   for (const [i, act] of Object.entries(BM)){
     if (act === 'brake'){ if (b[i]) out.brake = 1; continue; }
-    if (act === 'thrUp' && b[i]){ F.eng.forEach(e=>e.lever = clamp(e.lever + dt*.5, 0, 1)); syncTQ(); continue; }
-    if (act === 'thrDn' && b[i]){ F.eng.forEach(e=>e.lever = clamp(e.lever - dt*.5, 0, 1)); syncTQ(); continue; }
+    const bv = p.buttons[i] ? Math.max(p.buttons[i].value || 0, b[i] ? 1 : 0) : 0;   // gâchette analogique : plus on appuie, plus ça va vite
+    if (act === 'thrUp'){ if (bv > .05){ F.eng.forEach(e => { if (!e.rev) e.lever = clamp(e.lever + dt*.55*bv, 0, 1); }); syncTQ(); } continue; }
+    if (act === 'thrDn'){ if (bv > .05){ F.eng.forEach(e => { if (!e.rev) e.lever = clamp(e.lever - dt*.55*bv, 0, 1); }); syncTQ(); } continue; }
     if (!edge(+i)) continue;
     ({ gear: () => $('gearLev').click(), sb: () => { F.sb = (F.sb+1)%4; syncTQ(); }, cam: () => $('bCam').click(), flapUp: () => { F.flaps = Math.max(0,F.flaps-1); syncTQ(); },
        flapDn: () => { F.flaps = Math.min(8,F.flaps+1); syncTQ(); }, rev: () => toggleRev([0,1,2,3]), pause: () => $('bPause').click(), atc: () => $('bATC').click(), warn: () => $('mWarn').click(),
@@ -2477,6 +2492,7 @@ function pollPad(dt){
   // chapeau (POV) : regarder autour (T.Flight : axe 9 dans Chrome ; manette standard : boutons 12-15)
   const hat = p.axes[9]; let hx = 0, hy = 0;
   if (hat !== undefined && hat >= -1.01 && hat <= 1.01 && Math.abs(hat) > .05 && p.axes.length > 9){ const k = Math.round((hat + 1)*3.5); hx = [0,1,1,1,0,-1,-1,-1][k] || 0; hy = [1,1,0,-1,-1,-1,0,1][k] || 0; }
+  if (!hx && !hy && p.buttons.length > 15 && padCfg.std){ const BMs = padCfg.btn || {}, free = i => !BMs[i]; if (free(12) && b[12]) hy = 1; if (free(13) && b[13]) hy = -1; if (free(14) && b[14]) hx = -1; if (free(15) && b[15]) hx = 1; }
   if (hx || hy){ camYaw -= hx*dt*1.6; camPitch = clamp(camPitch + hy*dt*1.0, -.4, 1.3); }
   padPrev = {b, axes:[...p.axes]};
   if ($('mOpt').classList.contains('on')) { $('oPadName').textContent = p.id + (pads.length > 1 ? ` (${pads.length} manettes branchées)` : '');
@@ -2484,19 +2500,21 @@ function pollPad(dt){
       + `<div style="margin-top:4px">Boutons appuyés : ${p.buttons.map((b,i)=>b.pressed?i+1:0).filter(Boolean).join(', ') || 'aucun'}${padHeld && padHeld.some((h, i) => h > 3.5) ? ' · ignorés car toujours appuyés : ' + padHeld.map((h, i) => h > 3.5 ? i+1 : 0).filter(Boolean).join(', ') : ''}</div>`; }
   return out;
 }
-function savePad(){ localStorage.setItem('sl3d_pad', JSON.stringify(padCfg)); }
+function savePad(){ localStorage.setItem('sl3d_pad', JSON.stringify(padCfg)); if (padCfg.padId){ padStore[padCfg.padId] = JSON.parse(JSON.stringify(padCfg)); try { localStorage.setItem('sl3d_pads', JSON.stringify(padStore)); } catch(e){} } }
 function renderPadMap(){
   const BM = padCfg.btn || {}, inv = {}; for (const [i, a] of Object.entries(BM)) inv[a] = +i + 1;
   $('oPadMap').innerHTML = PAD_ACT.map(([a, label]) => `<button data-learn="${a}" style="text-align:left;padding:6px 8px;border:1px solid ${padLearn===a?'var(--acc)':'var(--line)'};border-radius:8px;background:#0a141c">${esc(label)} <b style="float:right;color:var(--acc)">${padLearn===a ? 'appuie…' : inv[a] ? 'bouton '+inv[a] : '—'}</b></button>`).join('');
   $('oPadMap').querySelectorAll('[data-learn]').forEach(el => el.onclick = () => { padLearn = el.dataset.learn; renderPadMap(); });
 }
-function applyPreset(k){ const pr = PAD_PRESETS[k]; Object.assign(padCfg, { thrAx: pr.thrAx, rudAx: pr.rudAx, thrInv: pr.thrInv, btn: {...pr.btn}, preset: k, rudLock: k === 'tflight' }); padThrLast = null; savePad(); fillAxisSelects(); renderPadMap(); msg(pr.name + ' : réglages appliqués'); }
+function applyPreset(k){ const pr = PAD_PRESETS[k]; Object.assign(padCfg, { thrAx: pr.thrAx, rudAx: pr.rudAx, thrInv: pr.thrInv, btn: {...pr.btn}, preset: k, rudLock: true, std: k === 'standard' }); padThrLast = null; savePad(); fillAxisSelects(); renderPadMap(); msg(pr.name + ' : réglages appliqués'); }
 function fillAxisSelects(){
   const opts = '<option value="-1">Auto / aucun</option>' + [2,3,4,5,6,7,8].map(i=>`<option value="${i}">Axe ${i}</option>`).join('');
   $('oThrAx').innerHTML = opts; $('oRudAx').innerHTML = opts.replace('Auto / aucun','Aucun');
   $('oThrAx').value = padCfg.thrAx; $('oRudAx').value = padCfg.rudAx; $('oThrInv').checked = padCfg.thrInv;
 }
 $('oThrAx').onchange = e => { padCfg.thrAx = +e.target.value; savePad(); };
+$('oVib').checked = vibOn; $('oVib').onchange = e => { vibOn = e.target.checked; localStorage.setItem('sl3d_vib', vibOn ? '1' : '0'); };
+$('oVibTest').onclick = () => { if (!padSel) return msg('Aucune manette : appuie sur un bouton de la manette'); rumbleT = 0; rumble(1, 600); msg('La manette doit vibrer (si elle sait le faire)'); };
 $('oTod').value = tod; $('oTodRate').value = String(todRate);
 $('oTod').oninput = e => { tod = +e.target.value; localStorage.setItem('sl3d_tod', tod); };
 $('oTodRate').onchange = e => { todRate = +e.target.value; localStorage.setItem('sl3d_todRate', todRate); };
@@ -3796,10 +3814,23 @@ function vspdStep(){
 
 /* ============================ VIBRATION (stick shaker) ============================ */
 let rumbleT = 0;
-function rumble(k, ms){
-  const now = performance.now(); if (now < rumbleT) return; rumbleT = now + ms*.8;
-  try { const p = padSel && navigator.getGamepads ? [...navigator.getGamepads()].find(q => q && q.id === padSel.id) : null;
-    const va = p && p.vibrationActuator; if (va && va.playEffect) va.playEffect(va.type || 'dual-rumble', { duration:ms, strongMagnitude:k, weakMagnitude:Math.min(1, k*1.1) }).catch(() => {}); } catch(e){}
+function rumble(k, ms, pad){
+  if (!vibOn) return;
+  const now = performance.now(); if (!pad && now < rumbleT) return; rumbleT = now + ms*.8;
+  try { const p = pad || (padSel && navigator.getGamepads ? [...navigator.getGamepads()].find(q => q && q.id === padSel.id) : null); if (!p) return;
+    const va = p.vibrationActuator;
+    if (va && va.playEffect){ const fx = (va.effects && !va.effects.includes('dual-rumble') && va.effects[0]) || 'dual-rumble';
+      va.playEffect(fx, { duration:ms, strongMagnitude:k, weakMagnitude:Math.min(1, k*1.1), leftTrigger:0, rightTrigger:0 }).catch(() => {}); }
+    else if (p.hapticActuators && p.hapticActuators[0] && p.hapticActuators[0].pulse) p.hapticActuators[0].pulse(k, ms).catch?.(() => {});
+  } catch(e){}
+}
+// vibreur de manche (stick shaker) : la manette vibre tant que l'avion décroche
+let shakerT = 0;
+function stallShaker(dt){
+  if (!vibOn || !F || F.crashed || F.onGround || !padSel) return;
+  const st = active.has('stall') || active.has('spin') || active.has('flatspin') || active.has('deepstall'); if (!st) return;
+  shakerT -= dt; if (shakerT > 0) return; shakerT = .16; rumbleT = 0;
+  rumble(active.has('spin') || active.has('flatspin') ? 1 : .85, 180);
 }
 const PUSHER = new Set(['f100','q400','e120']);
 
@@ -4039,7 +4070,7 @@ let last = performance.now(), hudT = 0, alT = 0, blinkT = 0;
 function loop(now){
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now-last)/1000); last = now;
-  const pad = pollPad(dt);
+  const pad = pollPad(dt); stallShaker(dt);
   // commandes
   const kb = ctl.kb;
   const kp = (kb['arrowdown']||kb['s'] ? 1:0) - (kb['arrowup']||kb['z']||kb['w'] ? 1:0);
