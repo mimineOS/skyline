@@ -5,7 +5,7 @@
 :root{--acc:#39e1c8;--line:rgba(255,255,255,.12);--dim:#9fb0b8;--panel:#0b141b;--panel2:#0e1a23;--red:#ff4a3d;--amb:#ffb020}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#05090d;color:#e8f2f4;font:14px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
-#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 20%,#1d4d5a 0,#0b1620 55%,#05090d 100%);z-index:10;padding:16px}
+#load{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;overflow-y:auto;background:radial-gradient(ellipse at 30% 20%,#1d4d5a 0,#0b1620 55%,#05090d 100%);z-index:10;padding:16px}
 #load .box{width:min(640px,100%);background:rgba(8,14,20,.9);border:1px solid var(--line);border-radius:18px;padding:22px}
 #load h1{margin:0 0 4px;font-size:24px}#load h1 span{color:var(--acc)}
 #drop{margin:14px 0;border:2px dashed rgba(57,225,200,.45);border-radius:14px;padding:26px;text-align:center;color:var(--dim);cursor:pointer}
@@ -61,7 +61,7 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
 .case b{display:block;font-size:15px;margin-bottom:3px}.case small{color:var(--dim);display:block;line-height:1.45}.case .st{position:absolute;top:10px;right:10px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:#1b2a33}
 .case .del{position:absolute;bottom:8px;right:8px;border:1px solid #ff8a80;background:rgba(255,80,80,.12);color:#ff8a80;cursor:pointer;font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px}
 .form{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.form.on{display:grid}.form input,.form select{background:#05090d;border:1px solid var(--line);border-radius:9px;padding:8px}.form .full{grid-column:1/-1}
-#caseHead{display:none;margin:-6px 0 10px;padding:8px 10px;border-radius:10px;background:#0a141c;border:1px solid var(--line);font-size:13px}
+#caseHead{display:none;margin:0 0 12px;line-height:1.7;padding:8px 10px;border-radius:10px;background:#0a141c;border:1px solid var(--line);font-size:13px}
 #dossier{position:fixed;top:48px;right:0;bottom:64px;border-radius:12px 0 0 12px;width:min(520px,100%);background:rgba(6,11,16,.97);border-left:1px solid var(--line);z-index:20;display:none;flex-direction:column}
 #dossier.on{display:flex}#dossier .tabs{display:flex;gap:4px;padding:10px 10px 0}#dossier .tabs button{flex:1}#dossier .tabs button.on{background:var(--acc);color:#062024;font-weight:900}
 #dossier .body{flex:1;overflow:auto;padding:10px}#dossier textarea{width:100%;min-height:62vh;background:#05090d;color:#e8f2f4;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,Consolas,monospace}
@@ -95,7 +95,7 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
  <div id="err"></div>
 </div></div>
 
-<div id="dossier"><div class="tabs"><button class="btn2 on" data-tab="report">Rapport</button><button class="btn2" data-tab="docs">Documents</button><button class="btn2" data-tab="notes">Notes horodatées</button><button class="btn2" id="dClose">✕</button></div><div class="body" id="dBody"></div></div>
+<div id="dossier"><div class="tabs"><button class="btn2 on" data-tab="report">Rapport</button><button class="btn2" data-tab="docs">Documents</button><button class="btn2" data-tab="notes">Notes horodatées</button><button class="btn2" id="dDel" title="Supprimer cette enquête" style="color:#ff8a80">🗑</button><button class="btn2" id="dClose">✕</button></div><div class="body" id="dBody"></div></div>
 <div id="app">
  <div id="head"><div id="title"></div><button class="btn2" id="openDossier">📁 Dossier d'enquête</button><button class="btn2" id="openNew">← Dossier / autre fichier</button></div>
  <div id="grid">
@@ -632,12 +632,14 @@ async function openCase(id){
   CASE = await DB.get(id); if (!CASE) return renderCases();
   $('cases').style.display = 'none'; $('load').style.display = 'flex'; $('app').style.display = 'none';
   $('caseHead').style.display = 'block';
-  $('caseHead').innerHTML = `📁 <b>${escH(CASE.title)}</b> · ${escH(CASE.kind)} · ${escH(CASE.flight || '')} ${escH(CASE.plane || '')}<br><span style="color:var(--dim)">${CASE.fdr ? 'Boîte noire déjà dans le dossier : <a href="#" id="replayFdr" style="color:var(--acc)">la relire</a> ou glisse un autre fichier pour la remplacer.' : 'Glisse la boîte noire (FDR / CVR) de ce vol pour l’ajouter au dossier.'} · <a href="#" id="openD" style="color:var(--acc)">ouvrir le dossier (rapport, documents)</a> · <a href="#" id="exportCase" style="color:var(--acc)">exporter</a> · <a href="#" id="delCase" style="color:#ff8a80">🗑 supprimer l’enquête</a></span>`;
+  $('caseHead').innerHTML = `📁 <b>${escH(CASE.title)}</b> · ${escH(CASE.kind)} · ${escH(CASE.flight || '')} ${escH(CASE.plane || '')}<br><span style="color:var(--dim)">${CASE.fdr ? 'Boîte noire déjà dans le dossier : <a href="#" id="replayFdr" style="color:var(--acc)">la relire</a> ou glisse un autre fichier pour la remplacer.' : 'Glisse la boîte noire (FDR / CVR) de ce vol pour l’ajouter au dossier.'} · <a href="#" id="openD" style="color:var(--acc)">ouvrir le dossier (rapport, documents)</a> · <a href="#" id="exportCase" style="color:var(--acc)">exporter</a> <button id="delCase" style="margin-left:6px;border:1px solid #ff8a80;background:rgba(255,80,80,.14);color:#ff8a80;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">🗑 Supprimer l’enquête</button></span>`;
   const rf = $('replayFdr'); if (rf) rf.onclick = e => { e.preventDefault(); tryLoad(CASE.fdr, true); };
   $('openD').onclick = e => { e.preventDefault(); openDossier(); };
-  const dl = $('delCase'); if (dl) dl.onclick = async e => { e.preventDefault(); if (!confirm('Supprimer définitivement cette enquête ?')) return; await DB.del(CASE.id); CASE = null; $('caseHead').style.display = 'none'; renderCases(); };
+  const dl = $('delCase'); if (dl) dl.onclick = e => delCurrentCase(e);
+  if (0) dl.onclick = async e => { e.preventDefault(); if (!confirm('Supprimer définitivement cette enquête ?')) return; await DB.del(CASE.id); CASE = null; $('caseHead').style.display = 'none'; renderCases(); };
   $('exportCase').onclick = e => { e.preventDefault(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(CASE)], { type:'application/json' })); a.download = (CASE.title || 'enquete').replace(/[^\w\-]+/g, '_') + '.json'; a.click(); };
 }
+async function delCurrentCase(e){ if (e) e.preventDefault(); if (!CASE) return; if (!confirm('Supprimer définitivement l’enquête « ' + (CASE.title || '') + ' » ?')) return; await DB.del(CASE.id); CASE = null; playing = false; $('dossier').classList.remove('on'); $('app').style.display = 'none'; $('caseHead').style.display = 'none'; renderCases(); }
 async function saveCase(){ if (!CASE) return; CASE.updated = Date.now(); try { await DB.put(CASE); } catch(e){ alert('Enregistrement impossible : ' + e.message); } }
 $('newCase').onclick = () => { $('caseForm').classList.add('on'); $('cfDate').value = new Date().toISOString().slice(0, 10); $('cfTitle').focus(); };
 $('cfCancel').onclick = () => $('caseForm').classList.remove('on');
@@ -651,6 +653,7 @@ $('importFile').onchange = async e => { const f = e.target.files[0]; if (!f) ret
 function openDossier(){ if (!CASE) return alert('Ouvre d’abord une enquête (bouton « ← Dossier / autre fichier »).'); $('dossier').classList.add('on'); renderDossier(); }
 $('openDossier').onclick = () => $('dossier').classList.contains('on') ? $('dossier').classList.remove('on') : openDossier();
 $('dClose').onclick = () => $('dossier').classList.remove('on');
+$('dDel').onclick = e => delCurrentCase(e);
 document.querySelectorAll('#dossier [data-tab]').forEach(b => b.onclick = () => { dTab = b.dataset.tab; document.querySelectorAll('#dossier [data-tab]').forEach(x => x.classList.toggle('on', x === b)); renderDossier(); });
 let repT = null;
 function renderDossier(){
