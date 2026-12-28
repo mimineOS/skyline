@@ -1519,7 +1519,7 @@ function startCfit(){
 }
 function resetFlight(){ clearVJ(); padThrLast = null; scrapeSet(0); crackleSet(0); scrapeT = 0; radioReset(); if (START && START.free) setTimeout(() => msg(`Départ libre : ${Math.round(START.y/.3048)} ft, cap ${String(Math.round(((-START.psi/D2R)%360+360)%360)).padStart(3,'0')}°`), 300); restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
-  if (F.crashed) return; scrapeSet(0); crackleSet(0);
+  if (F.crashed) return; scrapeSet(0); crackleSet(0); bbReset();
   if (opts.stopped){   // glissade finie sans obstacle : pas d'explosion, l'avion s'arrête, le CVR continue jusqu'à END CVR
     const sv = survivability(opts); F.crashed = true; F.stopped = true; F.crashedWhy = why; F.surv = sv; rumble(.6, 300);
     F.eng.forEach(e => { e.run = false; }); AP.on = AP.at = AP.app = false; apSync();
@@ -4234,7 +4234,9 @@ async function netInit(){
   return NET;
 }
 // gros contenu (boîte noire avec le son du CVR) : découpé en morceaux de 400 000 caractères
-async function netPutBig(path, str){ const n = Math.ceil(str.length/4e5); for (let i = 0; i < n; i++) await NET.set(`${path}/c${i}`, str.slice(i*4e5, (i + 1)*4e5)); return n; }
+async function netPutBig(path, str, prog){ const n = Math.ceil(str.length/4e5); let done = 0, next = 0;
+  const worker = async () => { while (next < n){ const i = next++; let ok = false; for (let tr = 0; tr < 3 && !ok; tr++){ try { await Promise.race([NET.set(`${path}/c${i}`, str.slice(i*4e5, (i + 1)*4e5)), new Promise((_, j) => setTimeout(() => j(new Error('trop lent')), 60000))]); ok = true; } catch(e){ if (tr === 2) throw e; } } done++; prog && prog(done/n); } };
+  await Promise.all([worker(), worker(), worker(), worker()]); return n; }
 async function netGetBig(path, n){ let s = ''; for (let i = 0; i < n; i++) s += (await NET.get(`${path}/c${i}`)) || ''; return s; }
 
 /* ----- joueurs en ligne ----- */
@@ -4440,15 +4442,16 @@ async function sendBlackBox(){
   try { await netInit(); } catch(e){ return msg('Envoi impossible : ' + e.message); }
   const b = $('crashSend'); b.disabled = true; b.textContent = 'Envoi…';
   try {
-    const d = fdrData(), c = cvrGet(); if (c) d.cvr = { debut_t:c.debut_t, frequence:c.sr, micro:c.micro, wav_base64: await blobB64(wavBlob(c.pcm, c.sr)) };
+    const d = fdrData(), c = cvrGet(); if (!c) msg('⚠ Pas d’enregistrement CVR pour ce vol : seul le FDR part.'); if (c) d.cvr = { debut_t:c.debut_t, frequence:c.sr, micro:c.micro, wav_base64: await blobB64(wavBlob(c.pcm, c.sr)) };
     const str = JSON.stringify(d), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const n = await netPutBig(`bb/${id}`, str);
+    const n = await netPutBig(`bb/${id}`, str, f => b.textContent = `Envoi… ${Math.round(f*100)} %`);
     await NET.set(`bbmeta/${id}`, { id, n, size: str.length, pilot: MP.name || localStorage.getItem('sl3d_mpName') || 'Pilote', dev: DEV_ID, plane: planeCfg.name, planeId: planeCfg.id, when: Date.now(),
       why: ($('crashWhy').textContent || '').slice(0, 300), place: (nearestAirport()[0] || {}).name || '', status: 'reçue' });
     const mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]'); mine.push(id); localStorage.setItem('sl3d_myBB', JSON.stringify(mine));
     b.textContent = '✓ Envoyée aux enquêteurs'; msg('📤 Boîte noire envoyée : les enquêteurs vont l’analyser et rendre un rapport (tu seras prévenu).');
-  } catch(e){ b.disabled = false; b.textContent = '📤 Envoyer la boîte noire'; msg('Envoi impossible : ' + e.message); }
+  } catch(e){ b.disabled = false; b.textContent = '📤 Réessayer l’envoi'; msg('Envoi impossible : ' + e.message); }
 }
+function bbReset(){ const b = $('crashSend'); if (b){ b.disabled = false; b.textContent = '📤 Envoyer la boîte noire (FDR + CVR)'; } }
 
 /* ----- notifications : rapports d'enquête rendus par les enquêteurs ----- */
 const REP = { list:{}, seen: new Set(JSON.parse(localStorage.getItem('sl3d_repSeen') || '[]')), started:false };
@@ -4476,6 +4479,7 @@ function updRadio(dt){
   if (!planeCfg || !F) return;
   RADIO.t += dt; RADIO.quiet += dt; radioNext(); updFighters(dt); updTags(); stepVJ(dt); updMP(dt); drawRadar();
   if ((RADIO.chipT = (RADIO.chipT || 0) + dt) > .5){ RADIO.chipT = 0; radioChips(); const ph = RADIO.phase, f = F.onGround ? (ph === 'landed' ? 'GND' : 'TWR') : /dep|enroute/.test(ph) ? 'DEP' : ph === 'app' || ph === 'appTwr' ? 'APP' : 'TWR'; $('radioFreq').textContent = (nearestAirport()[0]?.code || '') + ' ' + f + ' ' + ({ TWR:FREQ.tower, GND:FREQ.ground, DEP:FREQ.dep, APP:FREQ.app }[f][0]); }
+  if (!AI_ON){ RADIO.pending = null; return; }   // pas d'ATC de l'ordinateur : seul un vrai contrôleur parle
   const [ap, dist] = nearestAirport(), cs = CALL_EN, air = !F.onGround;
   // pas de réponse à une clairance : le contrôleur relance
   const P = RADIO.pending;

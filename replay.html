@@ -59,7 +59,7 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
 .caseGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
 .case{background:#0a141c;border:1px solid var(--line);border-radius:14px;padding:12px 12px 26px;cursor:pointer;position:relative}.case:hover{border-color:var(--acc)}
 .case b{display:block;font-size:15px;margin-bottom:3px}.case small{color:var(--dim);display:block;line-height:1.45}.case .st{position:absolute;top:10px;right:10px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:#1b2a33}
-.case .del{position:absolute;bottom:8px;right:8px;border:0;background:none;color:#ff8a80;cursor:pointer;font-size:12px}
+.case .del{position:absolute;bottom:8px;right:8px;border:1px solid #ff8a80;background:rgba(255,80,80,.12);color:#ff8a80;cursor:pointer;font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px}
 .form{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.form.on{display:grid}.form input,.form select{background:#05090d;border:1px solid var(--line);border-radius:9px;padding:8px}.form .full{grid-column:1/-1}
 #caseHead{display:none;margin:-6px 0 10px;padding:8px 10px;border-radius:10px;background:#0a141c;border:1px solid var(--line);font-size:13px}
 #dossier{position:fixed;top:48px;right:0;bottom:64px;border-radius:12px 0 0 12px;width:min(520px,100%);background:rgba(6,11,16,.97);border-left:1px solid var(--line);z-index:20;display:none;flex-direction:column}
@@ -223,7 +223,7 @@ const AL = {
   //  R = alerte GPWS/décrochage rouge (sans voyant master, comme sur 737)   A = alerte GPWS ambre (sans voyant)
   pullup:['R',1,'PULL UP'], stall:['R',2,'STALL'], pusher:['R',1.95,'STICK PUSHER'], spin:['R',2.1,'SPIN'], flatspin:['R',2.05,'FLAT SPIN'], deepstall:['R',2.2,'DEEP STALL'], rudder:['W',2.3,'RUDDER / FIN LOST'], overspeed:['W',3,'OVERSPEED'], terrain:['R',4,'TERRAIN'],
   gear:['A',5,'TOO LOW GEAR'], flaps:['A',6,'TOO LOW FLAPS'], sinkrate:['A',7,'SINK RATE'], dontsink:['A',8,"DON'T SINK"], bank:['A',9,'BANK ANGLE'],
-  fire:['W',2,'ENG FIRE'], smoke:['W',2.45,'CARGO FIRE / SMOKE'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'],
+  fire:['W',2,'ENG FIRE'], smoke:['W',2.45,'CARGO FIRE / SMOKE'], radalt:['C',7.3,'RADIO ALT · TOO FAST'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'],
   traffic:['A',8.5,'TRAFFIC'], tahead:['A',3.5,'CAUTION TERRAIN'], taheadpu:['R',.9,'TERRAIN AHEAD PULL UP'], windshear:['W',1.5,'WINDSHEAR'], glideslope:['A',7.5,'GLIDESLOPE'], retard:['A',9.5,'RETARD'], rev:['C',11,'REVERSER'], engout:['C',11,'ENG FAIL'], flapover:['C',11,'FLAP OVERSPEED'], park:['C',11,'PARKING BRAKE'], tail:['C',11,'TAIL STRIKE'], spdbrk:['C',11,'SPEEDBRAKE EXT']
 };
 const isRed = k => AL[k] ? (AL[k][0] === 'W' || AL[k][0] === 'R') : /pull|stall|fire|terrain|over/.test(k);
@@ -624,7 +624,7 @@ async function renderCases(){
   let L = []; try { L = (await DB.all()).sort((a, b) => b.updated - a.updated); } catch(e){ $('caseList').innerHTML = '<div style="color:#ff8a80">Impossible d’enregistrer dans ce navigateur (navigation privée ?).</div>'; return; }
   $('caseList').innerHTML = L.length ? L.map(c => `<div class="case" data-id="${c.id}"><span class="st">${c.fdr ? 'FDR ✓' : 'sans FDR'}</span><b>${escH(c.title || 'Enquête sans titre')}</b>
     <small>${escH(c.kind)} · ${escH(c.flight || '?')} · ${escH(c.plane || '?')}<br>${escH(c.place || '')} ${c.date ? '· ' + escH(c.date) : ''}<br>${(c.docs || []).length} document(s) · ${(c.notes || []).length} note(s) · rapport ${(c.report || '').length > REPORT_TPL.length + 20 ? 'rédigé' : 'à écrire'}</small>
-    <button class="del" data-del="${c.id}">supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune enquête pour l’instant : crée la première.</div>';
+    <button class="del" data-del="${c.id}">🗑 Supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune enquête pour l’instant : crée la première.</div>';
   $('caseList').querySelectorAll('.case').forEach(el => el.onclick = e => { if (e.target.dataset.del) return; openCase(el.dataset.id); });
   $('caseList').querySelectorAll('[data-del]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (confirm('Supprimer définitivement ce dossier ?')){ await DB.del(b.dataset.del); renderCases(); } });
 }
@@ -632,9 +632,10 @@ async function openCase(id){
   CASE = await DB.get(id); if (!CASE) return renderCases();
   $('cases').style.display = 'none'; $('load').style.display = 'flex'; $('app').style.display = 'none';
   $('caseHead').style.display = 'block';
-  $('caseHead').innerHTML = `📁 <b>${escH(CASE.title)}</b> · ${escH(CASE.kind)} · ${escH(CASE.flight || '')} ${escH(CASE.plane || '')}<br><span style="color:var(--dim)">${CASE.fdr ? 'Boîte noire déjà dans le dossier : <a href="#" id="replayFdr" style="color:var(--acc)">la relire</a> ou glisse un autre fichier pour la remplacer.' : 'Glisse la boîte noire (FDR / CVR) de ce vol pour l’ajouter au dossier.'} · <a href="#" id="openD" style="color:var(--acc)">ouvrir le dossier (rapport, documents)</a> · <a href="#" id="exportCase" style="color:var(--acc)">exporter</a></span>`;
+  $('caseHead').innerHTML = `📁 <b>${escH(CASE.title)}</b> · ${escH(CASE.kind)} · ${escH(CASE.flight || '')} ${escH(CASE.plane || '')}<br><span style="color:var(--dim)">${CASE.fdr ? 'Boîte noire déjà dans le dossier : <a href="#" id="replayFdr" style="color:var(--acc)">la relire</a> ou glisse un autre fichier pour la remplacer.' : 'Glisse la boîte noire (FDR / CVR) de ce vol pour l’ajouter au dossier.'} · <a href="#" id="openD" style="color:var(--acc)">ouvrir le dossier (rapport, documents)</a> · <a href="#" id="exportCase" style="color:var(--acc)">exporter</a> · <a href="#" id="delCase" style="color:#ff8a80">🗑 supprimer l’enquête</a></span>`;
   const rf = $('replayFdr'); if (rf) rf.onclick = e => { e.preventDefault(); tryLoad(CASE.fdr, true); };
   $('openD').onclick = e => { e.preventDefault(); openDossier(); };
+  const dl = $('delCase'); if (dl) dl.onclick = async e => { e.preventDefault(); if (!confirm('Supprimer définitivement cette enquête ?')) return; await DB.del(CASE.id); CASE = null; $('caseHead').style.display = 'none'; renderCases(); };
   $('exportCase').onclick = e => { e.preventDefault(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(CASE)], { type:'application/json' })); a.download = (CASE.title || 'enquete').replace(/[^\w\-]+/g, '_') + '.json'; a.click(); };
 }
 async function saveCase(){ if (!CASE) return; CASE.updated = Date.now(); try { await DB.put(CASE); } catch(e){ alert('Enregistrement impossible : ' + e.message); } }
@@ -730,8 +731,12 @@ async function renderBB(){
     const arr = Object.values(v || {}).sort((a, b) => b.when - a.when);
     L.innerHTML = arr.length ? arr.map(b => `<div class="case" style="cursor:default"><span class="st" style="background:${b.status === 'rapport rendu' ? '#1d5c3a' : b.status === 'reçue' ? '#5c1d1d' : '#5c4a1d'}">${escH(b.status)}</span><b>${escH(b.plane)} · ${escH(b.pilot)}</b>
       <small>${new Date(b.when).toLocaleString('fr-FR')} · ${escH(b.place || '')}<br>${escH(b.why || '')}<br>${Math.round(b.size/1024)} Ko</small>
-      ${b.dev === DEV_ID ? '<small style="color:#ffb020;margin-top:6px">C’est ton propre vol : tu ne peux pas l’ouvrir, attends le rapport.</small>' : `<button class="btn" data-bb="${b.id}" style="margin-top:8px;padding:6px 10px">Ouvrir l’enquête</button>`}</div>`).join('') : '<div style="color:var(--dim)">Aucune boîte noire reçue.</div>';
+      ${b.dev === DEV_ID ? '<small style="color:#ffb020;margin-top:6px">C’est ton propre vol : tu ne peux pas l’ouvrir, attends le rapport.</small>' : `<button class="btn" data-bb="${b.id}" style="margin-top:8px;padding:6px 10px">Ouvrir l’enquête</button>`}<button class="del" data-bbdel="${b.id}">🗑 Supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune boîte noire reçue.</div>';
     L.querySelectorAll('[data-bb]').forEach(btn => btn.onclick = () => openBB(btn.dataset.bb, btn));
+    L.querySelectorAll('[data-bbdel]').forEach(btn => btn.onclick = async () => { const id = btn.dataset.bbdel;
+      if (!confirm('Supprimer cette boîte noire du serveur, pour tout le monde ? (le FDR et le CVR seront effacés)')) return;
+      btn.disabled = true; btn.textContent = 'Suppression…';
+      try { await NET.remove(`bb/${id}`); await NET.remove(`bbmeta/${id}`); const all = await DB.all(); for (const c of all) if (c.bb === id){ c.bb = null; await DB.put(c); } } catch(e){ alert('Suppression impossible : ' + e.message); btn.disabled = false; btn.textContent = '🗑 Supprimer'; } });
   });
 }
 async function openBB(id, btn){
