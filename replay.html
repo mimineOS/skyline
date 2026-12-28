@@ -54,12 +54,21 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
 }
 
 #cases{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:radial-gradient(ellipse at 30% 20%,#1d4d5a 0,#0b1620 55%,#05090d 100%);z-index:12;padding:28px 16px}
-#cases .box{width:min(860px,100%);background:rgba(8,14,20,.92);border:1px solid var(--line);border-radius:18px;padding:22px}
+#cases .box{width:min(1100px,100%);background:rgba(8,14,20,.92);border:1px solid var(--line);border-radius:18px;padding:22px}
 #cases h1{margin:0 0 4px;font-size:24px}#cases h1 span{color:var(--acc)}
 .caseGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
 .case{background:#0a141c;border:1px solid var(--line);border-radius:14px;padding:12px 12px 26px;cursor:pointer;position:relative}.case:hover{border-color:var(--acc)}
 .case b{display:block;font-size:15px;margin-bottom:3px}.case small{color:var(--dim);display:block;line-height:1.45}.case .st{position:absolute;top:10px;right:10px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:#1b2a33}
 .case .del{position:absolute;bottom:8px;right:8px;border:1px solid #ff8a80;background:rgba(255,80,80,.12);color:#ff8a80;cursor:pointer;font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px}
+.ofHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.ofCount{background:#3a1212;color:#ffb4ab;font-weight:900;font-size:13px;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.bbTabs{display:flex;gap:6px;margin:16px 0 12px;overflow-x:auto;padding-bottom:4px}.bbTabs button{flex:0 0 auto;border:1px solid var(--line);background:#0a141c;color:var(--c);font-weight:800;font-size:13px;padding:9px 12px;border-radius:12px;cursor:pointer;display:flex;gap:8px;align-items:center}.bbTabs button span{background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:1px 7px;font-size:12px}.bbTabs button.on{background:var(--c);color:#071016;border-color:var(--c)}.bbTabs button.on span{background:rgba(0,0,0,.2);color:#071016}
+.bbList{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}.bbEmpty{color:var(--dim);padding:22px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.bb{background:#0a141c;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bbTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.chip{font-size:11px;font-weight:900;padding:3px 8px;border-radius:8px}.bbWhen{font-size:11px;color:var(--dim)}
+.bbTitle{font-size:16px;font-weight:900}.bbTitle span{font-weight:600;color:var(--dim);font-size:14px}.bbWhy{font-size:12px;color:#cfd8dc;line-height:1.45;max-height:52px;overflow:auto}
+.bbPrev audio{width:100%;height:36px}.bbPrev button{width:100%}.bbLab{font-size:11px;color:var(--dim);font-weight:700}.bbNote{font-size:12px;color:#ffb020}
+.tris{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.tri{border:1px solid var(--c);background:transparent;color:var(--c);border-radius:10px;padding:7px 4px;font-size:11px;font-weight:800;cursor:pointer}.tri.on{background:var(--c);color:#071016}
+.bbOpen{width:100%;padding:11px;font-size:14px}.bbReq{font-size:12px;background:rgba(255,211,106,.1);border:1px solid rgba(255,211,106,.35);border-radius:10px;padding:7px 9px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.bbReq button{padding:4px 9px;margin-left:auto}
 .form{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.form.on{display:grid}.form input,.form select{background:#05090d;border:1px solid var(--line);border-radius:9px;padding:8px}.form .full{grid-column:1/-1}
 #caseHead{display:none;margin:0 0 12px;line-height:1.7;padding:8px 10px;border-radius:10px;background:#0a141c;border:1px solid var(--line);font-size:13px}
 #dossier{position:fixed;top:48px;right:0;bottom:64px;border-radius:12px 0 0 12px;width:min(520px,100%);background:rgba(6,11,16,.97);border-left:1px solid var(--line);z-index:20;display:none;flex-direction:column}
@@ -70,9 +79,11 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
 .note{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.note .t{color:var(--acc);font-weight:900;cursor:pointer;min-width:58px}
 </style></head><body>
 <div id="cases"><div class="box">
- <h1>Sky<span>Line</span> 3D · Bureau d'enquête</h1>
- <div style="color:var(--dim)">Chaque accident ou incident a son dossier : crée une enquête, glisse la boîte noire (FDR + CVR), écoute et rejoue le vol, ajoute des documents (témoignages, météo, rapports…) et rédige ton rapport. Tout reste enregistré dans ce navigateur.</div>
- <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="newCase">＋ Nouvelle enquête</button><button class="btn2" id="importCase">Importer un dossier (.json)</button><input type="file" id="importFile" accept=".json" style="display:none"></div>
+ <div class="ofHead"><div><h1>Sky<span>Line</span> 3D · Bureau d'enquête</h1><div style="color:var(--dim);font-size:13px">Les boîtes noires des joueurs arrivent ici. Écoute les 10 dernières secondes, classe l’enquête, puis ouvre le CVR et le FDR complets.</div></div><div id="bbCount" class="ofCount">…</div></div>
+ <div id="bbTabs" class="bbTabs"></div>
+ <div id="bbList" class="bbList"><div class="bbEmpty">Connexion…</div></div>
+ <h3 style="margin:26px 0 4px">📁 Mes dossiers</h3><div style="color:var(--dim);font-size:12px">Les enquêtes que tu as ouvertes, et celles que tu crées toi-même avec un fichier de boîte noire.</div>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="newCase">＋ Nouveau dossier (fichier)</button><button class="btn2" id="importCase">Importer un dossier (.json)</button><input type="file" id="importFile" accept=".json" style="display:none"></div>
  <div class="form" id="caseForm">
   <input id="cfTitle" class="full" placeholder="Titre de l'enquête (ex. : Sortie de piste à Port-Nord)">
   <input id="cfFlight" placeholder="Vol (ex. : Skyline 427)"><input id="cfPlane" placeholder="Avion (ex. : DC-10)">
@@ -81,8 +92,7 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
   <div class="full" style="display:flex;gap:8px"><button class="btn" id="cfOk">Ouvrir le dossier</button><button class="btn2" id="cfCancel">Annuler</button></div>
  </div>
  <div class="caseGrid" id="caseList"></div>
- <h3 style="margin:20px 0 4px">📥 Boîtes noires reçues des joueurs</h3><div style="color:var(--dim);font-size:12px">Quand un joueur s’écrase, il peut t’envoyer son FDR et son CVR. Ouvre l’enquête, analyse, puis rends ton rapport : tous les joueurs le recevront.</div>
- <div class="caseGrid" id="bbList"><div style="color:var(--dim)">Connexion…</div></div>
+</div></div>
 </div></div>
 <div id="load" style="display:none"><div class="box">
  <div id="caseHead"></div>
@@ -95,7 +105,7 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
  <div id="err"></div>
 </div></div>
 
-<div id="dossier"><div class="tabs"><button class="btn2 on" data-tab="report">Rapport</button><button class="btn2" data-tab="docs">Documents</button><button class="btn2" data-tab="notes">Notes horodatées</button><button class="btn2" id="dDel" title="Supprimer cette enquête" style="color:#ff8a80">🗑</button><button class="btn2" id="dClose">✕</button></div><div class="body" id="dBody"></div></div>
+<div id="dossier"><div class="tabs"><button class="btn2 on" data-tab="report">Rapport</button><button class="btn2" data-tab="docs">Documents</button><button class="btn2" data-tab="notes">Notes horodatées</button><button class="btn2" id="dClose">✕</button></div><div class="body" id="dBody"></div></div>
 <div id="app">
  <div id="head"><div id="title"></div><button class="btn2" id="openDossier">📁 Dossier d'enquête</button><button class="btn2" id="openNew">← Dossier / autre fichier</button></div>
  <div id="grid">
@@ -623,23 +633,18 @@ async function renderCases(){
   $('cases').style.display = 'flex'; $('load').style.display = 'none'; $('app').style.display = 'none';
   let L = []; try { L = (await DB.all()).sort((a, b) => b.updated - a.updated); } catch(e){ $('caseList').innerHTML = '<div style="color:#ff8a80">Impossible d’enregistrer dans ce navigateur (navigation privée ?).</div>'; return; }
   $('caseList').innerHTML = L.length ? L.map(c => `<div class="case" data-id="${c.id}"><span class="st">${c.fdr ? 'FDR ✓' : 'sans FDR'}</span><b>${escH(c.title || 'Enquête sans titre')}</b>
-    <small>${escH(c.kind)} · ${escH(c.flight || '?')} · ${escH(c.plane || '?')}<br>${escH(c.place || '')} ${c.date ? '· ' + escH(c.date) : ''}<br>${(c.docs || []).length} document(s) · ${(c.notes || []).length} note(s) · rapport ${(c.report || '').length > REPORT_TPL.length + 20 ? 'rédigé' : 'à écrire'}</small>
-    <button class="del" data-del="${c.id}">🗑 Supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune enquête pour l’instant : crée la première.</div>';
+    <small>${escH(c.kind)} · ${escH(c.flight || '?')} · ${escH(c.plane || '?')}<br>${escH(c.place || '')} ${c.date ? '· ' + escH(c.date) : ''}<br>${(c.docs || []).length} document(s) · ${(c.notes || []).length} note(s) · rapport ${(c.report || '').length > REPORT_TPL.length + 20 ? 'rédigé' : 'à écrire'}</small></div>`).join('') : '<div style="color:var(--dim)">Aucune enquête pour l’instant : crée la première.</div>';
   $('caseList').querySelectorAll('.case').forEach(el => el.onclick = e => { if (e.target.dataset.del) return; openCase(el.dataset.id); });
-  $('caseList').querySelectorAll('[data-del]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (confirm('Supprimer définitivement ce dossier ?')){ await DB.del(b.dataset.del); renderCases(); } });
 }
 async function openCase(id){
   CASE = await DB.get(id); if (!CASE) return renderCases();
   $('cases').style.display = 'none'; $('load').style.display = 'flex'; $('app').style.display = 'none';
   $('caseHead').style.display = 'block';
-  $('caseHead').innerHTML = `📁 <b>${escH(CASE.title)}</b> · ${escH(CASE.kind)} · ${escH(CASE.flight || '')} ${escH(CASE.plane || '')}<br><span style="color:var(--dim)">${CASE.fdr ? 'Boîte noire déjà dans le dossier : <a href="#" id="replayFdr" style="color:var(--acc)">la relire</a> ou glisse un autre fichier pour la remplacer.' : 'Glisse la boîte noire (FDR / CVR) de ce vol pour l’ajouter au dossier.'} · <a href="#" id="openD" style="color:var(--acc)">ouvrir le dossier (rapport, documents)</a> · <a href="#" id="exportCase" style="color:var(--acc)">exporter</a> <button id="delCase" style="margin-left:6px;border:1px solid #ff8a80;background:rgba(255,80,80,.14);color:#ff8a80;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">🗑 Supprimer l’enquête</button></span>`;
+  $('caseHead').innerHTML = `📁 <b>${escH(CASE.title)}</b> · ${escH(CASE.kind)} · ${escH(CASE.flight || '')} ${escH(CASE.plane || '')}<br><span style="color:var(--dim)">${CASE.fdr ? 'Boîte noire déjà dans le dossier : <a href="#" id="replayFdr" style="color:var(--acc)">la relire</a> ou glisse un autre fichier pour la remplacer.' : 'Glisse la boîte noire (FDR / CVR) de ce vol pour l’ajouter au dossier.'} · <a href="#" id="openD" style="color:var(--acc)">ouvrir le dossier (rapport, documents)</a> · <a href="#" id="exportCase" style="color:var(--acc)">exporter</a></span>`;
   const rf = $('replayFdr'); if (rf) rf.onclick = e => { e.preventDefault(); tryLoad(CASE.fdr, true); };
   $('openD').onclick = e => { e.preventDefault(); openDossier(); };
-  const dl = $('delCase'); if (dl) dl.onclick = e => delCurrentCase(e);
-  if (0) dl.onclick = async e => { e.preventDefault(); if (!confirm('Supprimer définitivement cette enquête ?')) return; await DB.del(CASE.id); CASE = null; $('caseHead').style.display = 'none'; renderCases(); };
   $('exportCase').onclick = e => { e.preventDefault(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(CASE)], { type:'application/json' })); a.download = (CASE.title || 'enquete').replace(/[^\w\-]+/g, '_') + '.json'; a.click(); };
 }
-async function delCurrentCase(e){ if (e) e.preventDefault(); if (!CASE) return; if (!confirm('Supprimer définitivement l’enquête « ' + (CASE.title || '') + ' » ?')) return; await DB.del(CASE.id); CASE = null; playing = false; $('dossier').classList.remove('on'); $('app').style.display = 'none'; $('caseHead').style.display = 'none'; renderCases(); }
 async function saveCase(){ if (!CASE) return; CASE.updated = Date.now(); try { await DB.put(CASE); } catch(e){ alert('Enregistrement impossible : ' + e.message); } }
 $('newCase').onclick = () => { $('caseForm').classList.add('on'); $('cfDate').value = new Date().toISOString().slice(0, 10); $('cfTitle').focus(); };
 $('cfCancel').onclick = () => $('caseForm').classList.remove('on');
@@ -653,7 +658,6 @@ $('importFile').onchange = async e => { const f = e.target.files[0]; if (!f) ret
 function openDossier(){ if (!CASE) return alert('Ouvre d’abord une enquête (bouton « ← Dossier / autre fichier »).'); $('dossier').classList.add('on'); renderDossier(); }
 $('openDossier').onclick = () => $('dossier').classList.contains('on') ? $('dossier').classList.remove('on') : openDossier();
 $('dClose').onclick = () => $('dossier').classList.remove('on');
-$('dDel').onclick = e => delCurrentCase(e);
 document.querySelectorAll('#dossier [data-tab]').forEach(b => b.onclick = () => { dTab = b.dataset.tab; document.querySelectorAll('#dossier [data-tab]').forEach(x => x.classList.toggle('on', x === b)); renderDossier(); });
 let repT = null;
 function renderDossier(){
@@ -727,24 +731,65 @@ async function netPutBig(path, str){ const n = Math.ceil(str.length/4e5); for (l
 async function netGetBig(path, n){ let s = ''; for (let i = 0; i < n; i++) s += (await NET.get(`${path}/c${i}`)) || ''; return s; }
 
 
+/* ===================== TRI DES BOÎTES NOIRES REÇUES : écouter 10 s, classer, puis ouvrir ===================== */
+const STAT = {
+  new:   { k:'new',   lab:'🆕 À trier',            col:'#5c1d1d', txt:'#ffb4ab' },
+  prio:  { k:'prio',  lab:'🔴 Prioritaires',       col:'#6b1414', txt:'#ff6b5e', st:'prioritaire' },
+  wait:  { k:'wait',  lab:'⏳ En attente',          col:'#5c4a1d', txt:'#ffd36a', st:'en attente' },
+  unres: { k:'unres', lab:'❓ Cause non résolue',   col:'#2f2a5c', txt:'#b8b0ff', st:'cause non résolue' },
+  done:  { k:'done',  lab:'✅ Rapport rendu',       col:'#1d5c3a', txt:'#7fe3a0', st:'rapport rendu' } };
+const statKey = s => s === 'prioritaire' ? 'prio' : s === 'en attente' || s === 'enquête en cours' ? 'wait' : s === 'cause non résolue' ? 'unres' : s === 'rapport rendu' ? 'done' : 'new';
+let BBV = { tab:'new', data:{}, prev:{} };
 async function renderBB(){
   const L = $('bbList');
   try { await netInit(); } catch(e){ L.innerHTML = `<div style="color:#ff8a80">Pas de connexion au serveur (${escH(e.message)}).</div>`; return; }
-  NET.on('bbmeta', v => {
-    const arr = Object.values(v || {}).sort((a, b) => b.when - a.when);
-    L.innerHTML = arr.length ? arr.map(b => `<div class="case" style="cursor:default"><span class="st" style="background:${b.status === 'rapport rendu' ? '#1d5c3a' : b.status === 'reçue' ? '#5c1d1d' : '#5c4a1d'}">${escH(b.status)}</span><b>${escH(b.plane)} · ${escH(b.pilot)}</b>
-      <small>${new Date(b.when).toLocaleString('fr-FR')} · ${escH(b.place || '')}<br>${escH(b.why || '')}<br>${Math.round(b.size/1024)} Ko</small>
-      ${b.req && b.allow == null && b.dev !== DEV_ID ? `<div style="margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(255,211,106,.12);border:1px solid rgba(255,211,106,.4);font-size:12px">🙋 <b>${escH(b.req.by || b.pilot)}</b> demande à lire son CVR et son FDR<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" data-allow="${b.id}" style="padding:5px 9px">✅ Accepter</button><button class="btn2" data-deny="${b.id}" style="padding:5px 9px">❌ Refuser</button></div></div>` : ''}
-      ${b.allow === true ? '<small style="color:#7fe3d6;margin-top:4px">🔓 Le pilote peut lire sa boîte noire</small>' : b.allow === false ? '<small style="color:#ff8a80;margin-top:4px">🔒 Lecture refusée au pilote</small>' : ''}
-      ${b.dev === DEV_ID ? (b.allow === true ? `<a class="btn" href="replay.html?bb=${b.id}" style="margin-top:8px;padding:6px 10px;text-decoration:none">🎧 Lire mon CVR/FDR</a>` : '<small style="color:#ffb020;margin-top:6px">C’est ton propre vol : tu ne peux pas l’ouvrir, attends le rapport.</small>') : `<button class="btn" data-bb="${b.id}" style="margin-top:8px;padding:6px 10px">Ouvrir l’enquête</button>`}<button class="del" data-bbdel="${b.id}">🗑 Supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune boîte noire reçue.</div>';
-    L.querySelectorAll('[data-bb]').forEach(btn => btn.onclick = () => openBB(btn.dataset.bb, btn));
-    L.querySelectorAll('[data-allow]').forEach(btn => btn.onclick = () => NET.update(`bbmeta/${btn.dataset.allow}`, { allow: true, allowBy: localStorage.getItem('sl3d_invName') || 'Enquêteur', allowWhen: Date.now() }));
-    L.querySelectorAll('[data-deny]').forEach(btn => btn.onclick = () => { if (confirm('Refuser la lecture à ce pilote ?')) NET.update(`bbmeta/${btn.dataset.deny}`, { allow: false, allowBy: localStorage.getItem('sl3d_invName') || 'Enquêteur', allowWhen: Date.now() }); });
-    L.querySelectorAll('[data-bbdel]').forEach(btn => btn.onclick = async () => { const id = btn.dataset.bbdel;
-      if (!confirm('Supprimer cette boîte noire du serveur, pour tout le monde ? (le FDR et le CVR seront effacés)')) return;
-      btn.disabled = true; btn.textContent = 'Suppression…';
-      try { await NET.remove(`bb/${id}`); await NET.remove(`bbmeta/${id}`); const all = await DB.all(); for (const c of all) if (c.bb === id){ c.bb = null; await DB.put(c); } } catch(e){ alert('Suppression impossible : ' + e.message); btn.disabled = false; btn.textContent = '🗑 Supprimer'; } });
-  });
+  $('bbTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b){ BBV.tab = b.dataset.tab; drawBB(); } };
+  NET.on('bbmeta', v => { BBV.data = v || {}; drawBB(); });
+}
+function drawBB(){
+  const arr = Object.values(BBV.data).filter(b => b && b.id), L = $('bbList'), cnt = {};
+  for (const k in STAT) cnt[k] = 0; for (const b of arr) cnt[statKey(b.status)]++;
+  $('bbTabs').innerHTML = Object.values(STAT).map(s => `<button data-tab="${s.k}" class="${BBV.tab === s.k ? 'on' : ''}" style="--c:${s.txt}">${s.lab}<span>${cnt[s.k]}</span></button>`).join('');
+  $('bbCount').textContent = cnt.new ? `${cnt.new} nouvelle${cnt.new > 1 ? 's' : ''} boîte${cnt.new > 1 ? 's' : ''} à trier` : 'Rien à trier';
+  const list = arr.filter(b => statKey(b.status) === BBV.tab).sort((a, b) => b.when - a.when);
+  if (!list.length){ L.innerHTML = `<div class="bbEmpty">${BBV.tab === 'new' ? 'Aucune nouvelle boîte noire. Quand un joueur s’écrase et envoie sa boîte, elle arrive ici.' : 'Aucune enquête dans cette catégorie.'}</div>`; return; }
+  L.innerHTML = list.map(b => { const k = statKey(b.status), S = STAT[k], own = b.dev === DEV_ID;
+    const triage = ['prio', 'wait', 'unres'].map(t => `<button class="tri ${k === t ? 'on' : ''}" data-tri="${t}" data-id="${b.id}" style="--c:${STAT[t].txt}">${STAT[t].lab}</button>`).join('');
+    return `<div class="bb" style="--c:${S.txt}">
+      <div class="bbTop"><span class="chip" style="background:${S.col};color:${S.txt}">${S.lab}</span><span class="bbWhen">${new Date(b.when).toLocaleString('fr-FR')}</span></div>
+      <div class="bbTitle">✈️ ${escH(b.plane)} <span>· ${escH(b.pilot)}</span></div>
+      <div class="bbWhy">${escH(b.place || '')}${b.place ? ' — ' : ''}${escH(b.why || 'Pas de message')}</div>
+      ${own ? '<div class="bbNote">C’est ton propre vol : tu ne peux pas l’analyser.</div>' : `
+      <div class="bbPrev" id="pv_${b.id}">${BBV.prev[b.id] ? `<audio controls src="${BBV.prev[b.id]}"></audio>` : `<button class="btn2" data-prev="${b.id}">▶ Écouter les 10 dernières secondes du CVR</button>`}</div>
+      ${b.req && b.allow !== true && k !== 'new' ? `<div class="bbReq">🙋 <b>${escH(b.req.by || b.pilot)}</b> demande à lire son CVR et son FDR <button class="btn" data-allow="${b.id}">Autoriser</button></div>` : ''}
+      ${b.allow === true ? '<div class="bbNote" style="color:#7fe3d6">🔓 Le pilote peut lire sa boîte noire</div>' : ''}
+      ${k === 'done' ? '' : `<div class="bbLab">${k === 'new' ? 'Classe cette enquête :' : 'Changer de catégorie :'}</div><div class="tris">${triage}</div>`}
+      ${k === 'new' ? '<div class="bbNote">Écoute la fin du CVR puis classe l’enquête pour pouvoir l’ouvrir en entier.</div>' : `<button class="btn bbOpen" data-bb="${b.id}">🔍 Ouvrir l’enquête : CVR + FDR complets</button>`}`}
+    </div>`; }).join('');
+  L.querySelectorAll('[data-prev]').forEach(btn => btn.onclick = () => bbPreview(btn.dataset.prev, btn));
+  L.querySelectorAll('[data-tri]').forEach(btn => btn.onclick = async () => { const t = btn.dataset.tri; btn.disabled = true; await NET.update(`bbmeta/${btn.dataset.id}`, { status: STAT[t].st, triBy: localStorage.getItem('sl3d_invName') || 'Enquêteur', triWhen: Date.now() }); BBV.tab = t; drawBB(); });
+  L.querySelectorAll('[data-allow]').forEach(btn => btn.onclick = () => NET.update(`bbmeta/${btn.dataset.allow}`, { allow: true, allowBy: localStorage.getItem('sl3d_invName') || 'Enquêteur', allowWhen: Date.now() }));
+  L.querySelectorAll('[data-bb]').forEach(btn => btn.onclick = () => openBB(btn.dataset.bb, btn));
+}
+// les 10 dernières secondes : extrait court envoyé avec la boîte (ou découpé dans la boîte complète pour les anciennes)
+async function bbPreview(id, btn){
+  btn.disabled = true; btn.textContent = 'Chargement de l’extrait…';
+  try {
+    let b64 = await NET.get(`bb/${id}/prev`);
+    if (!b64){ const meta = BBV.data[id] || await NET.get(`bbmeta/${id}`); btn.textContent = 'Téléchargement de la boîte…'; const str = await netGetBig(`bb/${id}`, meta.n);
+      const d = JSON.parse(str); if (!d.cvr || !d.cvr.wav_base64) throw new Error('Pas de CVR dans cette boîte'); b64 = wavTail(d.cvr.wav_base64, 10); }
+    BBV.prev[id] = 'data:audio/wav;base64,' + b64; const box = $('pv_' + id); if (box){ box.innerHTML = `<audio controls autoplay src="${BBV.prev[id]}"></audio>`; }
+  } catch(e){ btn.disabled = false; btn.textContent = '▶ Réessayer (' + e.message + ')'; }
+}
+function wavTail(b64, sec){
+  const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const dv = new DataView(u.buffer), sr = dv.getUint32(24, true), ch = dv.getUint16(22, true) || 1, bps = (dv.getUint16(34, true) || 16)/8;
+  let off = 12, dataOff = 44, dataLen = u.length - 44; while (off + 8 <= u.length){ const id = String.fromCharCode(u[off], u[off+1], u[off+2], u[off+3]), len = dv.getUint32(off + 4, true); if (id === 'data'){ dataOff = off + 8; dataLen = Math.min(len, u.length - dataOff); break; } off += 8 + len; }
+  const keep = Math.min(dataLen, Math.floor(sr*sec)*ch*bps), start = dataOff + dataLen - keep, out = new Uint8Array(44 + keep), o = new DataView(out.buffer);
+  const w = (p, s) => { for (let i = 0; i < 4; i++) out[p + i] = s.charCodeAt(i); };
+  w(0, 'RIFF'); o.setUint32(4, 36 + keep, true); w(8, 'WAVE'); w(12, 'fmt '); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, ch, true); o.setUint32(24, sr, true); o.setUint32(28, sr*ch*bps, true); o.setUint16(32, ch*bps, true); o.setUint16(34, bps*8, true); w(36, 'data'); o.setUint32(40, keep, true);
+  out.set(u.subarray(start, start + keep), 44);
+  let s = ''; for (let i = 0; i < out.length; i += 0x8000) s += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000)); return btoa(s);
 }
 async function openBB(id, btn){
   const all = await DB.all(), have = all.find(c => c.bb === id); if (have){ await openCase(have.id); if (have.fdr) tryLoad(have.fdr, true); return; }
@@ -752,8 +797,8 @@ async function openBB(id, btn){
   const meta = await NET.get(`bbmeta/${id}`), str = await netGetBig(`bb/${id}`, meta.n);
   const c = { id: 'c' + Date.now(), bb: id, title: `Accident du ${meta.plane} de ${meta.pilot}`, flight: meta.pilot, plane: meta.plane, date: new Date(meta.when).toISOString().slice(0, 10), place: meta.place || '', kind: 'Accident',
     created: Date.now(), updated: Date.now(), fdr: str, docs: [{ name: 'Message du pilote / du jeu', text: meta.why || '', added: Date.now() }], notes: [], report: REPORT_TPL };
-  if (!str) { if (btn){ btn.disabled = false; btn.textContent = 'Ouvrir l’enquête'; } return alert('La boîte noire n’a pas pu être téléchargée (connexion ?). Réessaie.'); }
-  await DB.put(c); if (meta.status === 'reçue') NET.update(`bbmeta/${id}`, { status: 'enquête en cours' }); await openCase(c.id); tryLoad(c.fdr, true);
+  if (!str) { if (btn){ btn.disabled = false; btn.textContent = '🔍 Ouvrir l’enquête : CVR + FDR complets'; } return alert('La boîte noire n’a pas pu être téléchargée (connexion ?). Réessaie.'); }
+  await DB.put(c); await openCase(c.id); tryLoad(c.fdr, true);
 }
 async function publishReport(){
   if (!CASE) return; try { await netInit(); } catch(e){ return alert('Pas de connexion : ' + e.message); }

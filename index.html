@@ -4469,6 +4469,7 @@ async function sendBlackBox(ask){
     const d = fdrData(), c = cvrGet(); if (!c) msg('⚠ Pas d’enregistrement CVR pour ce vol : seul le FDR part.'); if (c) d.cvr = { debut_t:c.debut_t, frequence:c.sr, micro:c.micro, wav_base64: await blobB64(wavBlob(c.pcm, c.sr)) };
     const str = JSON.stringify(d), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const n = await netPutBig(`bb/${id}`, str, f => b.textContent = `Envoi… ${Math.round(f*100)} %`);
+    if (c){ try { const k = Math.min(c.pcm.length, c.sr*10); await NET.set(`bb/${id}/prev`, await blobB64(wavBlob(c.pcm.subarray(c.pcm.length - k), c.sr))); } catch(e){} }   // les 10 dernières secondes, pour le tri des enquêteurs
     await NET.set(`bbmeta/${id}`, { id, n, size: str.length, pilot: MP.name || localStorage.getItem('sl3d_mpName') || 'Pilote', dev: DEV_ID, plane: planeCfg.name, planeId: planeCfg.id, when: Date.now(),
       why: ($('crashWhy').textContent || '').slice(0, 300), place: (nearestAirport()[0] || {}).name || '', status: 'reçue', ...(ask ? { req: { when: Date.now(), by: MP.name || 'Pilote' } } : {}) });
     const mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]'); mine.push(id); localStorage.setItem('sl3d_myBB', JSON.stringify(mine));
