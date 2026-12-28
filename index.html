@@ -2288,7 +2288,7 @@ function apSync(){
 function apAdj(what, d){
   if (what === 'spd') AP.spd = clamp(AP.spd + d, 40, 400);
   if (what === 'hdg') { AP.hdg = ((AP.hdg + d) % 360 + 360) % 360; if (AP.app){ AP.app = AP.loc = AP.gs = false; } if (AP.nav){ AP.nav = null; } }
-  if (what === 'alt') AP.alt = clamp(AP.alt + d, 0, 40000);
+  if (what === 'alt') AP.alt = clamp(AP.alt + d, 0, 60000);
   apSync();
 }
 $('bKeys').onclick = () => { $('keys').classList.add('on'); renderKeys(); const mm = $('mmenu'); if (mm) mm.classList.remove('on'); };
