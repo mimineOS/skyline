@@ -187,18 +187,25 @@ const ARCH_AIRPORTS = [
   // piste qui finit sur la plage (comme Saint-Martin / Princess Juliana) : on arrive depuis la mer, à quelques mètres au-dessus du sable
   { code:'BAI', name:'Baie des Sables (plage)', size:'mid', town:'', beach:true, loc:[ [3500, 5900, 3500, 8020, 45, ''] ] },
   // altiport sur la crête, au sommet de l'île, à près de 900 m (comme Courchevel) : ravins des deux côtés
+  // ---- l'île secrète (au sud) ----
+  { code:'VOL', name:'Volcan International (île secrète)', size:'big', town:'', loc:[ [9000, 33250, 8375, 36795, 60, 'R'], [9886, 33406, 9261, 36951, 60, 'L'] ] },
+  { code:'ANS', name:'Anse du Nord (île secrète)', size:'mid', town:'', loc:[ [-3250, 23000, -932, 22379, 45, ''] ] },
+  { code:'FLA', name:'Flanc Ouest (île secrète, piste de montagne)', size:'strip', town:'', loc:[ [-5750, 27750, -5750, 29350, 25, ''] ] },
   { code:'PIC', name:'Altiport du Pic (sommet, piste en pente)', size:'strip', town:'', slope:-.09, ditch:{ ends:[1], depth:28 }, loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
 ];
 const TOWNS = [ ['Capville', 6600, 2700, 2300, 230, 15, 150], ['Boisvert', -900, -6500, 600, 28, 5, 12], ['Valfeuille', -8500, 2800, 550, 24, 5, 11], ['Port-Nord', 6900, -5600, 650, 30, 5, 14], ['Sablon', -300, 6700, 450, 18, 4, 9] ];
-let MAP = null, HM = null, AIRPORTS = [], RUNWAYS = [], APRONS = [], MAPID = 'arch';
+let MAP = null, HM = null, AIRPORTS = [], RUNWAYS = [], APRONS = [], MAPID = 'arch', HM2 = null;
+const MAP2 = { X0:-9319, Z0:19836, CELL:77, NC:294, NR:264 }; MAP2.X1 = MAP2.X0 + (MAP2.NC - 1)*MAP2.CELL; MAP2.Z1 = MAP2.Z0 + (MAP2.NR - 1)*MAP2.CELL;   // l'île secrète du sud
 function baseH(x, z){
+  if (HM2 && x > MAP2.X0 && x < MAP2.X1 && z > MAP2.Z0 && z < MAP2.Z1){ const fx = Math.min((x - MAP2.X0)/MAP2.CELL, MAP2.NC - 1.001), fz = Math.min((z - MAP2.Z0)/MAP2.CELL, MAP2.NR - 1.001), i = fx|0, j = fz|0, u = fx - i, v = fz - j, k = j*MAP2.NC + i, N = MAP2.NC;
+    return (HM2[k]*(1-u)*(1-v) + HM2[k+1]*u*(1-v) + HM2[k+N]*(1-u)*v + HM2[k+N+1]*u*v)/4; }
   if (!HM) return 0;
   const N = MAP.N, fx = clamp((x-MAP.X0)/(MAP.X1-MAP.X0)*(N-1), 0, N-1.001), fz = clamp((z-MAP.Z0)/(MAP.Z1-MAP.Z0)*(N-1), 0, N-1.001);
   const i = fx|0, j = fz|0, u = fx-i, v = fz-j, k = j*N+i;
   return (HM[k]*(1-u)*(1-v) + HM[k+1]*u*(1-v) + HM[k+N]*(1-u)*v + HM[k+N+1]*u*v) / 4;
 }
-function setupMap(id, lamap){
-  MAPID = id;
+function setupMap(id, lamap, isle2){
+  MAPID = id; HM2 = null; if (id !== 'la' && isle2){ const b = atob(isle2), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i] = b.charCodeAt(i); HM2 = new Int16Array(u.buffer); }
   MAP = id === 'la' ? {"X0": -50000, "X1": 42000, "Z0": -50000, "Z1": 38000, "N": 400} : {"X0": -15000, "X1": 15000, "Z0": -13000, "Z1": 13000, "N": 300};
   if (id === 'la'){ HM = null; if (lamap){ const b = atob(lamap), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i] = b.charCodeAt(i); HM = new Int16Array(u.buffer); } }
   else { const N = MAP.N, a = new Int16Array(N*N); for (let j=0;j<N;j++) for (let i=0;i<N;i++){ const x = MAP.X0 + (MAP.X1-MAP.X0)*i/(N-1), z = MAP.Z0 + (MAP.Z1-MAP.Z0)*j/(N-1); a[j*N+i] = Math.round(clamp(archH(x,z), -2000, 8000)*4); } HM = a;
@@ -267,16 +274,20 @@ let world = null;
 function buildWorld(id){
   if (world){ scene.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   world = new THREE.Group(); scene.add(world);
-  const ext = id === 'la' ? 0 : 9000, X0 = MAP.X0 - ext, X1 = MAP.X1 + ext, Z0 = MAP.Z0 - ext, Z1 = MAP.Z1 + ext, N = id === 'la' ? 360 : 300;
+  const ext = id === 'la' ? 0 : 9000;
+  const mk = (X0, X1, Z0, Z1, N, inside) => {
   const g = new THREE.PlaneGeometry(X1-X0, Z1-Z0, N, N); g.rotateX(-Math.PI/2); g.translate((X0+X1)/2, 0, (Z0+Z1)/2);
   const P = g.attributes.position, col = new Float32Array(P.count*3), c = new THREE.Color();
-  for (let i=0;i<P.count;i++){ const x = P.getX(i), z = P.getZ(i), inMap = x >= MAP.X0 && x <= MAP.X1 && z >= MAP.Z0 && z <= MAP.Z1;
+  for (let i=0;i<P.count;i++){ const x = P.getX(i), z = P.getZ(i), inMap = inside(x, z);
     let h = inMap ? terrainH(x, z) : -40; if (!HM && id === 'la') h = airportMask(x, z)[0] > .5 ? airportMask(x,z)[1] : 2; P.setY(i, h < 0 ? Math.min(h, -1) : h);
     const n = fbm(x*.0009, z*.0009);
     if (h < .5) c.setRGB(.62,.6,.48); else if (h < 7) c.setRGB(.8,.74,.58); else if (h > 1600) c.setRGB(.9,.92,.95); else if (h > 650) c.setRGB(.44+n*.1,.4+n*.08,.33); else if (id === 'la' && h < 120) c.setRGB(.55+n*.1,.53+n*.08,.45); else c.setRGB(.3+n*.12,.42+n*.1,.2);
     col.set([c.r,c.g,c.b], i*3); }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
   world.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors:true })));
+  };
+  mk(MAP.X0 - ext, MAP.X1 + ext, MAP.Z0 - ext, MAP.Z1 + ext, id === 'la' ? 360 : 300, (x, z) => x >= MAP.X0 && x <= MAP.X1 && z >= MAP.Z0 && z <= MAP.Z1);
+  if (HM2) mk(MAP2.X0, MAP2.X1, MAP2.Z0, MAP2.Z1, 240, () => true);
   const rwMat = new THREE.MeshLambertMaterial({ color:0x34373b }), lineMat = new THREE.MeshBasicMaterial({ color:0xe8e8e8 });
   for (const r of RUNWAYS){ const ang = Math.atan2(-r.ux, -r.uz), mx = (r.x1+r.x2)/2, mz = (r.z1+r.z2)/2;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.len), rwMat); m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI/2, ang, 0); m.position.set(mx, r.elev+.35, mz); world.add(m);
@@ -300,7 +311,7 @@ function buildWorld(id){
 
 /* ==================== MODÈLES 3D DU JEU (lus dans index.html) ==================== */
 const EMB = { b737:'glb737', dc9:'glbdc9', dc8:'glbdc8', a300:'glba300', e120:'glbe120', md80:'glbmd80', f100:'glbf100', q400:'glbq400', casa:'glbcasa', robin:'glbrobin', jodel:'glbjodel', a320:'glba320', b767:'glbb767', dc10:'glbdc10', b727:'glbb727' };
-const PCFG = { b737:{length:39.5}, dc9:{length:36.4}, dc8:{length:45.9}, a300:{length:53.6}, e120:{length:20}, md80:{length:45.1}, f100:{length:35.5}, q400:{length:32.8}, casa:{length:16}, robin:{length:6.96, rot:0}, jodel:{length:6.5, rot:0}, a320:{length:37.6}, b767:{length:54.9}, dc10:{length:55.5}, b727:{length:46.7} };
+const PCFG = { b737:{length:39.5}, dc9:{length:36.4}, dc8:{length:45.9}, a300:{length:53.6}, e120:{length:20}, md80:{length:46.5}, f100:{length:35.5}, q400:{length:32.8}, casa:{length:16}, robin:{length:6.96, rot:0}, jodel:{length:6.5, rot:0}, a320:{length:37.6}, b767:{length:54.9}, dc10:{length:55.5}, b727:{length:46.7} };
 let GAME = null, gameErr = '';
 async function loadGame(){
   if (GAME) return GAME;
@@ -336,7 +347,7 @@ function buildHolder(obj, cfg){
   return holder;
 }
 // maquette simple si le jeu n'a pas pu être lu
-const SIZE = { b737:[39.5,35.8,12.5,'w'], dc9:[36.4,28.5,8.5,'t'], dc8:[45.9,43.4,13,'w4'], a300:[53.6,44.8,16.5,'w'], e120:[20,19.8,6.4,'p'], md80:[45.1,32.9,9,'t'], f100:[35.5,28.1,8.5,'t'], q400:[32.8,28.4,8.3,'ph'], casa:[16,20.3,6.6,'ph'], robin:[7,8.7,2.2,'s'], jodel:[6.5,8.2,2,'s'] };
+const SIZE = { b737:[39.5,35.8,12.5,'w'], dc9:[36.4,28.5,8.5,'t'], dc8:[45.9,43.4,13,'w4'], a300:[53.6,44.8,16.5,'w'], e120:[20,19.8,6.4,'p'], md80:[46.5,32.9,9.5,'t'], f100:[35.5,28.1,8.5,'t'], q400:[32.8,28.4,8.3,'ph'], casa:[16,20.3,6.6,'ph'], robin:[7,8.7,2.2,'s'], jodel:[6.5,8.2,2,'s'] };
 function makeSimplePlane(id){
   const [L, B, Hh, kind] = SIZE[id] || SIZE.b737, g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color:0xeef2f5, roughness:.45, metalness:.3 }), dk = new THREE.MeshStandardMaterial({ color:0x4a5560, roughness:.6 }), red = new THREE.MeshStandardMaterial({ color:0xc0392b });
   const R = Math.max(.6, L*.055), lift = R*1.6, fus = new THREE.Mesh(new THREE.CapsuleGeometry(R, L - 2*R, 6, 16), w); fus.rotation.x = Math.PI/2; fus.position.y = lift; g.add(fus);
@@ -366,13 +377,13 @@ async function loadJSON(obj){
   $('viewMsg').textContent = 'Chargement du relief et du vrai modèle 3D…';
   // relief, aéroports et modèle 3D (lus dans le jeu, index.html, sur le même site)
   await loadGame();
-  setupMap(mapId === 'la' ? 'la' : 'arch', mapId === 'la' ? extractBlock('lamap') : null);
+  setupMap(mapId === 'la' ? 'la' : 'arch', mapId === 'la' ? extractBlock('lamap') : null, mapId === 'la' ? null : extractBlock('isle2map'));
   buildWorld(MAPID);
   if (plane) scene.remove(plane);
   let real = null; try { real = await loadModel(id); } catch(e){ console.warn(e); }
   plane = real || makeSimplePlane(id); scene.add(plane);
   $('viewMsg').innerHTML = real ? '' : `Maquette simple : pour le vrai modèle 3D, ouvre la relecture depuis le site du jeu (ou choisis le fichier du jeu) <button class="btn2" id="pickGame">index.html…</button><input type="file" id="gameFile" accept=".html" style="display:none">`;
-  if (!real){ $('pickGame').onclick = () => $('gameFile').click(); $('gameFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; GAME = await f.text(); setupMap(MAPID, MAPID === 'la' ? extractBlock('lamap') : null); buildWorld(MAPID); const r2 = await loadModel(id).catch(() => null); if (r2){ scene.remove(plane); plane = r2; scene.add(plane); $('viewMsg').innerHTML = ''; } }; }
+  if (!real){ $('pickGame').onclick = () => $('gameFile').click(); $('gameFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; GAME = await f.text(); setupMap(MAPID, MAPID === 'la' ? extractBlock('lamap') : null, MAPID === 'la' ? null : extractBlock('isle2map')); buildWorld(MAPID); const r2 = await loadModel(id).catch(() => null); if (r2){ scene.remove(plane); plane = r2; scene.add(plane); $('viewMsg').innerHTML = ''; } }; }
   // trajectoire
   if (trail) scene.remove(trail);
   const pts = M.map(m => new THREE.Vector3(m.x, planeY(m.x, m.z, m.alt_ft, m.au_sol) + 1.5, m.z));
