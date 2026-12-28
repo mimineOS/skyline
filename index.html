@@ -119,6 +119,9 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #keys{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
 #keys.on{display:flex}
 #keys .box{max-width:560px;width:92vw;max-height:86vh;overflow:auto;padding:14px 18px;border-radius:14px;background:var(--panel);color:#e8f2f4;font-size:12px}
+#keys button{background:#0a141c;color:#e8f2f4;border:1px solid rgba(255,255,255,.2);border-radius:6px;cursor:pointer}#keys button:hover{border-color:#39e1c8}
+#freeBox{border:1px solid rgba(57,225,200,.45);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:rgba(10,20,28,.8);font-size:13px}
+#freeBox .fr{display:flex;align-items:center;gap:8px;margin-top:6px}#freeBox .fr input[type=range]{flex:1;accent-color:#39e1c8}#freeBox b{min-width:70px;text-align:right;font-family:monospace}
 #keys table{width:100%;border-collapse:collapse}#keys td{padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.07)}
 #keys kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:4px;background:#2a3238;border:1px solid #556;font-family:monospace;font-size:11px;text-align:center;margin:1px}
 #keys h4{margin:10px 0 4px;color:var(--acc)}
@@ -302,36 +305,9 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 </div>
 
 <div id="toast"></div>
-<div id="keys"><div class="box"><h3 style="margin:0 0 6px">Raccourcis clavier <button data-close-keys style="float:right">✕</button></h3>
-<h4>Pilotage</h4><table>
-<tr><td><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>Z</kbd><kbd>S</kbd></td><td>Piquer / cabrer</td></tr>
-<tr><td><kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd></td><td>Inclinaison</td></tr>
-<tr><td><kbd>A</kbd><kbd>E</kbd></td><td>Palonnier (lacet)</td></tr>
-<tr><td><kbd>Maj</kbd> / <kbd>Ctrl</kbd> ou <kbd>+</kbd><kbd>−</kbd> ou <kbd>Page↑</kbd><kbd>Page↓</kbd></td><td>Gaz plus / moins</td></tr>
-<tr><td><kbd>Début</kbd> / <kbd>Fin</kbd></td><td>Plein gaz (TO/GA) / ralenti</td></tr>
-<tr><td><kbd>Espace</kbd> ou <kbd>B</kbd></td><td>Freins (maintenir)</td></tr>
-<tr><td><kbd>P</kbd></td><td>Frein de parc</td></tr></table>
-<h4>Configuration</h4><table>
-<tr><td><kbd>F</kbd> / <kbd>V</kbd></td><td>Volets : sortir / rentrer d'un cran</td></tr>
-<tr><td><kbd>G</kbd></td><td>Train</td></tr>
-<tr><td><kbd>:</kbd> ou <kbd>/</kbd></td><td>Aérofreins (cran suivant)</td></tr>
-<tr><td><kbd>R</kbd></td><td>Inverseurs de poussée</td></tr>
-<tr><td><kbd>1</kbd> <kbd>2</kbd></td><td>Couper / démarrer moteur 1 / 2</td></tr></table>
-<h4>Pilote automatique</h4><table>
-<tr><td><kbd>U</kbd></td><td>Pilote automatique marche / arrêt</td></tr>
-<tr><td><kbd>T</kbd></td><td>Automanette (tient la vitesse)</td></tr>
-<tr><td><kbd>K</kbd></td><td>Approche automatique : choisit la meilleure piste proche, va s'aligner, gère volets, train, atterrissage et roulage</td></tr>
-<tr><td><kbd>Y</kbd></td><td>NAV : direction l'aéroport le plus proche (appuyer encore pour le suivant), puis approche automatique</td></tr>
-<tr><td><kbd>J</kbd> / <kbd>L</kbd></td><td>Cap −5° / +5°</td></tr>
-<tr><td><kbd>N</kbd> / <kbd>I</kbd></td><td>Altitude −500 / +500 ft</td></tr>
-<tr><td><kbd>7</kbd> / <kbd>8</kbd></td><td>Vitesse −5 / +5 kt</td></tr></table>
-<h4>Divers</h4><table>
-<tr><td><kbd>C</kbd></td><td>Changer de caméra</td></tr>
-<tr><td><kbd>M</kbd></td><td>Couper l'alarme (master warning)</td></tr>
-<tr><td><kbd>X</kbd></td><td>Contrôle aérien (ATC)</td></tr>
-<tr><td><kbd>O</kbd></td><td>Recommencer</td></tr>
-<tr><td><kbd>Échap</kbd></td><td>Pause</td></tr>
-<tr><td><kbd>H</kbd> ou <kbd>?</kbd></td><td>Afficher cette aide</td></tr></table>
+<div id="keys"><div class="box"><h3 style="margin:0 0 6px">Touches du clavier <button data-close-keys style="float:right">✕</button></h3>
+<p style="opacity:.75;margin:0 0 6px">Clique sur <b>Changer</b> puis appuie sur la touche que tu veux. <b>+</b> ajoute une deuxième touche. Échap = annuler, Suppr = aucune touche. <button id="keysReset" style="padding:3px 8px;font-size:11px">Remettre les touches d'origine</button></p>
+<div id="keysList"></div>
 <p style="opacity:.7;margin:8px 0 0">Bouger le manche pendant que le pilote automatique est engagé le déconnecte.</p></div></div>
 <div id="loading">Chargement…</div>
 <div id="imgView"><img id="imgViewI" alt=""></div>
@@ -374,7 +350,10 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <div class="step" id="stMap">
   <div><div id="mapTabs"><button data-map="arch">L'Île</button><button data-map="la">Los Angeles</button></div>
    <div id="mapWrap"><canvas id="mapC" width="920" height="880"></canvas><div id="mapNote"><b id="mapNoteT"></b><button class="btn" id="mapLoad">Charger cette carte</button></div></div></div>
-  <div><label>Point de départ</label><div id="sList2"></div></div>
+  <div><div id="freeBox"><label style="cursor:pointer"><input type="checkbox" id="freeOn"> <b style="font-family:inherit;color:#39e1c8">📍 Départ libre</b> : clique où tu veux sur la carte</label>
+    <div class="fr">Altitude <input type="range" id="freeAlt" min="500" max="60000" step="500" value="5000"><b id="freeAltL">5000 ft</b></div>
+    <div class="fr">Cap <input type="range" id="freeHdg" min="0" max="355" step="5" value="90"><b id="freeHdgL">090°</b></div></div>
+   <label>Point de départ</label><div id="sList2"></div></div>
  </div>
  <div class="bar"><button class="btn back" id="cBack" style="display:none">← Avions</button><button class="btn" id="cNext">Continuer →</button><button class="btn" id="cGo" style="display:none">Décoller</button></div>
 </div></div>
@@ -399,11 +378,13 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <label><input type="checkbox" id="oMic"> Micro pour le CVR (voix enregistrée avec les alarmes)</label>
  <h4 style="margin:16px 0 4px">Manette / joystick</h4>
  <div id="oPadName" style="font-size:13px;color:var(--dim)">Aucune manette détectée : branche-la puis appuie sur un bouton.</div>
- <div class="grid2">
-  <div><label>Axe manette des gaz</label><select id="oThrAx"></select></div>
-  <div><label>Axe palonnier</label><select id="oRudAx"></select></div>
+ <div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:5px 8px;align-items:center;font-size:13px;margin:6px 0">
+  <b>Roulis (incliner)</b><select id="oRollAx"></select><label><input type="checkbox" id="oRollInv"> inverser</label><button data-axl="roll" style="padding:4px 8px;font-size:11px">Détecter</button>
+  <b>Tangage (piquer / cabrer)</b><select id="oPitchAx"></select><label><input type="checkbox" id="oPitchInv"> inverser</label><button data-axl="pitch" style="padding:4px 8px;font-size:11px">Détecter</button>
+  <b>Palonnier</b><select id="oRudAx"></select><label><input type="checkbox" id="oRudInv"> inverser</label><button data-axl="rud" style="padding:4px 8px;font-size:11px">Détecter</button>
+  <b>Manette des gaz</b><select id="oThrAx"></select><label><input type="checkbox" id="oThrInv" checked> inverser</label><button data-axl="thr" style="padding:4px 8px;font-size:11px">Détecter</button>
  </div>
- <label><input type="checkbox" id="oThrInv" checked> Inverser l'axe des gaz</label><br>
+ <p style="font-size:12px;color:var(--dim);margin:2px 0 6px"><b>Détecter</b> : clique puis bouge l'axe à fond, le jeu le trouve tout seul. Les boutons se règlent juste en dessous. Les touches du clavier se changent dans l'aide (touche H, ou bouton Touches).</p><br>
  <label><input type="checkbox" id="oVib" checked> Vibrations de la manette (vibreur quand l'avion décroche, chocs, crash)</label> <button id="oVibTest" style="padding:4px 8px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:#0a141c">Tester</button>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="oPresetTF" style="padding:7px 10px;font-size:12px">Réglages T.Flight Hotas X</button><button id="oPresetStd" style="padding:7px 10px;font-size:12px;border:1px solid var(--line);border-radius:10px;background:#0a141c">Manette Xbox / PlayStation / Bluetooth</button></div>
  <div id="oPadMap" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px"></div>
@@ -1407,10 +1388,10 @@ const ctl = { pitch:0, roll:0, rud:0, brake:0, kb:{} };
 let F;  // état du vol
 function newState(){
   const st = START, q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(st.air?0.03:0, st.psi, 0, 'YXZ'));
-  const v0 = st.air ? new THREE.Vector3(-Math.sin(st.psi),0,-Math.cos(st.psi)).multiplyScalar(st.y>800?120:74).setY(st.y>800?0:-3.8) : new THREE.Vector3();
+  const hi = st.y > 800 || !!st.free, v0 = st.air ? new THREE.Vector3(-Math.sin(st.psi),0,-Math.cos(st.psi)).multiplyScalar(hi?120:74).setY(hi?0:-3.8) : new THREE.Vector3();
   return { pos:new THREE.Vector3(st.x, st.y, st.z), vel:v0, q:q0, onGround:!st.air, crashed:false, crashT:0, hardover:false, hardT:0, w:new THREE.Vector3(), trim: st.air ? 0.02 : 0.06, slide:null,
-    eng:[0,1,2,3].slice(0, planeCfg.engines||2).map(()=>({run:true, n1:START.air?(START.y>800?75:55):21, lever:START.air?(START.y>800?.7:.42):0, rev:false, fire:false})),
-    flaps:START.air&&START.y<800?7:START.air?0:3, flapsAct:START.air&&START.y<800?7:START.air?0:3, sb:START.air&&START.y<800?1:0, sbAct:0, gearDown:!(START.air&&START.y>800), gearPos:(START.air&&START.y>800)?0:1, park:!START.air, alpha:0, g:1, ias:0, vs:0, agl:0, prevAgl:0, tailStrike:false, crashedWhy:'' };
+    eng:[0,1,2,3].slice(0, planeCfg.engines||2).map(()=>({run:true, n1:START.air?(hi?75:55):21, lever:START.air?(hi?.7:.42):0, rev:false, fire:false})),
+    flaps:START.air&&!hi?7:START.air?0:3, flapsAct:START.air&&!hi?7:START.air?0:3, sb:START.air&&!hi?1:0, sbAct:0, gearDown:!(START.air&&hi), gearPos:(START.air&&hi)?0:1, park:!START.air, alpha:0, g:1, ias:0, vs:0, agl:0, prevAgl:0, tailStrike:false, crashedWhy:'' };
 }
 F = newState();
 const FOG_DEF = { near: 9000, far: 75000, color: FOG.clone() };
@@ -1532,7 +1513,7 @@ function buildJ(cfg, holder, d){
   J.hull = J.hull.filter(h => !J.gear.some(g => Math.abs(h[0]-g.x) < .1*L && Math.abs(h[1]-g.y) < .12*B && h[2] > R0 - .35*d.h));
   return J;
 }
-function phAtmo(h){ h = clamp(h, 0, 11e3); const T = 288.15 - .0065*h, s = Math.pow(T/288.15, 4.2559); return { rho: RHO0*s, a: Math.sqrt(1.4*287.05*T), sig: s }; }
+function phAtmo(h){ h = clamp(h, 0, 30e3); if (h > 11e3){ const s = .29708*Math.exp(-(h - 11e3)/6341.6); return { rho: RHO0*s, a: 295.07, sig: s }; } const T = 288.15 - .0065*h, s = Math.pow(T/288.15, 4.2559); return { rho: RHO0*s, a: Math.sqrt(1.4*287.05*T), sig: s }; }
 function phNorm(n){ const e = 1/Math.hypot(n.qw,n.qx,n.qy,n.qz); n.qw*=e; n.qx*=e; n.qy*=e; n.qz*=e; }
 function phMat(n){ const w=n.qw,x=n.qx,y=n.qy,z=n.qz; return [1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y), 2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x), 2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]; }
 function phQuatFromRows(a, b, c){
@@ -1840,7 +1821,9 @@ function phFromStart(st){
     phSetAttitude(S, hdg, rest, 0); const M = phMat(S); let lo = 1e9; for (const g of J.gear) lo = Math.min(lo, M[6]*g.x + M[7]*g.y + M[8]*g.z);
     S.h = phGround(S.x, S.y) - lo - .02; S.onGround = S.touching = true; }
   else {
-    const gamma = st.y > 800 ? 0 : -3*D2R, kt = st.y > 800 ? Math.min(230, J.vmo*.72) : J.maxLand*.84, altFt = (st.y + J.R0)/ON, tr = phTrim(S, kt, altFt, gamma);
+    const cruise = st.y > 800 || st.free, altFt = (st.y + J.R0)/ON, at = phAtmo(st.y);
+    let kt = cruise ? Math.min(230, J.vmo*.72) : J.maxLand*.84; if (st.free) kt = Math.max(J.maxLand*1.05, Math.min(kt, .78*at.a*Math.sqrt(at.sig)/EI));
+    const gamma = cruise ? 0 : -3*D2R, tr = phTrim(S, kt, altFt, gamma);
     S.h = st.y + J.ZREF; phSetAttitude(S, hdg, tr.al/D2R, 0);
     const w0 = windAt(S); S.gRef = gamma/D2R; S.vx = tr.V*Math.sin(hdg*D2R)*Math.cos(gamma) + w0[0]; S.vy = tr.V*Math.cos(hdg*D2R)*Math.cos(gamma) + w0[1]; S.vz = tr.V*Math.sin(gamma);
     F.eng.forEach(e => { e.lever = tr.thr; e.n1 = 22 + 78*e.lever; });
@@ -2307,8 +2290,9 @@ function apAdj(what, d){
   if (what === 'alt') AP.alt = clamp(AP.alt + d, 0, 40000);
   apSync();
 }
-$('bKeys').onclick = () => { $('keys').classList.add('on'); const mm = $('mmenu'); if (mm) mm.classList.remove('on'); };
-$('keys').onclick = e => { if (e.target.id === 'keys' || e.target.hasAttribute('data-close-keys')) $('keys').classList.remove('on'); };
+$('bKeys').onclick = () => { $('keys').classList.add('on'); renderKeys(); const mm = $('mmenu'); if (mm) mm.classList.remove('on'); };
+$('keys').onclick = e => { if (e.target.id === 'keys' || e.target.hasAttribute('data-close-keys')){ $('keys').classList.remove('on'); keyLearn = null; } };
+$('keysReset').onclick = () => { KEYS = Object.assign({}, KEY_DEF); saveKeys(); keyLearn = null; renderKeys(); msg('Touches d’origine remises'); };
 $('apAP').onclick = () => apEngage(); $('apAT').onclick = () => apToggleAT(); $('apAPP').onclick = () => apToggleAPP(); $('apNAV').onclick = () => apToggleNAV();
 document.querySelectorAll('[data-ap]').forEach(b => { const [w, d] = b.dataset.ap.split(','); let tm = null, n = 0;
   const stop = () => { clearTimeout(tm); tm = null; };
@@ -2376,32 +2360,67 @@ brakeB.addEventListener('pointerdown', e => { e.preventDefault(); brakeHeld = tr
 ['pointerup','pointercancel','pointerleave'].forEach(t => brakeB.addEventListener(t, () => { brakeHeld=false; brakeB.classList.remove('on'); }));
 
 /* clavier */
+// ---- touches du clavier : chaque action a ses touches, modifiables dans l'aide (H) ----
+const KEY_ACTS = [
+  // [id, libellé, touches par défaut, groupe, maintenue ?]
+  ['pitchDn', 'Piquer (pousser le manche)', ['arrowup','z','w'], 'Pilotage', true], ['pitchUp', 'Cabrer (tirer le manche)', ['arrowdown','s'], 'Pilotage', true],
+  ['rollL', 'Incliner à gauche', ['arrowleft','q'], 'Pilotage', true], ['rollR', 'Incliner à droite', ['arrowright','d'], 'Pilotage', true],
+  ['yawL', 'Palonnier gauche', ['a'], 'Pilotage', true], ['yawR', 'Palonnier droit', ['e'], 'Pilotage', true],
+  ['thrUp', 'Gaz plus', ['pageup','+','=','shift'], 'Pilotage', true], ['thrDn', 'Gaz moins', ['pagedown','-','control'], 'Pilotage', true],
+  ['toga', 'Plein gaz (TO/GA)', ['home'], 'Pilotage'], ['idle', 'Ralenti', ['end'], 'Pilotage'],
+  ['brake', 'Freins (maintenir)', [' ','b'], 'Pilotage', true], ['park', 'Frein de parc', ['p'], 'Pilotage'],
+  ['flapDn', 'Volets : sortir un cran', ['f'], 'Configuration'], ['flapUp', 'Volets : rentrer un cran', ['v'], 'Configuration'],
+  ['gear', 'Train', ['g'], 'Configuration'], ['sb', 'Aérofreins (cran suivant)', ['/',':'], 'Configuration'], ['rev', 'Inverseurs de poussée', ['r'], 'Configuration'],
+  ['eng1', 'Couper / démarrer moteur 1', ['1'], 'Configuration'], ['eng2', 'Couper / démarrer moteur 2', ['2'], 'Configuration'],
+  ['ap', 'Pilote automatique', ['u'], 'Pilote automatique'], ['at', 'Automanette', ['t'], 'Pilote automatique'], ['app', 'Approche automatique (APP)', ['k'], 'Pilote automatique'], ['nav', 'NAV : aéroport suivant', ['y'], 'Pilote automatique'],
+  ['hdgL', 'Cap −5°', ['j'], 'Pilote automatique'], ['hdgR', 'Cap +5°', ['l'], 'Pilote automatique'], ['altDn', 'Altitude −500 ft', ['n'], 'Pilote automatique'], ['altUp', 'Altitude +500 ft', ['i'], 'Pilote automatique'],
+  ['spdDn', 'Vitesse −5 kt', ['7'], 'Pilote automatique'], ['spdUp', 'Vitesse +5 kt', ['8'], 'Pilote automatique'],
+  ['cam', 'Changer de caméra', ['c'], 'Divers'], ['warn', 'Couper l’alarme (master warning)', ['m'], 'Divers'], ['atc', 'Contrôle aérien (ATC)', ['x'], 'Divers'],
+  ['evac', 'Évacuation', [], 'Divers'], ['endcvr', 'END CVR', [], 'Divers'], ['reset', 'Recommencer', ['o'], 'Divers'], ['help', 'Afficher l’aide et les touches', ['h','?'], 'Divers'] ];
+const KEY_DEF = Object.fromEntries(KEY_ACTS.map(a => [a[0], a[2]]));
+let KEYS = (() => { try { return Object.assign({}, KEY_DEF, JSON.parse(localStorage.getItem('sl3d_keys') || '{}')); } catch(e){ return Object.assign({}, KEY_DEF); } })();
+let keyLearn = null;
+const saveKeys = () => { try { localStorage.setItem('sl3d_keys', JSON.stringify(KEYS)); } catch(e){} };
+const held = id => (KEYS[id] || []).some(k => ctl.kb[k]);
+const KEY_DO = {
+  toga: () => { F.eng.forEach(x=>{ if(!x.rev) x.lever = 1; }); syncTQ(); }, idle: () => { F.eng.forEach(x=>x.lever = 0); syncTQ(); },
+  park: () => $('pbrake').click(), flapDn: () => { F.flaps = Math.min(8, F.flaps+1); syncTQ(); }, flapUp: () => { F.flaps = Math.max(0, F.flaps-1); syncTQ(); },
+  gear: () => $('gearLev').click(), sb: () => { F.sb = (F.sb+1)%4; syncTQ(); }, rev: () => toggleRev([0,1,2,3]), eng1: () => toggleEng([0,2]), eng2: () => toggleEng([1,3]),
+  ap: () => apEngage(), at: () => apToggleAT(), app: () => apToggleAPP(), nav: () => apToggleNAV(), hdgL: () => apAdj('hdg', -5), hdgR: () => apAdj('hdg', 5),
+  altDn: () => apAdj('alt', -500), altUp: () => apAdj('alt', 500), spdDn: () => apAdj('spd', -5), spdUp: () => apAdj('spd', 5),
+  cam: () => $('bCam').click(), warn: () => $('mWarn').click(), atc: () => $('bATC').click(), evac: () => evacuate(), endcvr: () => endCvr(), reset: () => $('bReset').click(),
+  help: () => { $('keys').classList.toggle('on'); renderKeys(); } };
+const keyName = k => ({ ' ':'Espace', arrowup:'↑', arrowdown:'↓', arrowleft:'←', arrowright:'→', pageup:'Page↑', pagedown:'Page↓', shift:'Maj', control:'Ctrl', alt:'Alt', home:'Début', end:'Fin', enter:'Entrée', tab:'Tab', backspace:'Retour', delete:'Suppr', insert:'Inser' })[k] || (k.length === 1 ? k.toUpperCase() : k);
+function renderKeys(){
+  const box = $('keysList'); if (!box) return; let h = '', grp = '';
+  for (const [id, label, , g] of KEY_ACTS){
+    if (g !== grp){ h += `${grp ? '</table>' : ''}<h4>${esc(g)}</h4><table>`; grp = g; }
+    const ks = KEYS[id] || [];
+    h += `<tr><td style="width:46%">${keyLearn === id ? '<b style="color:var(--acc)">Appuie sur une touche… (Échap = annuler, Suppr = aucune)</b>' : ks.map(k => `<kbd>${esc(keyName(k))}</kbd>`).join(' ') || '<span style="opacity:.5">aucune</span>'}</td><td>${esc(label)}</td>
+      <td style="text-align:right;white-space:nowrap"><button data-kset="${id}" style="padding:3px 7px;font-size:11px">Changer</button> <button data-kadd="${id}" title="Ajouter une deuxième touche" style="padding:3px 7px;font-size:11px">+</button></td></tr>`;
+  }
+  box.innerHTML = h + '</table>';
+  box.querySelectorAll('[data-kset]').forEach(b => b.onclick = () => { keyLearn = b.dataset.kset; keyAdd = false; renderKeys(); });
+  box.querySelectorAll('[data-kadd]').forEach(b => b.onclick = () => { keyLearn = b.dataset.kadd; keyAdd = true; renderKeys(); });
+}
+let keyAdd = false;
 addEventListener('keydown', e => {
-  if (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
-  const k = e.key.toLowerCase(); ctl.kb[k] = true;
-  if (k==='g') $('gearLev').click();
-  if (k==='f') { F.flaps = Math.min(8, F.flaps+1); syncTQ(); }
-  if (k==='v') { F.flaps = Math.max(0, F.flaps-1); syncTQ(); }
-  if (k==='p') $('pbrake').click();
-  if (k==='r') toggleRev([0,1,2,3]);
-  if (k==='/' || k===':') { F.sb = (F.sb+1)%4; syncTQ(); }
-  if (k==='c') $('bCam').click();
-  if (k==='1') toggleEng([0,2]); if (k==='2') toggleEng([1,3]);
-  if (k==='escape') { if ($('keys').classList.contains('on')) $('keys').classList.remove('on'); else $('bPause').click(); }
-  if (k==='u') apEngage();
-  if (k==='t') apToggleAT();
-  if (k==='k') apToggleAPP();
-  if (k==='y') apToggleNAV();
-  if (k==='j') apAdj('hdg', -5); if (k==='l') apAdj('hdg', 5);
-  if (k==='n') apAdj('alt', -500); if (k==='i') apAdj('alt', 500);
-  if (k==='7') apAdj('spd', -5); if (k==='8') apAdj('spd', 5);
-  if (k==='home') { F.eng.forEach(x=>{ if(!x.rev) x.lever = 1; }); syncTQ(); }
-  if (k==='end') { F.eng.forEach(x=>x.lever = 0); syncTQ(); }
-  if (k==='m') $('mWarn').click();
-  if (k==='x') $('bATC').click();
-  if (k==='o') $('bReset').click();
-  if (k==='h' || k==='?') $('keys').classList.toggle('on');
-  if (['arrowup','arrowdown','arrowleft','arrowright','pageup','pagedown',' ','home','end'].includes(k)) e.preventDefault();
+  if (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  const k = e.key.toLowerCase();
+  if (keyLearn){   // on attend la touche choisie
+    e.preventDefault(); const id = keyLearn; keyLearn = null;
+    if (k === 'escape'){ renderKeys(); return; }
+    if (k === 'delete' || k === 'backspace'){ KEYS[id] = []; saveKeys(); renderKeys(); return; }
+    let moved = '';
+    for (const a of KEY_ACTS){ if (a[0] !== id && (KEYS[a[0]] || []).includes(k)){ KEYS[a[0]] = KEYS[a[0]].filter(x => x !== k); moved = a[1]; } }
+    KEYS[id] = keyAdd ? [...new Set([...(KEYS[id] || []), k])] : [k]; saveKeys(); renderKeys();
+    msg(`Touche ${keyName(k)} → ${KEY_ACTS.find(a => a[0] === id)[1]}` + (moved ? ` (retirée de « ${moved} »)` : '')); return;
+  }
+  ctl.kb[k] = true;
+  if (k==='escape') { if ($('keys').classList.contains('on')) $('keys').classList.remove('on'); else $('bPause').click(); return; }
+  if (e.repeat){ for (const id of ['hdgL','hdgR','altDn','altUp','spdDn','spdUp']) if ((KEYS[id] || []).includes(k)) KEY_DO[id](); if (Object.keys(KEY_DO).some(id => (KEYS[id] || []).includes(k))) e.preventDefault(); return; }
+  for (const [id] of KEY_ACTS) if (KEY_DO[id] && (KEYS[id] || []).includes(k)){ KEY_DO[id](); }
+  if (KEY_ACTS.some(a => (KEYS[a[0]] || []).includes(k)) && (k.length > 1 || k === ' ')) e.preventDefault();
 });
 addEventListener('keyup', e => { ctl.kb[e.key.toLowerCase()] = false; });
 
@@ -2465,7 +2484,9 @@ function pollPad(dt){
   const ax = i => (p.axes[i] || 0) - (padCal.c[i] || 0);
   // un axe de palonnier qui reste collé à ±1 au repos n'est pas un palonnier (curseur, gâchette) : on l'ignore
   let rudOk = padCfg.rudAx >= 0 && p.axes[padCfg.rudAx] !== undefined && (padCfg.rudLock || Math.abs(padCal.rest[padCfg.rudAx] ?? 0) < .6);
-  const out = { roll: dz(ax(0)), pitch: dz(ax(1)), rud: rudOk ? dz(ax(padCfg.rudAx)) : 0 };
+  const rA = padCfg.rollAx ?? 0, pA = padCfg.pitchAx ?? 1, sg = b => b ? -1 : 1;
+  const out = { roll: rA >= 0 ? sg(padCfg.rollInv)*dz(ax(rA)) : 0, pitch: pA >= 0 ? sg(padCfg.pitchInv)*dz(ax(pA)) : 0, rud: rudOk ? sg(padCfg.rudInv)*dz(ax(padCfg.rudAx)) : 0 };
+  if (axLearn){ axLearnStep(p); }
   if (padCfg.thrAx >= 0 && p.axes[padCfg.thrAx] !== undefined){
     let t = (p.axes[padCfg.thrAx] + 1)/2; if (padCfg.thrInv) t = 1-t;
     if (padThrLast === null || Math.abs(t - padThrLast) > 0.02){ padThrLast = t; F.eng.forEach(e=>e.lever = clamp(t,0,1)); syncTQ(); }
@@ -2496,7 +2517,7 @@ function pollPad(dt){
   if (hx || hy){ camYaw -= hx*dt*1.6; camPitch = clamp(camPitch + hy*dt*1.0, -.4, 1.3); }
   padPrev = {b, axes:[...p.axes]};
   if ($('mOpt').classList.contains('on')) { $('oPadName').textContent = p.id + (pads.length > 1 ? ` (${pads.length} manettes branchées)` : '');
-    $('oAxes').innerHTML = p.axes.map((a,i) => { const role = i===0?'roulis':i===1?'tangage':i===padCfg.thrAx?'gaz':i===padCfg.rudAx?'palonnier':''; return `<div style="display:flex;align-items:center;gap:6px"><span style="width:118px">axe ${i}${role?' · '+role:''}</span><span style="flex:1;height:8px;background:#0a141c;border-radius:4px;position:relative"><i style="position:absolute;left:${(a+1)*50}%;top:-2px;width:4px;height:12px;background:var(--acc);border-radius:2px"></i></span><span style="width:44px;text-align:right">${a.toFixed(2)}</span></div>`; }).join('')
+    $('oAxes').innerHTML = p.axes.map((a,i) => { const role = i===(padCfg.rollAx ?? 0)?'roulis':i===(padCfg.pitchAx ?? 1)?'tangage':i===padCfg.thrAx?'gaz':i===padCfg.rudAx?'palonnier':''; return `<div style="display:flex;align-items:center;gap:6px"><span style="width:118px">axe ${i}${role?' · '+role:''}</span><span style="flex:1;height:8px;background:#0a141c;border-radius:4px;position:relative"><i style="position:absolute;left:${(a+1)*50}%;top:-2px;width:4px;height:12px;background:var(--acc);border-radius:2px"></i></span><span style="width:44px;text-align:right">${a.toFixed(2)}</span></div>`; }).join('')
       + `<div style="margin-top:4px">Boutons appuyés : ${p.buttons.map((b,i)=>b.pressed?i+1:0).filter(Boolean).join(', ') || 'aucun'}${padHeld && padHeld.some((h, i) => h > 3.5) ? ' · ignorés car toujours appuyés : ' + padHeld.map((h, i) => h > 3.5 ? i+1 : 0).filter(Boolean).join(', ') : ''}</div>`; }
   return out;
 }
@@ -2507,10 +2528,23 @@ function renderPadMap(){
   $('oPadMap').querySelectorAll('[data-learn]').forEach(el => el.onclick = () => { padLearn = el.dataset.learn; renderPadMap(); });
 }
 function applyPreset(k){ const pr = PAD_PRESETS[k]; Object.assign(padCfg, { thrAx: pr.thrAx, rudAx: pr.rudAx, thrInv: pr.thrInv, btn: {...pr.btn}, preset: k, rudLock: true, std: k === 'standard' }); padThrLast = null; savePad(); fillAxisSelects(); renderPadMap(); msg(pr.name + ' : réglages appliqués'); }
+// « Détecter » : on bouge l'axe voulu, le jeu le trouve tout seul
+let axLearn = null;
+function axLearnStep(p){
+  const L = axLearn; if (!L.base) L.base = p.axes.slice();
+  let best = -1, bd = 0; p.axes.forEach((a, i) => { const d = Math.abs(a - (L.base[i] ?? 0)); if (d > bd){ bd = d; best = i; } });
+  if (bd > .55){ const role = L.role; axLearn = null;
+    if (role === 'roll') padCfg.rollAx = best; if (role === 'pitch') padCfg.pitchAx = best;
+    if (role === 'thr'){ padCfg.thrAx = best; padThrLast = null; } if (role === 'rud'){ padCfg.rudAx = best; padCfg.rudLock = true; }
+    savePad(); fillAxisSelects(); msg(`Axe ${best} → ${({roll:'roulis', pitch:'tangage', thr:'gaz', rud:'palonnier'})[role]}`); }
+  else if (performance.now() - L.t0 > 8000){ axLearn = null; fillAxisSelects(); msg('Aucun axe bougé : recommence'); }
+}
 function fillAxisSelects(){
-  const opts = '<option value="-1">Auto / aucun</option>' + [2,3,4,5,6,7,8].map(i=>`<option value="${i}">Axe ${i}</option>`).join('');
-  $('oThrAx').innerHTML = opts; $('oRudAx').innerHTML = opts.replace('Auto / aucun','Aucun');
+  const opts = '<option value="-1">Auto / aucun</option>' + [0,1,2,3,4,5,6,7,8,9].map(i=>`<option value="${i}">Axe ${i}</option>`).join('');
+  $('oThrAx').innerHTML = opts; $('oRudAx').innerHTML = opts.replace('Auto / aucun','Aucun'); $('oRollAx').innerHTML = opts.replace('Auto / aucun','Aucun'); $('oPitchAx').innerHTML = opts.replace('Auto / aucun','Aucun');
   $('oThrAx').value = padCfg.thrAx; $('oRudAx').value = padCfg.rudAx; $('oThrInv').checked = padCfg.thrInv;
+  $('oRollAx').value = padCfg.rollAx ?? 0; $('oPitchAx').value = padCfg.pitchAx ?? 1; $('oRollInv').checked = !!padCfg.rollInv; $('oPitchInv').checked = !!padCfg.pitchInv; $('oRudInv').checked = !!padCfg.rudInv;
+  document.querySelectorAll('[data-axl]').forEach(b => b.textContent = axLearn && axLearn.role === b.dataset.axl ? 'Bouge l’axe…' : 'Détecter');
 }
 $('oThrAx').onchange = e => { padCfg.thrAx = +e.target.value; savePad(); };
 $('oVib').checked = vibOn; $('oVib').onchange = e => { vibOn = e.target.checked; localStorage.setItem('sl3d_vib', vibOn ? '1' : '0'); };
@@ -2523,6 +2557,9 @@ $('oCal').onclick = () => { padCal = null; msg('Calibrage : ne touche pas le man
 $('oPresetTF').onclick = () => applyPreset('tflight'); $('oPresetStd').onclick = () => applyPreset('standard');
 $('oRudAx').onchange = e => { padCfg.rudAx = +e.target.value; padCfg.rudLock = padCfg.rudAx >= 0; savePad(); };
 $('oThrInv').onchange = e => { padCfg.thrInv = e.target.checked; savePad(); };
+$('oRollAx').onchange = e => { padCfg.rollAx = +e.target.value; savePad(); }; $('oPitchAx').onchange = e => { padCfg.pitchAx = +e.target.value; savePad(); };
+$('oRollInv').onchange = e => { padCfg.rollInv = e.target.checked; savePad(); }; $('oPitchInv').onchange = e => { padCfg.pitchInv = e.target.checked; savePad(); }; $('oRudInv').onchange = e => { padCfg.rudInv = e.target.checked; savePad(); };
+document.querySelectorAll('[data-axl]').forEach(b => b.onclick = () => { if (!padSel) return msg('Aucune manette : appuie sur un bouton du joystick'); axLearn = { role:b.dataset.axl, t0:performance.now(), base:null }; fillAxisSelects(); msg('Bouge l’axe à fond…'); });
 let sens = +localStorage.getItem('sl3d_sens') || 1, invPitch = localStorage.getItem('sl3d_inv')==='1';
 $('oSens').value = sens; $('oInv').checked = invPitch; $('oVol').value = vol;
 $('oSens').oninput = e => { sens = +e.target.value; localStorage.setItem('sl3d_sens', sens); };
@@ -3593,20 +3630,37 @@ function drawStartMap(){
     g.beginPath(); g.arc(px, pz, big ? 11 : ap.size === 'strip' ? 6 : 8, 0, 7); g.fill(); g.stroke();
     g.font = `bold ${big?15:12}px Arial`; g.textAlign = 'left'; g.lineWidth = 3; g.strokeText(ap.code, px+12, pz-8); g.fillStyle = '#fff'; g.fillText(ap.code, px+12, pz-8);
   }
+  if (FREE && mapSel === MAPID){ const [px, pz] = mapToPx(FREE.x, FREE.z, W, H), a = -FREE.psi; g.save(); g.translate(px, pz); g.rotate(a); g.fillStyle = START === FREE ? '#39e1c8' : '#ffb020'; g.strokeStyle = '#061016'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, -18); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.stroke(); g.restore();
+    g.font = 'bold 13px Arial'; g.textAlign = 'left'; g.lineWidth = 3; g.strokeStyle = '#061016'; const t = Math.round(FREE.y/.3048/100)*100 + ' ft'; g.strokeText(t, px + 14, pz + 4); g.fillStyle = '#fff'; g.fillText(t, px + 14, pz + 4); }
   for (const st of STARTS) if (st.air){ const [px,pz] = mapToPx(st.x, st.z, W, H); g.fillStyle = st === START ? '#39e1c8' : 'rgba(255,255,255,.85)'; g.font = '16px Arial'; g.textAlign = 'center'; g.fillText('✈', px, pz+5); }
 }
 function drawStartList(){
-  $('sList2').innerHTML = STARTS.map((s,i) => { const ap = s.ap || AIRPORTS.find(a => s.label.startsWith(a.code+' '));
+  $('sList2').innerHTML = (FREE ? `<div class="pl ${START===FREE?'on':''}" data-free="1"><span class="ic">📍</span><div style="flex:1"><b>${esc(FREE.label)}</b><small>Départ libre, en vol</small></div></div>` : '') + STARTS.map((s,i) => { const ap = s.ap || AIRPORTS.find(a => s.label.startsWith(a.code+' '));
     return `<div class="pl ${s===START?'on':''}" data-s="${i}"><span class="ic">${s.air?'✈':'🛫'}</span><div style="flex:1"><b>${esc(s.label)}</b><small>${s.air ? 'Départ en vol' : esc(ap ? ap.name + (ap.size==='strip' ? ' · petite piste' : ap.size==='big' ? ' · grand aéroport' : '') : '')}</small></div></div>`; }).join('');
   $('sList2').querySelectorAll('[data-s]').forEach(el => el.onclick = () => { if (mapSel !== MAPID) return; START = STARTS[+el.dataset.s]; drawStartList(); drawStartMap(); });
+  const fe = $('sList2').querySelector('[data-free]'); if (fe) fe.onclick = () => { START = FREE; drawStartList(); drawStartMap(); };
 }
 $('mapC').addEventListener('click', e => {
   if (mapSel !== MAPID) return;
   const c = $('mapC'), rc = c.getBoundingClientRect(), mx = (e.clientX - rc.left)/rc.width*c.width, my = (e.clientY - rc.top)/rc.height*c.height;
   let best = null, bd = 30;
   for (const st of STARTS){ const [px,pz] = mapToPx(st.x, st.z, c.width, c.height), d = Math.hypot(px-mx, pz-my); if (d < bd){ bd = d; best = st; } }
+  if ($('freeOn').checked){
+    const x = MAP.X0 + mx/c.width*(MAP.X1 - MAP.X0), z = MAP.Z0 + my/c.height*(MAP.Z1 - MAP.Z0); freeStart(x, z); return; }
   if (best){ START = best; drawStartList(); drawStartMap(); }
 });
+// départ libre : n'importe où sur la carte, de 500 à 60 000 ft, cap au choix
+let FREE = null;
+function freeStart(x, z){
+  const altFt = +$('freeAlt').value, hdg = +$('freeHdg').value, gnd = Math.max(terrainH(x, z), 0);
+  const y = Math.max(altFt*.3048, gnd + 150);
+  FREE = { x, z, y, psi: -hdg*D2R, air:true, free:true, label:`Départ libre · ${Math.round(y/.3048/100)*100} ft · cap ${String(hdg).padStart(3,'0')}°` };
+  START = FREE; drawStartList(); drawStartMap();
+}
+function freeUpd(){ $('freeAltL').textContent = (+$('freeAlt').value).toLocaleString('fr-FR') + ' ft'; $('freeHdgL').textContent = String($('freeHdg').value).padStart(3,'0') + '°'; if (FREE && START === FREE) freeStart(FREE.x, FREE.z); }
+$('freeAlt').oninput = freeUpd; $('freeHdg').oninput = freeUpd;
+$('freeOn').onchange = () => { msg($('freeOn').checked ? 'Clique sur la carte pour choisir où tu commences' : 'Départ libre coupé'); if ($('freeOn').checked && !FREE) freeStart((MAP.X0+MAP.X1)/2, (MAP.Z0+MAP.Z1)/2); };
 document.querySelectorAll('#mapTabs button').forEach(b => b.onclick = () => { mapSel = b.dataset.map; drawStartMap(); drawStartList(); });
 $('mapLoad').onclick = () => { try { sessionStorage.setItem('skMap', mapSel); sessionStorage.setItem('skPlane', chosen.id); sessionStorage.setItem('skStep', 'map'); } catch(e){} location.reload(); };
 function chooserStep(step){
@@ -4073,18 +4127,18 @@ function loop(now){
   const pad = pollPad(dt); stallShaker(dt);
   // commandes
   const kb = ctl.kb;
-  const kp = (kb['arrowdown']||kb['s'] ? 1:0) - (kb['arrowup']||kb['z']||kb['w'] ? 1:0);
-  const kr = (kb['arrowright']||kb['d'] ? 1:0) - (kb['arrowleft']||kb['q'] ? 1:0);
+  const kp = (held('pitchUp') ? 1:0) - (held('pitchDn') ? 1:0);
+  const kr = (held('rollR') ? 1:0) - (held('rollL') ? 1:0);
   // manche : tirer vers soi (vers le bas) = cabrer
   let pitch = stickV.y + kp, roll = stickV.x + kr;
   if (pad){ pitch += pad.pitch; roll += pad.roll; }
   if (invPitch) pitch = -pitch;
   ctl.pitch = clamp(pitch*sens, -1, 1); ctl.roll = clamp(roll*sens, -1, 1);
-  ctl.rud = clamp(rudV + (pad?pad.rud:0) + ((kb['e']?1:0)-(kb['a']?1:0)), -1, 1);
+  ctl.rud = clamp(rudV + (pad?pad.rud:0) + ((held('yawR')?1:0)-(held('yawL')?1:0)), -1, 1);
   if (rudId === null){ const kk = $('rudK'), lft = `calc(${50+ctl.rud*42}% - 8px)`; if (kk.style.left !== lft) kk.style.left = lft; }
-  ctl.brake = Math.max(brakeHeld?1:0, kb['b']?1:0, kb[' ']?1:0, pad?pad.brake:0);
-  if (kb['pageup']||kb['+']||kb['=']||kb['shift']){ F.eng.forEach(e=>e.lever=clamp(e.lever+dt*.5,0,1)); syncTQ(); }
-  if (kb['pagedown']||kb['-']||kb['control']){ F.eng.forEach(e=>e.lever=clamp(e.lever-dt*.5,0,1)); syncTQ(); }
+  ctl.brake = Math.max(brakeHeld?1:0, held('brake')?1:0, pad?pad.brake:0);
+  if (held('thrUp')){ F.eng.forEach(e=>e.lever=clamp(e.lever+dt*.5,0,1)); syncTQ(); }
+  if (held('thrDn')){ F.eng.forEach(e=>e.lever=clamp(e.lever-dt*.5,0,1)); syncTQ(); }
   if (slowMo > 0){ slowMo -= dt; dt *= 0.35; }
   if (!paused){ const n = 4; for (let i=0;i<n;i++) step(dt/n); if (npcReady){ updNpcs(dt); npcCollision(); } if (!fdrFrozen || !F.crashed) fdrSample(dt); }
   // visuel de l'avion
