@@ -81,6 +81,8 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
   <div class="full" style="display:flex;gap:8px"><button class="btn" id="cfOk">Ouvrir le dossier</button><button class="btn2" id="cfCancel">Annuler</button></div>
  </div>
  <div class="caseGrid" id="caseList"></div>
+ <h3 style="margin:20px 0 4px">📥 Boîtes noires reçues des joueurs</h3><div style="color:var(--dim);font-size:12px">Quand un joueur s’écrase, il peut t’envoyer son FDR et son CVR. Ouvre l’enquête, analyse, puis rends ton rapport : tous les joueurs le recevront.</div>
+ <div class="caseGrid" id="bbList"><div style="color:var(--dim)">Connexion…</div></div>
 </div></div>
 <div id="load" style="display:none"><div class="box">
  <div id="caseHead"></div>
@@ -653,8 +655,9 @@ let repT = null;
 function renderDossier(){
   const B = $('dBody');
   if (dTab === 'report'){
-    B.innerHTML = `<div style="color:var(--dim);font-size:12px;margin-bottom:6px">Rédige ton rapport (enregistré automatiquement). <a href="#" id="printRep" style="color:var(--acc)">Imprimer / PDF</a></div><textarea id="rep"></textarea>`;
+    B.innerHTML = `<div style="color:var(--dim);font-size:12px;margin-bottom:6px">Rédige ton rapport (enregistré automatiquement). <a href="#" id="printRep" style="color:var(--acc)">Imprimer / PDF</a></div><textarea id="rep"></textarea><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="pubRep">📤 Rendre le rapport à tout le monde</button><span style="color:var(--dim);font-size:12px">${CASE.published ? 'Déjà publié (tu peux le republier corrigé).' : 'Les joueurs le recevront dans 🔔.'}</span></div>`;
     $('rep').value = CASE.report || REPORT_TPL; $('rep').oninput = () => { CASE.report = $('rep').value; clearTimeout(repT); repT = setTimeout(saveCase, 600); };
+    $('pubRep').onclick = () => publishReport();
     $('printRep').onclick = e => { e.preventDefault(); const w = window.open('', '_blank'); w.document.write(`<title>${escH(CASE.title)}</title><body style="font:14px/1.6 Georgia,serif;max-width:760px;margin:30px auto;white-space:pre-wrap"><h1 style="font-size:22px">${escH(CASE.title)}</h1><div>${escH(CASE.kind)} · ${escH(CASE.flight)} · ${escH(CASE.plane)} · ${escH(CASE.place)} · ${escH(CASE.date)}</div><hr>${escH(CASE.report)}${(CASE.notes||[]).length ? '<hr><h3>Notes horodatées</h3>' + CASE.notes.map(n => `T+${n.t.toFixed(1)} s — ${escH(n.text)}`).join('\n') : ''}</body>`); w.document.close(); w.print(); };
   } else if (dTab === 'docs'){
     B.innerHTML = `<div class="docDrop" id="docDrop">Glisse des documents texte ici (.txt, .md, .csv, .json…) ou <b style="color:var(--acc)">clique</b><input type="file" id="docFile" multiple accept=".txt,.md,.csv,.json,.log,.html,text/*" style="display:none"></div>
@@ -678,7 +681,92 @@ function renderDossier(){
     B.querySelectorAll('.note .t').forEach(el => el.onclick = () => { if (live){ T = +el.dataset.t; playing = false; } });
   }
 }
-renderCases();
+/* ===================== RÉSEAU : boîtes noires reçues et rapports publiés ===================== */
+const FB_VER = '10.12.2';
+async function fbConfig(){ const g = await loadGame(); if (!g) return null; const m = g.match(/const FB_CONFIG = (\{[\s\S]*?\}|null);/); if (!m || m[1] === 'null') return null; try { return Function('return ' + m[1])(); } catch(e){ return null; } }
+const DEV_ID = (() => { let d = localStorage.getItem('sl3d_dev'); if (!d){ d = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('sl3d_dev', d); } return d; })();
+let NET = null;
+// même interface pour Firebase et pour le mode local : set, update, remove, push, get, on (valeur), onAdd (enfants ajoutés), dropOnLeave
+async function netInit(){
+  if (NET) return NET;
+  const FB_CONFIG = await fbConfig();
+  if (FB_CONFIG){
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A, D, U] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js'), import(base + 'firebase-auth.js')]);
+    const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app); await U.signInAnonymously(auth); const db = D.getDatabase(app), R = p => D.ref(db, 'sl/' + p);
+    NET = { kind:'firebase', uid: auth.currentUser.uid,
+      set: (p, v) => D.set(R(p), v), update: (p, v) => D.update(R(p), v), remove: p => D.remove(R(p)), push: (p, v) => D.push(R(p), v).then(r => r.key),
+      get: async p => (await D.get(R(p))).val(), on: (p, cb) => D.onValue(R(p), s => cb(s.val())),
+      onAdd: (p, cb, n = 30) => D.onChildAdded(D.query(R(p), D.limitToLast(n)), s => cb(s.key, s.val())),
+      dropOnLeave: p => D.onDisconnect(R(p)).remove(), now: () => Date.now() };
+  } else {
+    // mode local : localStorage + évènement « storage » entre onglets
+    const K = p => 'slnet:' + p, subs = [];
+    const read = p => { try { return JSON.parse(localStorage.getItem(K(p))); } catch(e){ return null; } };
+    const tree = p => { const pre = K(p) + '/', o = {}; let any = false; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(pre)){ any = true; const rest = k.slice(pre.length).split('/'); let c = o; for (let j = 0; j < rest.length - 1; j++) c = c[rest[j]] = c[rest[j]] || {}; try { c[rest[rest.length-1]] = JSON.parse(localStorage.getItem(k)); } catch(e){} } } const v = read(p); return v != null ? v : any ? o : null; };
+    const flat = (p, v) => { if (v && typeof v === 'object' && !Array.isArray(v)) for (const k in v) flat(p + '/' + k, v[k]); else localStorage.setItem(K(p), JSON.stringify(v)); };
+    const wipe = p => { const pre = K(p); for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (k === pre || k.startsWith(pre + '/')) localStorage.removeItem(k); } };
+    const fire = () => subs.forEach(s => s());
+    addEventListener('storage', e => { if (e.key && e.key.startsWith('slnet:')) fire(); });
+    const uid = 'u' + Math.random().toString(36).slice(2, 9);
+    NET = { kind:'local', uid,
+      set: async (p, v) => { wipe(p); if (v != null) localStorage.setItem(K(p), JSON.stringify(v)); fire(); }, update: async (p, v) => { const o = read(p) || {}; Object.assign(o, v); localStorage.setItem(K(p), JSON.stringify(o)); fire(); }, remove: async p => { wipe(p); fire(); },
+      push: async (p, v) => { const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); localStorage.setItem(K(p + '/' + k), JSON.stringify(v)); fire(); return k; },
+      get: async p => tree(p), on: (p, cb) => { let last = ''; const f = () => { const v = tree(p), j = JSON.stringify(v); if (j !== last){ last = j; cb(v); } }; subs.push(f); f(); },
+      onAdd: (p, cb, n = 30) => { const seen = new Set(); let first = true; const f = () => { const v = tree(p) || {}; const ks = Object.keys(v).sort(); for (const k of (first ? ks.slice(-n) : ks)) if (!seen.has(k)){ seen.add(k); cb(k, v[k]); } first = false; }; subs.push(f); f(); },
+      dropOnLeave: p => addEventListener('beforeunload', () => wipe(p)), now: () => Date.now() };
+  }
+  return NET;
+}
+// gros contenu (boîte noire avec le son du CVR) : découpé en morceaux de 400 000 caractères
+async function netPutBig(path, str){ const n = Math.ceil(str.length/4e5); for (let i = 0; i < n; i++) await NET.set(`${path}/c${i}`, str.slice(i*4e5, (i + 1)*4e5)); return n; }
+async function netGetBig(path, n){ let s = ''; for (let i = 0; i < n; i++) s += (await NET.get(`${path}/c${i}`)) || ''; return s; }
+
+
+async function renderBB(){
+  const L = $('bbList');
+  try { await netInit(); } catch(e){ L.innerHTML = `<div style="color:#ff8a80">Pas de connexion au serveur (${escH(e.message)}).</div>`; return; }
+  NET.on('bbmeta', v => {
+    const arr = Object.values(v || {}).sort((a, b) => b.when - a.when);
+    L.innerHTML = arr.length ? arr.map(b => `<div class="case" style="cursor:default"><span class="st" style="background:${b.status === 'rapport rendu' ? '#1d5c3a' : b.status === 'reçue' ? '#5c1d1d' : '#5c4a1d'}">${escH(b.status)}</span><b>${escH(b.plane)} · ${escH(b.pilot)}</b>
+      <small>${new Date(b.when).toLocaleString('fr-FR')} · ${escH(b.place || '')}<br>${escH(b.why || '')}<br>${Math.round(b.size/1024)} Ko</small>
+      ${b.dev === DEV_ID ? '<small style="color:#ffb020;margin-top:6px">C’est ton propre vol : tu ne peux pas l’ouvrir, attends le rapport.</small>' : `<button class="btn" data-bb="${b.id}" style="margin-top:8px;padding:6px 10px">Ouvrir l’enquête</button>`}</div>`).join('') : '<div style="color:var(--dim)">Aucune boîte noire reçue.</div>';
+    L.querySelectorAll('[data-bb]').forEach(btn => btn.onclick = () => openBB(btn.dataset.bb, btn));
+  });
+}
+async function openBB(id, btn){
+  const all = await DB.all(), have = all.find(c => c.bb === id); if (have) return openCase(have.id);
+  if (btn){ btn.disabled = true; btn.textContent = 'Téléchargement…'; }
+  const meta = await NET.get(`bbmeta/${id}`), str = await netGetBig(`bb/${id}`, meta.n);
+  const c = { id: 'c' + Date.now(), bb: id, title: `Accident du ${meta.plane} de ${meta.pilot}`, flight: meta.pilot, plane: meta.plane, date: new Date(meta.when).toISOString().slice(0, 10), place: meta.place || '', kind: 'Accident',
+    created: Date.now(), updated: Date.now(), fdr: str, docs: [{ name: 'Message du pilote / du jeu', text: meta.why || '', added: Date.now() }], notes: [], report: REPORT_TPL };
+  await DB.put(c); if (meta.status === 'reçue') NET.update(`bbmeta/${id}`, { status: 'enquête en cours' }); openCase(c.id);
+}
+async function publishReport(){
+  if (!CASE) return; try { await netInit(); } catch(e){ return alert('Pas de connexion : ' + e.message); }
+  const who = prompt('Ton nom d’enquêteur :', localStorage.getItem('sl3d_invName') || '') ; if (who == null) return; localStorage.setItem('sl3d_invName', who);
+  if (!confirm('Publier ce rapport ? Tous les joueurs le recevront dans leurs notifications (avec le CVR et le FDR).')) return;
+  let bb = CASE.bb;
+  if (!bb && CASE.fdr){ bb = Date.now().toString(36) + 'r'; const n = await netPutBig(`bb/${bb}`, CASE.fdr); await NET.set(`bbmeta/${bb}`, { id: bb, n, size: CASE.fdr.length, pilot: CASE.flight || '?', dev: 'enqueteur', plane: CASE.plane || '?', when: Date.now(), why: '', place: CASE.place || '', status: 'rapport rendu' }); CASE.bb = bb; }
+  const rid = await NET.push('reports', { title: CASE.title, kind: CASE.kind, plane: CASE.plane, pilot: CASE.flight, author: who || 'Enquêteur', when: Date.now(), bb: bb || null,
+    report: CASE.report + ((CASE.notes || []).length ? '\n\nNOTES HORODATÉES\n' + CASE.notes.slice().sort((a, b) => a.t - b.t).map(n => `T+${n.t.toFixed(1)} s — ${n.text}`).join('\n') : '') });
+  if (bb) NET.update(`bbmeta/${bb}`, { status: 'rapport rendu', report: rid });
+  CASE.published = rid; await saveCase(); alert('Rapport publié : tous les joueurs vont le recevoir.'); renderDossier();
+}
+async function initReplay(){
+  const bb = new URLSearchParams(location.search).get('bb');
+  if (bb){
+    $('cases').style.display = 'none'; $('load').style.display = 'flex'; $('caseHead').style.display = 'block'; $('caseHead').textContent = 'Chargement de la boîte noire partagée…';
+    try { await netInit(); const meta = await NET.get(`bbmeta/${bb}`); if (!meta) throw new Error('Boîte noire introuvable');
+      const reps = Object.values((await NET.get('reports')) || {}); if (meta.dev === DEV_ID && !reps.some(r => r.bb === bb)) throw new Error('C’est ton propre vol : attends que les enquêteurs rendent leur rapport.');
+      $('caseHead').innerHTML = `🎧 Boîte noire : ${escH(meta.plane)} de ${escH(meta.pilot)} (lecture seule)`;
+      await tryLoad(await netGetBig(`bb/${bb}`, meta.n), true);
+    } catch(e){ $('caseHead').innerHTML = '⚠️ ' + escH(e.message) + ' · <a href="replay.html" style="color:var(--acc)">bureau d’enquête</a>'; }
+    return;
+  }
+  renderCases(); renderBB();
+}
+initReplay();
 addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable) return; if (e.key === ' '){ e.preventDefault(); $('play').click(); } if (e.key === 'ArrowRight') T = Math.min(tMax, T + 2); if (e.key === 'ArrowLeft') T = Math.max(0, T - 2); });
 const tryLoad = async (txt, fromCase) => { $('err').textContent = ''; try { await loadJSON(JSON.parse(txt)); if (CASE && !fromCase){ CASE.fdr = txt; saveCase(); } } catch(e){ console.error(e); $('load').style.display = 'flex'; $('app').style.display = 'none'; $('err').textContent = e.message.startsWith('Ce ') || e.message.startsWith('Pas ') ? e.message : 'Fichier illisible : ' + e.message; } };
 $('drop').onclick = () => $('file').click();

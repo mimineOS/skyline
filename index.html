@@ -245,6 +245,8 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
   <div id="alist"></div>
  </div>
  <div id="menuBar">
+  <button class="rb" id="bMP" title="Multijoueur">🌍</button>
+  <button class="rb" id="bRep" title="Notifications des enquêteurs : rapports d’accidents">🔔<span class="badge" id="repBadge" style="display:none">0</span></button>
   <button class="rb" id="bATC" title="Contrôle aérien">ATC</button>
   <button class="rb" id="bCam" title="Caméra"><svg viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   <button class="rb" id="bPause" title="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
@@ -317,7 +319,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
   <div id="atcChat"><button id="atcMic" title="Parler à l'ATC au micro (touche ² maintenue)">🎙</button><input id="atcIn" maxlength="160" autocomplete="off" placeholder="Message à l'ATC… (Entrée)"><button id="atcSend" title="Envoyer">➤</button></div>
   <div id="atcChips"></div><div id="atcLog"></div><div id="pttDot">● ÉMISSION</div></div>
  <button id="endCvr" class="glass" style="display:none;position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:25;padding:12px 20px;border-radius:12px;background:#ff5a4f;color:#fff;font-weight:900;font-size:15px;border:0;cursor:pointer">■ END CVR</button>
- <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button></div>
+ <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button></div>
 </div>
 
 <div id="toast"></div>
@@ -355,6 +357,8 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
  <p id="wxSum" style="font-size:12px;color:var(--dim);margin-top:10px"></p>
 </div></div>
 <div class="modal" id="mFail"><div class="box"><h3>Pannes <button data-close>✕</button></h3><div id="failBody"></div></div></div>
+<div class="modal" id="mMP"><div class="box"><h3>Multijoueur <button data-close>✕</button></h3><div id="mpBody"></div></div></div>
+<div class="modal" id="mRep"><div class="box"><h3>Enquêteurs : rapports d’accidents <button data-close>✕</button></h3><div id="repBody"></div></div></div>
 <div class="modal" id="mATC"><div class="box"><h3>Contrôle aérien <button data-close>✕</button></h3><div id="atcBody"></div></div></div>
 <!-- Choix de l'avion -->
 <div id="choose"><div class="wrap">
@@ -461,7 +465,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
-  { date:'2026-12-28', title:'ATC vivant, vrais bruits de crash, alarmes refaites, nouveaux aéroports', body:"• Contrôle aérien complet : le contrôleur et les autres avions parlent en anglais à la radio. Réponds dans le panneau RADIO en haut à droite : réponses toutes faites, chat (Entrée) ou micro (touche ² ou 🎙). Collationne les clairances, sinon il te relance. Altitude non tenue, alerte altitude basse, feu vu par la tour, crash : il réagit. Tous les échanges sont notés dans la transcription du CVR et dans le replay.<br>• Plus de trafic : Capville, Les Pins, Port-Nord, Pointe-Bleue et la Baie des Sables.<br>• ATC en français par défaut (English au choix). Les autres avions peuvent déclarer PAN PAN ou MAYDAY (feu visible derrière l’avion, départs suspendus). Le contrôleur se trompe parfois : mauvais indicatif, mauvais chiffre, et même une autorisation de décoller avec un avion en courte finale… demande « Confirmez ? ». Et ça râle sur la fréquence, comme en vrai.<br>• Nouveaux avions : Airbus A320, Boeing 767, Boeing 727 et DC-10 (trois moteurs, anciennes alarmes), avec leurs vraies alarmes. Annonce « APPROACHING DECISION HEIGHT / MINIMUMS » à l’atterrissage.<br>• Nouvelles pannes : moteur qui se détache au décollage (American 191) et feu en soute et en cabine (ValuJet 592 : fumée, cris, portes bloquées, pompiers).<br>• Pistes en pente (altiport du Pic, La Clairière) et fossés après le bout de piste (Pic, Clairière, Port-Nord).<br>• Lecteur de boîte noire : bureau d’enquête avec dossiers, documents, notes horodatées et rapport.<br>• 94 avions sur la carte : trafic en croisière au-dessus de l'île et parkings pleins. Bouton 👁 du panneau RADIO : la caméra suit un avion en détresse, une épave, un chasseur ou le trafic proche. Un avion en MAYDAY peut s'écraser avant la piste (boule de feu, épave, aéroport fermé).<br>• Si tu ne réponds plus à la tour : contact radio perdu, puis suspicion de détournement… et deux chasseurs viennent t'intercepter (le leader bat des ailes à ta gauche). Réponds à la radio pour que tout rentre dans l'ordre.<br>• Nouveaux sons fabriqués par le jeu : arbres qui craquent et tombent, feuillage, tôle froissée, débris qui retombent, gerbe d'eau, béton, crépitement de la glissade.<br>• Nouveaux aéroports : Pointe-Bleue (piste sur une digue dans la mer), Baie des Sables (la piste finit sur la plage, on arrive au ras de l'eau) et l'altiport du Pic au sommet de l'île. Rampes d'approche et PAPI.<br>• Sons réels : le raclement de la carlingue quand l'avion touche sans train ou glisse, et des bruits d'impact, tirés de vrais enregistrements d'accidents.<br>• Alarmes refaites (enveloppes GPWS réelles, priorités, plus d'alarmes pendant la glissade) et annonces 500, 400, 300, 200, 100… même en urgence.<br>• Crashs plus réalistes : fuselage écrasé, moteurs arrachés, tonneaux, morceaux qui se retournent, feu au sol, champignon de feu, gerbe d'eau. Survivants calculés d'après la vitesse au moment du choc." },
+  { date:'2026-12-28', title:'ATC vivant, vrais bruits de crash, alarmes refaites, nouveaux aéroports', body:"• Contrôle aérien complet : le contrôleur et les autres avions parlent en anglais à la radio. Réponds dans le panneau RADIO en haut à droite : réponses toutes faites, chat (Entrée) ou micro (touche ² ou 🎙). Collationne les clairances, sinon il te relance. Altitude non tenue, alerte altitude basse, feu vu par la tour, crash : il réagit. Tous les échanges sont notés dans la transcription du CVR et dans le replay.<br>• Plus de trafic : Capville, Les Pins, Port-Nord, Pointe-Bleue et la Baie des Sables.<br>• ATC en français par défaut (English au choix). Les autres avions peuvent déclarer PAN PAN ou MAYDAY (feu visible derrière l’avion, départs suspendus). Le contrôleur se trompe parfois : mauvais indicatif, mauvais chiffre, et même une autorisation de décoller avec un avion en courte finale… demande « Confirmez ? ». Et ça râle sur la fréquence, comme en vrai.<br>• Multijoueur (bouton 🌍) : vole avec d’autres joueurs, vois leurs avions, entends leurs messages radio. Après un crash, bouton « 📤 Envoyer la boîte noire » aux enquêteurs (tu ne peux pas la lire toi-même). Bouton 🔔 : les rapports d’enquête publiés, avec le CVR et le FDR de chaque accident.<br>• Nouveaux avions : Airbus A320, Boeing 767, Boeing 727 et DC-10 (trois moteurs, anciennes alarmes), avec leurs vraies alarmes. Annonce « APPROACHING DECISION HEIGHT / MINIMUMS » à l’atterrissage.<br>• Nouvelles pannes : moteur qui se détache au décollage (American 191) et feu en soute et en cabine (ValuJet 592 : fumée, cris, portes bloquées, pompiers).<br>• Pistes en pente (altiport du Pic, La Clairière) et fossés après le bout de piste (Pic, Clairière, Port-Nord).<br>• Lecteur de boîte noire : bureau d’enquête avec dossiers, documents, notes horodatées et rapport.<br>• 94 avions sur la carte : trafic en croisière au-dessus de l'île et parkings pleins. Bouton 👁 du panneau RADIO : la caméra suit un avion en détresse, une épave, un chasseur ou le trafic proche. Un avion en MAYDAY peut s'écraser avant la piste (boule de feu, épave, aéroport fermé).<br>• Si tu ne réponds plus à la tour : contact radio perdu, puis suspicion de détournement… et deux chasseurs viennent t'intercepter (le leader bat des ailes à ta gauche). Réponds à la radio pour que tout rentre dans l'ordre.<br>• Nouveaux sons fabriqués par le jeu : arbres qui craquent et tombent, feuillage, tôle froissée, débris qui retombent, gerbe d'eau, béton, crépitement de la glissade.<br>• Nouveaux aéroports : Pointe-Bleue (piste sur une digue dans la mer), Baie des Sables (la piste finit sur la plage, on arrive au ras de l'eau) et l'altiport du Pic au sommet de l'île. Rampes d'approche et PAPI.<br>• Sons réels : le raclement de la carlingue quand l'avion touche sans train ou glisse, et des bruits d'impact, tirés de vrais enregistrements d'accidents.<br>• Alarmes refaites (enveloppes GPWS réelles, priorités, plus d'alarmes pendant la glissade) et annonces 500, 400, 300, 200, 100… même en urgence.<br>• Crashs plus réalistes : fuselage écrasé, moteurs arrachés, tonneaux, morceaux qui se retournent, feu au sol, champignon de feu, gerbe d'eau. Survivants calculés d'après la vitesse au moment du choc." },
   { date:'2026-12-28', title:'Tes propres touches, axes du joystick et départ libre', body:"• Touches du clavier : ouvre l'aide (H) et clique sur Changer, puis appuie sur la touche voulue (+ pour en ajouter une deuxième). Bouton pour remettre les touches d'origine.<br>• Joystick et manette : dans Options, choisis l'axe du roulis, du tangage, du palonnier et des gaz (ou clique Détecter et bouge l'axe), avec « inverser » pour chacun. Les boutons se règlent comme avant (Évacuation et END CVR ajoutés).<br>• Départ libre : sur la carte de départ, coche « Départ libre », clique où tu veux, choisis l'altitude (500 à 60 000 ft) et le cap.<br>• L'air se raréfie correctement au-dessus de 36 000 ft : très haut, l'avion vole lentement et décroche facilement." },
   { date:'2026-12-28', title:'Manettes Bluetooth et vibreur de décrochage', body:"• Manettes de console (Xbox, PlayStation, Switch Pro, 8BitDo…) en Bluetooth ou USB reconnues toutes seules : stick gauche = manche, stick droit = palonnier, RT/LT = gaz (plus on appuie, plus ça va vite), croix = regarder autour, A freins, B train, X aérofreins, Y caméra, LB/RB volets, Select pilote auto, Start pause.<br>• Chaque manette garde ses propres réglages (le T.Flight et la manette Bluetooth ne se mélangent plus).<br>• La manette vibre quand l'avion décroche (vibreur de manche), et aux chocs et crashs. Réglage et bouton Tester dans Options." },
   { date:'2026-12-28', title:'Évacuation, panne 301, toutes les pannes sur tous les avions', body:"• Bouton 🚨 ÉVACUATION quand l'avion est arrêté au sol : toboggans jaunes et tout le monde sort en courant (ou à la nage).<br>• Nouvelle panne 301 (Birgenair 301) : tube de Pitot bouché, la vitesse affichée monte toute seule, le pilote auto cabre et réduit les gaz, l'avion décroche ailes à plat, puis tombe en tournant sur lui-même.<br>• Toutes les pannes marchent sur tous les avions (870, 611, 2574, 301, TAM, inverseurs, feux…), aussi dans le menu PANNES.<br>• Arbres : chaque partie de l'avion peut toucher (ailes, moteurs, empennage, fuselage) ; dégâts selon la vitesse, l'avion fauche les arbres et s'abîme petit à petit avant de se disloquer.<br>• Sol : un contact à faible pente, ailes à plat, fait glisser l'avion au lieu de l'exploser ; un toucher un peu trop rapide casse le train au lieu de tout détruire." },
@@ -2794,6 +2798,10 @@ function updFailButtons(){
   $('bEvac').style.display = canEvac() ? 'block' : 'none';
 }
 $('bATC').onclick = () => { renderATC(); openModal('mATC'); };
+$('bMP').onclick = () => { renderMP(); openModal('mMP'); };
+$('bRep').onclick = () => { repWatch(); renderReports(); openModal('mRep'); };
+$('crashSend').onclick = () => sendBlackBox();
+setTimeout(() => repWatch(), 4000);
 $('hardover').onclick = () => { if (F.crashed) return; F.hardover = !F.hardover; F.hardT = 0; $('hardover').classList.toggle('on', F.hardover); sfx.tone(140,.12,'square',.3); };
 $('bHangar').onclick = () => { if (!paused) $('bPause').click(); stopAllSounds(); showChooser(true); };
 $('bNotif').onclick = () => { openModal('mNotif'); renderNotifs(); };
@@ -3795,7 +3803,8 @@ function normTx(t){
 }
 function pilotSay(text, viaMic){
   text = String(text || '').trim(); if (!text) return;
-  unlockAudio(); radioTx(CALLSIGN + (viaMic ? ' 🎙' : ''), text, '', 'pilot', () => setTimeout(() => atcHear(text), 900 + Math.random()*1300));
+  unlockAudio(); if (MP.on) NET.push(`rooms/${MP.room}/radio`, { u: NET.uid, n: MP.name, cs: CALLSIGN, txt: text, t: Date.now() });
+  radioTx(CALLSIGN + (viaMic ? ' 🎙' : ''), text, '', 'pilot', () => setTimeout(() => atcHear(text), 900 + Math.random()*1300));
 }
 const has = (s, re) => re.test(s);
 function atcHear(text){
@@ -4135,9 +4144,143 @@ function distressReset(){
   Object.assign(RADIO, { hijack:0, silent:0, closed:null });
 }
 
+/* ===================== MULTIJOUEUR ET ENQUÊTES PARTAGÉES (Firebase Realtime Database) =====================
+   Mets ici la configuration de ton projet Firebase (console Firebase → Paramètres du projet → Tes applis → Web).
+   Sans configuration, le jeu utilise un mode « local » (plusieurs onglets du même navigateur) pour tester. */
+const FB_CONFIG = null;
+const FB_VER = '10.12.2';
+const DEV_ID = (() => { let d = localStorage.getItem('sl3d_dev'); if (!d){ d = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('sl3d_dev', d); } return d; })();
+let NET = null;
+// même interface pour Firebase et pour le mode local : set, update, remove, push, get, on (valeur), onAdd (enfants ajoutés), dropOnLeave
+async function netInit(){
+  if (NET) return NET;
+  if (FB_CONFIG){
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A, D, U] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js'), import(base + 'firebase-auth.js')]);
+    const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app); await U.signInAnonymously(auth); const db = D.getDatabase(app), R = p => D.ref(db, 'sl/' + p);
+    NET = { kind:'firebase', uid: auth.currentUser.uid,
+      set: (p, v) => D.set(R(p), v), update: (p, v) => D.update(R(p), v), remove: p => D.remove(R(p)), push: (p, v) => D.push(R(p), v).then(r => r.key),
+      get: async p => (await D.get(R(p))).val(), on: (p, cb) => D.onValue(R(p), s => cb(s.val())),
+      onAdd: (p, cb, n = 30) => D.onChildAdded(D.query(R(p), D.limitToLast(n)), s => cb(s.key, s.val())),
+      dropOnLeave: p => D.onDisconnect(R(p)).remove(), now: () => Date.now() };
+  } else {
+    // mode local : localStorage + évènement « storage » entre onglets
+    const K = p => 'slnet:' + p, subs = [];
+    const read = p => { try { return JSON.parse(localStorage.getItem(K(p))); } catch(e){ return null; } };
+    const tree = p => { const pre = K(p) + '/', o = {}; let any = false; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(pre)){ any = true; const rest = k.slice(pre.length).split('/'); let c = o; for (let j = 0; j < rest.length - 1; j++) c = c[rest[j]] = c[rest[j]] || {}; try { c[rest[rest.length-1]] = JSON.parse(localStorage.getItem(k)); } catch(e){} } } const v = read(p); return v != null ? v : any ? o : null; };
+    const flat = (p, v) => { if (v && typeof v === 'object' && !Array.isArray(v)) for (const k in v) flat(p + '/' + k, v[k]); else localStorage.setItem(K(p), JSON.stringify(v)); };
+    const wipe = p => { const pre = K(p); for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (k === pre || k.startsWith(pre + '/')) localStorage.removeItem(k); } };
+    const fire = () => subs.forEach(s => s());
+    addEventListener('storage', e => { if (e.key && e.key.startsWith('slnet:')) fire(); });
+    const uid = 'u' + Math.random().toString(36).slice(2, 9);
+    NET = { kind:'local', uid,
+      set: async (p, v) => { wipe(p); if (v != null) localStorage.setItem(K(p), JSON.stringify(v)); fire(); }, update: async (p, v) => { const o = read(p) || {}; Object.assign(o, v); localStorage.setItem(K(p), JSON.stringify(o)); fire(); }, remove: async p => { wipe(p); fire(); },
+      push: async (p, v) => { const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); localStorage.setItem(K(p + '/' + k), JSON.stringify(v)); fire(); return k; },
+      get: async p => tree(p), on: (p, cb) => { let last = ''; const f = () => { const v = tree(p), j = JSON.stringify(v); if (j !== last){ last = j; cb(v); } }; subs.push(f); f(); },
+      onAdd: (p, cb, n = 30) => { const seen = new Set(); let first = true; const f = () => { const v = tree(p) || {}; const ks = Object.keys(v).sort(); for (const k of (first ? ks.slice(-n) : ks)) if (!seen.has(k)){ seen.add(k); cb(k, v[k]); } first = false; }; subs.push(f); f(); },
+      dropOnLeave: p => addEventListener('beforeunload', () => wipe(p)), now: () => Date.now() };
+  }
+  return NET;
+}
+// gros contenu (boîte noire avec le son du CVR) : découpé en morceaux de 400 000 caractères
+async function netPutBig(path, str){ const n = Math.ceil(str.length/4e5); for (let i = 0; i < n; i++) await NET.set(`${path}/c${i}`, str.slice(i*4e5, (i + 1)*4e5)); return n; }
+async function netGetBig(path, n){ let s = ''; for (let i = 0; i < n; i++) s += (await NET.get(`${path}/c${i}`)) || ''; return s; }
+
+/* ----- joueurs en ligne ----- */
+const MP = { on:false, room:'ile', name: localStorage.getItem('sl3d_mpName') || '', remote: new Map(), sendT:0, joinT:0, list:{} };
+async function mpJoin(){
+  try { await netInit(); } catch(e){ msg('Multijoueur : connexion impossible (' + e.message + ')'); return; }
+  MP.name = ($('mpName').value || MP.name || 'Pilote').trim().slice(0, 20); MP.room = ($('mpRoom').value || 'ile').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'ile';
+  localStorage.setItem('sl3d_mpName', MP.name); MP.on = true; MP.joinT = Date.now();
+  const me = `rooms/${MP.room}/p/${NET.uid}`; NET.dropOnLeave(me); mpSend(true);
+  NET.on(`rooms/${MP.room}/p`, v => { MP.list = v || {}; mpSync(); renderMP(); });
+  NET.onAdd(`rooms/${MP.room}/radio`, (k, m) => { if (!MP.on || !m || !m.txt || m.u === NET.uid || m.t < MP.joinT - 2000) return; radioTx(`${m.n} (${m.cs || 'joueur'})`, m.txt, '', 'traffic'); }, 5);
+  msg(`🌍 Tu es en ligne dans le salon « ${MP.room} » (${NET.kind === 'firebase' ? 'Firebase' : 'mode local, même navigateur'})`); $('bMP').classList.add('hot'); renderMP();
+}
+function mpLeave(){ if (!MP.on) return; NET.remove(`rooms/${MP.room}/p/${NET.uid}`); MP.on = false; for (const [, r] of MP.remote){ scene.remove(r.obj); } MP.remote.clear(); $('bMP').classList.remove('hot'); renderMP(); msg('Multijoueur : déconnecté'); }
+function mpSend(force){
+  if (!MP.on || !F) return;
+  const q = F.q, p = F.pos, v = F.vel, r = n => Math.round(n*100)/100;
+  NET.set(`rooms/${MP.room}/p/${NET.uid}`, { n: MP.name, pl: planeCfg.id, x:r(p.x), y:r(p.y), z:r(p.z), qx:r(q.x*1e4)/1e4, qy:r(q.y*1e4)/1e4, qz:r(q.z*1e4)/1e4, qw:r(q.w*1e4)/1e4, vx:r(v.x), vy:r(v.y), vz:r(v.z),
+    g: F.gearDown ? 1 : 0, c: F.crashed ? 1 : 0, kt: Math.round(F.ias || 0), t: Date.now() });
+}
+async function mpSync(){
+  const now = Date.now();
+  for (const [uid, s] of Object.entries(MP.list)){
+    if (uid === NET.uid || !s || now - (s.t || 0) > 15000) continue;
+    let R = MP.remote.get(uid);
+    if (!R || R.pl !== s.pl){
+      if (R) scene.remove(R.obj);
+      const cfg = PLANES.find(p => p.id === s.pl) || PLANES[0]; let t; try { t = await npcType(cfg); } catch(e){ continue; }
+      const obj = new THREE.Group(), near = t.holder.clone(true), far = t.far.clone(true); obj.add(near, far); scene.add(obj);
+      R = { obj, near, far, pl: s.pl, dims: t.dims, cs: s.n }; MP.remote.set(uid, R); setTag(obj, '👤 ' + s.n, '#7fe3d6');
+    }
+    R.s = s; R.recv = now;
+  }
+  for (const [uid, R] of MP.remote) if (!MP.list[uid] || now - (MP.list[uid].t || 0) > 15000){ scene.remove(R.obj); MP.remote.delete(uid); }
+}
+function updMP(dt){
+  if (!MP.on) return;
+  MP.sendT -= dt; if (MP.sendT <= 0){ MP.sendT = .2; mpSend(); }
+  const now = Date.now();
+  for (const R of MP.remote.values()){ const s = R.s; if (!s) continue; const k = Math.min(2, (now - s.t)/1000);   // on prolonge le mouvement entre deux messages
+    const want = new THREE.Vector3(s.x + s.vx*k, s.y + s.vy*k, s.z + s.vz*k); R.obj.position.lerp(want, Math.min(1, dt*8));
+    R.obj.quaternion.slerp(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw), Math.min(1, dt*8));
+    const d = camera.position.distanceTo(R.obj.position); R.near.visible = d < 3000; R.far.visible = d >= 3000;
+    // collision avec un autre joueur
+    if (!F.crashed && !s.c && R.obj.position.distanceTo(F.pos) < (dims.span + R.dims.span)*.35 && !F.onGround) crash(`Collision en vol avec ${s.n} !`, { collision:true });
+  }
+}
+function renderMP(){
+  const B = $('mpBody'); if (!B) return;
+  const L = Object.entries(MP.list || {}).filter(([, s]) => s && Date.now() - (s.t || 0) < 15000);
+  B.innerHTML = `<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#cfd8dc">Vole avec d’autres joueurs sur la même île : chacun voit les avions des autres, entend leurs messages radio, et peut les percuter… Le serveur est ${FB_CONFIG ? '<b>Firebase</b>' : '<b>pas encore configuré</b> : en attendant, le mode local relie seulement les onglets de ce navigateur'}.</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px">Ton nom de pilote<input id="mpName" value="${esc(MP.name)}" maxlength="20" style="width:100%"></label><label style="font-size:12px">Salon<input id="mpRoom" value="${esc(MP.room)}" maxlength="20" style="width:100%"></label></div>
+   <div class="atcBtns" style="margin-top:10px">${MP.on ? '<button id="mpLeave">Quitter le salon</button>' : '<button id="mpJoin">Rejoindre le salon</button>'}</div>
+   <h4 style="margin:14px 0 6px">En ligne (${L.length})</h4><div style="font-size:12px;line-height:1.6">${L.map(([u, s]) => `${u === (NET && NET.uid) ? '🟢 <b>toi</b>' : '👤'} ${esc(s.n)} · ${esc((PLANES.find(p => p.id === s.pl) || {}).short || s.pl)} · ${s.kt} kt · ${Math.round(s.y/.3048)} ft${s.c ? ' · 💥 crash' : ''}`).join('<br>') || '<i style="opacity:.6">Personne pour l’instant.</i>'}</div>`;
+  const j = $('mpJoin'); if (j) j.onclick = () => mpJoin(); const l = $('mpLeave'); if (l) l.onclick = () => mpLeave();
+}
+
+/* ----- envoyer la boîte noire aux enquêteurs (sans pouvoir la lire soi-même) ----- */
+async function sendBlackBox(){
+  try { await netInit(); } catch(e){ return msg('Envoi impossible : ' + e.message); }
+  const b = $('crashSend'); b.disabled = true; b.textContent = 'Envoi…';
+  try {
+    const d = fdrData(), c = cvrGet(); if (c) d.cvr = { debut_t:c.debut_t, frequence:c.sr, micro:c.micro, wav_base64: await blobB64(wavBlob(c.pcm, c.sr)) };
+    const str = JSON.stringify(d), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const n = await netPutBig(`bb/${id}`, str);
+    await NET.set(`bbmeta/${id}`, { id, n, size: str.length, pilot: MP.name || localStorage.getItem('sl3d_mpName') || 'Pilote', dev: DEV_ID, plane: planeCfg.name, planeId: planeCfg.id, when: Date.now(),
+      why: ($('crashWhy').textContent || '').slice(0, 300), place: (nearestAirport()[0] || {}).name || '', status: 'reçue' });
+    const mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]'); mine.push(id); localStorage.setItem('sl3d_myBB', JSON.stringify(mine));
+    b.textContent = '✓ Envoyée aux enquêteurs'; msg('📤 Boîte noire envoyée : les enquêteurs vont l’analyser et rendre un rapport (tu seras prévenu).');
+  } catch(e){ b.disabled = false; b.textContent = '📤 Envoyer la boîte noire'; msg('Envoi impossible : ' + e.message); }
+}
+
+/* ----- notifications : rapports d'enquête rendus par les enquêteurs ----- */
+const REP = { list:{}, seen: new Set(JSON.parse(localStorage.getItem('sl3d_repSeen') || '[]')), started:false };
+async function repWatch(){
+  if (REP.started) return; REP.started = true;
+  try { await netInit(); } catch(e){ return; }
+  NET.on('reports', v => { REP.list = v || {}; repBadge(); if ($('mRep').classList.contains('on')) renderReports(); });
+}
+function repBadge(){ const n = Object.keys(REP.list).filter(k => !REP.seen.has(k)).length, b = $('repBadge'); b.textContent = n; b.style.display = n ? 'block' : 'none';
+  const mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]'); for (const [k, r] of Object.entries(REP.list)) if (mine.includes(r.bb) && !REP.seen.has(k) && !REP['told' + k]){ REP['told' + k] = 1; msg('🔔 Le rapport d’enquête sur TON accident est publié !'); } }
+function renderReports(open){
+  const B = $('repBody'), L = Object.entries(REP.list).sort((a, b) => (b[1].when || 0) - (a[1].when || 0)), mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]');
+  if (open){ const r = REP.list[open]; REP.seen.add(open); localStorage.setItem('sl3d_repSeen', JSON.stringify([...REP.seen])); repBadge();
+    B.innerHTML = `<button id="repBack" class="btn2" style="margin-bottom:8px">← Tous les rapports</button><h4 style="margin:0 0 4px">${esc(r.title)}</h4><div style="font-size:11px;opacity:.7;margin-bottom:8px">${esc(r.kind || 'Accident')} · ${esc(r.plane || '')} · pilote : ${esc(r.pilot || '?')} · enquêteur : ${esc(r.author || '?')} · ${new Date(r.when).toLocaleString('fr-FR')}</div>
+      ${r.bb ? `<div class="atcBtns"><button id="repOpen">🎧 Écouter le CVR et voir le FDR</button></div>` : ''}
+      <pre style="white-space:pre-wrap;font:12px/1.55 system-ui,sans-serif;max-height:55vh;overflow:auto;background:rgba(0,0,0,.25);padding:10px;border-radius:10px">${esc(r.report || '')}</pre>`;
+    $('repBack').onclick = () => renderReports(); const o = $('repOpen'); if (o) o.onclick = () => open && window.open('replay.html?bb=' + encodeURIComponent(r.bb), '_blank');
+    return; }
+  B.innerHTML = `<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#cfd8dc">Les enquêteurs publient ici leurs rapports sur les accidents des joueurs : lis-les pour apprendre des erreurs des autres. Tu peux écouter le CVR et rejouer le FDR de chaque accident.</p>
+    ${L.map(([k, r]) => `<div class="repItem" data-k="${k}" style="border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;${REP.seen.has(k) ? 'opacity:.7' : 'border-color:#7fe3d6'}">${REP.seen.has(k) ? '' : '🔵 '}<b>${esc(r.title)}</b>${mine.includes(r.bb) ? ' <span style="color:#ffb020">· ton accident</span>' : ''}<br><small style="opacity:.7">${esc(r.plane || '')} · ${new Date(r.when).toLocaleDateString('fr-FR')} · ${esc((r.report || '').replace(/\s+/g, ' ').slice(0, 120))}…</small></div>`).join('') || '<i style="opacity:.6">Aucun rapport publié pour l’instant.</i>'}`;
+  B.querySelectorAll('.repItem').forEach(el => el.onclick = () => renderReports(el.dataset.k));
+}
+
 function updRadio(dt){
   if (!planeCfg || !F) return;
-  RADIO.t += dt; RADIO.quiet += dt; radioNext(); updFighters(dt); updTags(); stepVJ(dt);
+  RADIO.t += dt; RADIO.quiet += dt; radioNext(); updFighters(dt); updTags(); stepVJ(dt); updMP(dt);
   if ((RADIO.chipT = (RADIO.chipT || 0) + dt) > .5){ RADIO.chipT = 0; radioChips(); const ph = RADIO.phase, f = F.onGround ? (ph === 'landed' ? 'GND' : 'TWR') : /dep|enroute/.test(ph) ? 'DEP' : ph === 'app' || ph === 'appTwr' ? 'APP' : 'TWR'; $('radioFreq').textContent = (nearestAirport()[0]?.code || '') + ' ' + f + ' ' + ({ TWR:FREQ.tower, GND:FREQ.ground, DEP:FREQ.dep, APP:FREQ.app }[f][0]); }
   const [ap, dist] = nearestAirport(), cs = CALL_EN, air = !F.onGround;
   // pas de réponse à une clairance : le contrôleur relance
