@@ -36,7 +36,7 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
 .tl{display:grid;grid-template-columns:64px 52px 74px 1fr;gap:6px;padding:3px 4px;border-radius:5px;cursor:pointer;color:#7f8e96}
 .tl.past{color:#d6e2e6}.tl.now{background:rgba(57,225,200,.14);color:#fff}
 .tl .h{font-family:ui-monospace,Menlo,monospace}.tl .s{font-family:ui-monospace,Menlo,monospace;color:var(--dim)}
-.tl .w{font-weight:800}.tl.alarme .w{color:var(--red)}.tl.voix .w{color:var(--acc)}.tl.son .w{color:var(--amb)}.tl.fin .w{color:#c88bff}
+.tl .w{font-weight:800}.tl.alarme .w{color:var(--red)}.tl.voix .w{color:var(--acc)}.tl.son .w{color:var(--amb)}.tl.fin .w{color:#c88bff}.tl.radio .w{color:#8ec5ff}.tl.radio .x{color:#bcd8ff;font-style:italic}
 .tl.alarme .x{color:#ff9a90;font-weight:800}
 #ctlP{grid-area:ctl;display:flex;flex-direction:column}
 #ctlRow{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:0}
@@ -139,6 +139,12 @@ const ARCH_AIRPORTS = [
   { code:'PTN', name:'Port-Nord', size:'mid', town:'Port-Nord', loc:[ [4300, -4700, 6300, -4150, 40, ''] ] },
   { code:'DUN', name:'Les Dunes', size:'strip', town:'Sablon', loc:[ [-1800, 6050, -1050, 6350, 23, ''] ] },
   { code:'BEL', name:'Altiport du Belvédère', size:'strip', town:'', loc:[ [-3350, -950, -2800, -720, 20, ''] ] },
+  // piste qui avance dans la mer sur une digue (comme Madère ou Saint-Martin) : on arrive au ras de l'eau
+  { code:'PBL', name:'Pointe-Bleue (piste sur la mer)', size:'mid', town:'', narrow:true, loc:[ [9200, -1050, 11500, -1300, 45, ''] ] },
+  // piste qui finit sur la plage (comme Saint-Martin / Princess Juliana) : on arrive depuis la mer, à quelques mètres au-dessus du sable
+  { code:'BAI', name:'Baie des Sables (plage)', size:'mid', town:'', beach:true, loc:[ [3500, 5900, 3500, 8020, 45, ''] ] },
+  // altiport sur la crête, au sommet de l'île, à près de 900 m (comme Courchevel) : ravins des deux côtés
+  { code:'PIC', name:'Altiport du Pic (sommet)', size:'strip', town:'', loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
 ];
 const TOWNS = [ ['Capville', 6600, 2700, 2300, 230, 15, 150], ['Boisvert', -900, -6500, 600, 28, 5, 12], ['Valfeuille', -8500, 2800, 550, 24, 5, 11], ['Port-Nord', 6900, -5600, 650, 30, 5, 14], ['Sablon', -300, 6700, 450, 18, 4, 9] ];
 let MAP = null, HM = null, AIRPORTS = [], RUNWAYS = [], APRONS = [], MAPID = 'arch';
@@ -363,7 +369,7 @@ const fmtT = t => { const s = Math.max(0, t), m = Math.floor(s/60); return `${St
 // événements de la transcription : paroles (micro), alarmes, pilote auto, impact, fin d'enregistrement
 function buildEvents(obj, t0){
   EV = [];
-  for (const tr of (obj.transcription || [])) if (isFinite(tr.t)){ const t = tr.t - t0; if (t >= -2 && t <= tMax + 15) EV.push({ t:Math.max(0, t), h:tr.heure, who:'PILOTE', kind:'voix', txt:'« ' + tr.texte + ' »' }); }
+  for (const tr of (obj.transcription || [])) if (isFinite(tr.t)){ const t = tr.t - t0; if (t >= -2 && t <= tMax + 15) EV.push({ t:Math.max(0, t), h:tr.heure, who:tr.qui || 'PILOTE', kind: tr.qui && tr.qui !== 'PILOTE' ? 'radio' : 'voix', txt:'« ' + tr.texte + ' »' }); }
   let prevAl = new Set(), prevAp = null, prevGear = null, prevFl = null;
   for (const m of M){
     const al = new Set(m.alarmes || []);
