@@ -740,12 +740,13 @@ async function renderBB(){
   });
 }
 async function openBB(id, btn){
-  const all = await DB.all(), have = all.find(c => c.bb === id); if (have) return openCase(have.id);
+  const all = await DB.all(), have = all.find(c => c.bb === id); if (have){ await openCase(have.id); if (have.fdr) tryLoad(have.fdr, true); return; }
   if (btn){ btn.disabled = true; btn.textContent = 'Téléchargement…'; }
   const meta = await NET.get(`bbmeta/${id}`), str = await netGetBig(`bb/${id}`, meta.n);
   const c = { id: 'c' + Date.now(), bb: id, title: `Accident du ${meta.plane} de ${meta.pilot}`, flight: meta.pilot, plane: meta.plane, date: new Date(meta.when).toISOString().slice(0, 10), place: meta.place || '', kind: 'Accident',
     created: Date.now(), updated: Date.now(), fdr: str, docs: [{ name: 'Message du pilote / du jeu', text: meta.why || '', added: Date.now() }], notes: [], report: REPORT_TPL };
-  await DB.put(c); if (meta.status === 'reçue') NET.update(`bbmeta/${id}`, { status: 'enquête en cours' }); openCase(c.id);
+  if (!str) { if (btn){ btn.disabled = false; btn.textContent = 'Ouvrir l’enquête'; } return alert('La boîte noire n’a pas pu être téléchargée (connexion ?). Réessaie.'); }
+  await DB.put(c); if (meta.status === 'reçue') NET.update(`bbmeta/${id}`, { status: 'enquête en cours' }); await openCase(c.id); tryLoad(c.fdr, true);
 }
 async function publishReport(){
   if (!CASE) return; try { await netInit(); } catch(e){ return alert('Pas de connexion : ' + e.message); }
@@ -773,12 +774,15 @@ async function initReplay(){
 }
 initReplay();
 addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable) return; if (e.key === ' '){ e.preventDefault(); $('play').click(); } if (e.key === 'ArrowRight') T = Math.min(tMax, T + 2); if (e.key === 'ArrowLeft') T = Math.max(0, T - 2); });
-const tryLoad = async (txt, fromCase) => { $('err').textContent = ''; try { await loadJSON(JSON.parse(txt)); if (CASE && !fromCase){ CASE.fdr = txt; saveCase(); } } catch(e){ console.error(e); $('load').style.display = 'flex'; $('app').style.display = 'none'; $('err').textContent = e.message.startsWith('Ce ') || e.message.startsWith('Pas ') ? e.message : 'Fichier illisible : ' + e.message; } };
+const tryLoad = async (txt, fromCase) => { $('err').textContent = ''; try {
+  txt = String(txt || '').trim().replace(/^\uFEFF/, '');
+  if (!txt){ if (CASE && CASE.fdr){ txt = CASE.fdr; fromCase = true; } else throw new Error('Pas de boîte noire : glisse le fichier .json, colle son contenu, ou ouvre une boîte reçue des joueurs.'); }
+  await loadJSON(JSON.parse(txt)); if (CASE && !fromCase){ CASE.fdr = txt; saveCase(); } } catch(e){ console.error(e); $('load').style.display = 'flex'; $('app').style.display = 'none'; $('err').textContent = e.message.startsWith('Ce ') || e.message.startsWith('Pas ') ? e.message : 'Fichier illisible : ' + e.message; } };
 $('drop').onclick = () => $('file').click();
-$('file').onchange = async e => { const f = e.target.files[0]; if (f) tryLoad(await f.text()); };
+$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!f.size){ $('err').textContent = 'Ce fichier est vide (0 octet) : télécharge à nouveau la boîte noire.'; return; } tryLoad(await f.text()); };
 ['dragenter','dragover'].forEach(k => $('drop').addEventListener(k, e => { e.preventDefault(); $('drop').classList.add('over'); }));
 ['dragleave','drop'].forEach(k => $('drop').addEventListener(k, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
-$('drop').addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (f) tryLoad(await f.text()); });
+$('drop').addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (!f) return; if (!f.size){ $('err').textContent = 'Ce fichier est vide (0 octet) : télécharge à nouveau la boîte noire.'; return; } tryLoad(await f.text()); });
 $('go').onclick = () => tryLoad($('paste').value);
 // exemple : décollage de CAP 08L, montée, panne moteur avec feu, alarmes, retour
 $('demo').onclick = () => {
