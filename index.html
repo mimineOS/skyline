@@ -41,6 +41,12 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #menuBar{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #bATC{width:auto;padding:0 12px;border-radius:17px;font-size:11px;font-weight:900;letter-spacing:1px;color:#e8f2f4}
 #bATC.emerg{background:#d22a1e;border-color:#ff8a80;animation:blink 1s steps(2) infinite}
+#welcome{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(3,8,12,.88);backdrop-filter:blur(6px)}
+#welcome .wBox{width:min(380px,92vw);background:#0b1a22;border:1px solid rgba(127,227,214,.45);border-radius:18px;padding:22px;color:#e8f2f4;text-align:center;font-family:system-ui,sans-serif}
+#welcome h2{margin:6px 0 6px;font-size:20px}#welcome p{font-size:13px;opacity:.8;margin:0 0 14px;line-height:1.45}
+#welcome label{display:block;text-align:left;font-size:12px;font-weight:700;margin:10px 0 0;color:#7fe3d6}
+#welcome input{display:block;width:100%;box-sizing:border-box;margin-top:5px;background:#03080c;border:1px solid rgba(127,227,214,.4);border-radius:10px;color:#fff;padding:11px;font-size:16px}
+#wErr{color:#ff8a80;font-size:12px;min-height:16px;margin-top:8px}#wGo{width:100%;margin-top:6px;border:0;border-radius:12px;padding:13px;background:#7fe3d6;color:#062024;font-weight:900;font-size:16px;cursor:pointer}
 #gsBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:#c62828;color:#fff;font-weight:900;padding:6px 14px;border-radius:10px;letter-spacing:1px;font-size:12px}
 #clrBox{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(6,14,20,.94);border:1px solid #7fe3d6;color:#e8f2f4;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5}#clrBox button{border:0;border-radius:8px;padding:5px 9px;background:#7fe3d6;color:#062024;font-weight:800;cursor:pointer}
 .rdClr{margin-top:8px;padding:7px;border:1px solid rgba(127,227,214,.3);border-radius:9px}.rdClr input,.rdClr select{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:7px;color:#fff;padding:5px;min-width:0}
@@ -369,6 +375,10 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
  <p id="wxSum" style="font-size:12px;color:var(--dim);margin-top:10px"></p>
 </div></div>
 <div class="modal" id="mFail"><div class="box"><h3>Pannes <button data-close>✕</button></h3><div id="failBody"></div></div></div>
+<div id="welcome"><div class="wBox"><div style="font-size:30px">✈️</div><h2>Bienvenue dans Sky Line 3D</h2><p>Avant de voler, dis-nous qui tu es. Les autres joueurs et le contrôleur te verront avec ces noms.</p>
+<label>Ton nom de pilote<input id="wName" maxlength="20" placeholder="ex. Mimine" autocomplete="off"></label>
+<label>Ton indicatif de vol<input id="wCall" maxlength="8" placeholder="ex. UAL175" autocomplete="off" style="text-transform:uppercase"></label>
+<div id="wErr"></div><button id="wGo">C'est parti 🛫</button></div></div>
 <div id="gsBanner">⛔ GROUND STOP : interdiction de décoller</div><div id="clrBox"></div>
 <div id="radar"><canvas id="radarCv"></canvas><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
 <div class="modal" id="mMP"><div class="box"><h3>Multijoueur <button data-close>✕</button></h3><div id="mpBody"></div></div></div>
@@ -2831,7 +2841,16 @@ $('radarX').onclick = () => radarClose();
     let best = null, bd = 25; for (const t of Object.values(RADAR.lastT || {})){ const dd = Math.hypot(t.sx - mx, t.sz - my); if (dd < bd){ bd = dd; best = t; } } RADAR.sel = best ? best.id : null; renderRadarSide(); }); }
 setInterval(() => { if (RADAR.on && !$('radarSide').contains(document.activeElement)) renderRadarSide(); }, 2500);
 setTimeout(() => repWatch(), 4000);
-setTimeout(() => { if (!MP.on) mpJoin(); }, 6000);   // tout le monde est connecté au même ciel automatiquement
+// accueil : on donne d'abord son nom de pilote et son indicatif de vol, puis on est connecté au ciel commun
+function welcomeShow(){
+  const w = $('welcome'); $('wName').value = MP.name || ''; $('wCall').value = localStorage.getItem('sl3d_call') ? CALLSIGN : ''; w.style.display = 'flex'; setTimeout(() => $('wName').focus(), 50);
+  const go = () => { const n = $('wName').value.trim(), c = $('wCall').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!n){ $('wErr').textContent = 'Écris ton nom de pilote'; return $('wName').focus(); }
+    if (!/^[A-Z]{2,3}[0-9]{1,4}[A-Z]?$/.test(c)){ $('wErr').textContent = 'Indicatif de vol : 2 ou 3 lettres puis des chiffres (ex. UAL175, AFR447)'; return $('wCall').focus(); }
+    MP.name = n.slice(0, 20); localStorage.setItem('sl3d_mpName', MP.name); setCallsign(c); w.style.display = 'none'; if (!MP.on) mpJoin(); };
+  $('wGo').onclick = go; ['wName', 'wCall'].forEach(id => $(id).onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); });
+}
+setTimeout(welcomeShow, 0);
 $('hardover').onclick = () => { if (F.crashed) return; F.hardover = !F.hardover; F.hardT = 0; $('hardover').classList.toggle('on', F.hardover); sfx.tone(140,.12,'square',.3); };
 $('bHangar').onclick = () => { if (!paused) $('bPause').click(); stopAllSounds(); showChooser(true); };
 $('bNotif').onclick = () => { openModal('mNotif'); renderNotifs(); };
@@ -4322,9 +4341,9 @@ function radarOpen(){
 function radarClose(){ RADAR.on = false; $('radar').classList.remove('on'); if (MP.on) mpSend(true); }
 function radarTargets(){
   const T = [];
-  for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc' || s.c || !R.obj.visible) continue; T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true }); }
-  if (!RADAR.hideNpc) for (const n of NPCS) if (n.obj.visible && n.mode !== 'parked' && n.state !== 'crashed' && n.state !== 'gone') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: Math.round(n.obj.position.y/.3048), kt: Math.round((n.v || 0)*1.944), hdg: hdgOfQ(n.obj.quaternion), human:false, em: n.emerg });
-  if ((!MP.on || !RADAR.on) && !F.crashed) T.push({ id:'me', call: CALLSIGN, x: F.pos.x, z: F.pos.z, alt: altNow(), kt: Math.round(F.ias), hdg: hdgNow(), human:true });
+  for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc') continue; if (s.c){ T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: s.x, z: s.z, alt: 0, kt: 0, hdg: 0, human:true, crashed:true }); continue; } if (!R.obj.visible) continue; T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true }); }
+  if (!RADAR.hideNpc) for (const n of NPCS) if (n.state === 'crashed') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: 0, kt: 0, hdg: 0, human:false, crashed:true }); else if (n.obj.visible && n.mode !== 'parked' && n.state !== 'gone') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: Math.round(n.obj.position.y/.3048), kt: Math.round((n.v || 0)*1.944), hdg: hdgOfQ(n.obj.quaternion), human:false, em: n.emerg });
+  if (!MP.on || !RADAR.on) T.push(F.crashed ? { id:'me', call: CALLSIGN, x: F.pos.x, z: F.pos.z, alt: 0, kt: 0, hdg: 0, human:true, crashed:true } : { id:'me', call: CALLSIGN, x: F.pos.x, z: F.pos.z, alt: altNow(), kt: Math.round(F.ias), hdg: hdgNow(), human:true });
   return T;
 }
 const hdgOfQ = q => ((Math.round(-new THREE.Euler().setFromQuaternion(q, 'YXZ').y/D2R) % 360) + 360) % 360;
@@ -4339,7 +4358,10 @@ function drawRadar(){
     if (RADAR.zoom > .8){ g.fillStyle = 'rgba(232,242,244,.7)'; g.font = '10px system-ui'; g.fillText(r.ap.code, sx((r.x1 + r.x2)/2) + 6, sz((r.z1 + r.z2)/2) - 6); } }
   g.lineWidth = 1;
   const now = performance.now();
-  for (const t of radarTargets()){ const X = sx(t.x), Z = sz(t.z), sel = RADAR.sel === t.id, col = t.em ? '#ff5a4f' : t.human ? '#7fe3d6' : '#ffd36a';
+  for (const t of radarTargets()){ const X = sx(t.x), Z = sz(t.z), sel = RADAR.sel === t.id, col = t.crashed || t.em ? '#ff3b30' : t.human ? '#7fe3d6' : '#ffd36a';
+    if (t.crashed){ const bl = .55 + .45*Math.abs(Math.sin(performance.now()/300)); g.globalAlpha = bl; g.fillStyle = 'rgba(255,40,30,.25)'; g.beginPath(); g.arc(X, Z, 12, 0, Math.PI*2); g.fill();
+      g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X - 6, Z - 6); g.lineTo(X + 6, Z + 6); g.moveTo(X + 6, Z - 6); g.lineTo(X - 6, Z + 6); g.stroke(); g.lineWidth = 1; g.globalAlpha = 1;
+      g.fillStyle = col; g.font = 'bold 11px ui-monospace,monospace'; g.fillText(t.call, X + 14, Z - 4); g.fillText('CRASH', X + 14, Z + 9); t.sx = X; t.sz = Z; RADAR.lastT = RADAR.lastT || {}; RADAR.lastT[t.id] = t; continue; }
     const h = t.hdg*D2R; g.strokeStyle = col; g.beginPath(); g.moveTo(X, Z); g.lineTo(X + Math.sin(h)*t.kt*.22, Z - Math.cos(h)*t.kt*.22); g.stroke();   // vecteur vitesse (1 min)
     g.fillStyle = col; g.fillRect(X - 3, Z - 3, 6, 6); if (sel){ g.strokeRect(X - 8, Z - 8, 16, 16); }
     g.font = (sel ? 'bold ' : '') + '11px ui-monospace,monospace'; g.fillText(t.call, X + 9, Z - 4); g.fillText(`${String(Math.round(t.alt/100)).padStart(3, '0')} ${t.kt}`, X + 9, Z + 9);
@@ -4355,9 +4377,9 @@ function renderRadarSide(){
     [`Cleared takeoff ${rw}`, `${cs}, wind 250 at 8, runway ${rw}, cleared for takeoff.`], [`Cleared to land`, `${cs}, runway ${rw}, wind 250 at 8, cleared to land.`], [`Line up and wait`, `${cs}, runway ${rw}, line up and wait.`],
     [`Climb FL100`, `${cs}, climb and maintain flight level 100.`], [`Descend 3000`, `${cs}, descend and maintain 3000 feet.`], [`Heading 090`, `${cs}, fly heading 090.`], [`Go around`, `${cs}, go around, go around.`], [`Hold position`, `${cs}, hold position.`], [`Radar contact`, `${cs}, radar contact.`] ]) : [];
   $('radarSide').innerHTML = `<div class="rdH">🎧 CONTRÔLEUR · ${esc(MP.name || 'ATC')} · ${MP.on ? 'en ligne (' + Object.keys(MP.list || {}).length + ')' : 'hors ligne'}</div>
-    <div class="rdL">${T.filter(t => t.id !== 'me').map(t => `<div class="rdT ${t.id === RADAR.sel ? 'on' : ''}" data-id="${esc(t.id)}"><b style="color:${t.em ? '#ff5a4f' : t.human ? '#7fe3d6' : '#ffd36a'}">${esc(t.call)}</b> ${t.human ? '👤' : ''} ${String(Math.round(t.alt/100)).padStart(3, '0')} · ${t.kt} kt · ${String(t.hdg).padStart(3, '0')}°</div>`).join('') || '<i style="opacity:.6">Aucun avion.</i>'}</div>
+    <div class="rdL">${T.filter(t => t.id !== 'me').map(t => `<div class="rdT ${t.id === RADAR.sel ? 'on' : ''}" data-id="${esc(t.id)}"><b style="color:${t.crashed || t.em ? '#ff3b30' : t.human ? '#7fe3d6' : '#ffd36a'}">${esc(t.call)}${t.crashed ? ' 💥 CRASH' : ''}</b> ${t.human ? '👤' : ''} ${String(Math.round(t.alt/100)).padStart(3, '0')} · ${t.kt} kt · ${String(t.hdg).padStart(3, '0')}°</div>`).join('') || '<i style="opacity:.6">Aucun avion.</i>'}</div>
     ${AI_ON ? `<label style="font-size:11px;display:block;margin:6px 0"><input type="checkbox" id="rdNpc" ${RADAR.hideNpc ? '' : 'checked'}> montrer le trafic de l’ordinateur</label>` : ''}
-    ${sel && sel.uid ? `<div class="rdClr"><b>Consigne pour ${esc(sel.call)}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="rdH" type="number" min="1" max="360" placeholder="Cap (°)"><input id="rdA" type="number" min="0" max="45000" step="500" placeholder="Altitude (ft)"><input id="rdS" type="number" min="100" max="400" step="10" placeholder="Vitesse (kt)"><select id="rdD"><option value="">Destination…</option>${AIRPORTS.map(a => `<option value="${a.code}">${a.code} · ${esc(apEn(a))}</option>`).join('')}</select></div><button id="rdClrGo" style="width:100%;margin-top:4px">📋 Envoyer la consigne (radio + écran du pilote)</button></div>` : ''}
+    ${sel && sel.uid && !sel.crashed ? `<div class="rdClr"><b>Consigne pour ${esc(sel.call)}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="rdH" type="number" min="1" max="360" placeholder="Cap (°)"><input id="rdA" type="number" min="0" max="45000" step="500" placeholder="Altitude (ft)"><input id="rdS" type="number" min="100" max="400" step="10" placeholder="Vitesse (kt)"><select id="rdD"><option value="">Destination…</option>${AIRPORTS.map(a => `<option value="${a.code}">${a.code} · ${esc(apEn(a))}</option>`).join('')}</select></div><button id="rdClrGo" style="width:100%;margin-top:4px">📋 Envoyer la consigne (radio + écran du pilote)</button></div>` : ''}
     ${IS_ADMIN ? `<button id="rdGs" style="width:100%;margin-top:6px;${MP.groundStop ? 'background:#c62828' : ''}">${MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer tout le monde au sol (ground stop)'}</button>` : ''}
     <div class="rdQ">${Q.map((q, i) => `<button data-q="${i}">${esc(q[0])}</button>`).join('')}</div>
     <div style="display:flex;gap:4px;margin-top:6px"><input id="rdIn" placeholder="${sel ? esc(cs) + ', …' : 'Message à tous'}" style="flex:1;min-width:0"><button id="rdSend">➤</button></div>
