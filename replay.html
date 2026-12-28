@@ -52,19 +52,50 @@ textarea{width:100%;height:90px;background:#0a141c;border:1px solid var(--line);
  #app{position:static;display:none;min-height:100%}
  #grid{grid-template-columns:1fr;grid-template-rows:52vh 70vh 34vh 60vh;grid-template-areas:"view" "gauges" "ctl" "alarms"}
 }
+
+#cases{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:radial-gradient(ellipse at 30% 20%,#1d4d5a 0,#0b1620 55%,#05090d 100%);z-index:12;padding:28px 16px}
+#cases .box{width:min(860px,100%);background:rgba(8,14,20,.92);border:1px solid var(--line);border-radius:18px;padding:22px}
+#cases h1{margin:0 0 4px;font-size:24px}#cases h1 span{color:var(--acc)}
+.caseGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
+.case{background:#0a141c;border:1px solid var(--line);border-radius:14px;padding:12px 12px 26px;cursor:pointer;position:relative}.case:hover{border-color:var(--acc)}
+.case b{display:block;font-size:15px;margin-bottom:3px}.case small{color:var(--dim);display:block;line-height:1.45}.case .st{position:absolute;top:10px;right:10px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:#1b2a33}
+.case .del{position:absolute;bottom:8px;right:8px;border:0;background:none;color:#ff8a80;cursor:pointer;font-size:12px}
+.form{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.form.on{display:grid}.form input,.form select{background:#05090d;border:1px solid var(--line);border-radius:9px;padding:8px}.form .full{grid-column:1/-1}
+#caseHead{display:none;margin:-6px 0 10px;padding:8px 10px;border-radius:10px;background:#0a141c;border:1px solid var(--line);font-size:13px}
+#dossier{position:fixed;top:48px;right:0;bottom:64px;border-radius:12px 0 0 12px;width:min(520px,100%);background:rgba(6,11,16,.97);border-left:1px solid var(--line);z-index:20;display:none;flex-direction:column}
+#dossier.on{display:flex}#dossier .tabs{display:flex;gap:4px;padding:10px 10px 0}#dossier .tabs button{flex:1}#dossier .tabs button.on{background:var(--acc);color:#062024;font-weight:900}
+#dossier .body{flex:1;overflow:auto;padding:10px}#dossier textarea{width:100%;min-height:62vh;background:#05090d;color:#e8f2f4;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.docDrop{border:2px dashed rgba(57,225,200,.45);border-radius:12px;padding:16px;text-align:center;color:var(--dim);cursor:pointer;margin-bottom:10px}.docDrop.over{background:rgba(57,225,200,.08)}
+.doc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#0a141c}.doc b{cursor:pointer}.doc pre{white-space:pre-wrap;max-height:300px;overflow:auto;font-size:12px;color:#cfe;margin:6px 0 0;display:none}.doc.open pre{display:block}
+.note{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.note .t{color:var(--acc);font-weight:900;cursor:pointer;min-width:58px}
 </style></head><body>
-<div id="load"><div class="box">
+<div id="cases"><div class="box">
+ <h1>Sky<span>Line</span> 3D · Bureau d'enquête</h1>
+ <div style="color:var(--dim)">Chaque accident ou incident a son dossier : crée une enquête, glisse la boîte noire (FDR + CVR), écoute et rejoue le vol, ajoute des documents (témoignages, météo, rapports…) et rédige ton rapport. Tout reste enregistré dans ce navigateur.</div>
+ <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="newCase">＋ Nouvelle enquête</button><button class="btn2" id="importCase">Importer un dossier (.json)</button><input type="file" id="importFile" accept=".json" style="display:none"></div>
+ <div class="form" id="caseForm">
+  <input id="cfTitle" class="full" placeholder="Titre de l'enquête (ex. : Sortie de piste à Port-Nord)">
+  <input id="cfFlight" placeholder="Vol (ex. : Skyline 427)"><input id="cfPlane" placeholder="Avion (ex. : DC-10)">
+  <input id="cfDate" type="date"><input id="cfPlace" placeholder="Lieu (ex. : CAP piste 08L)">
+  <select id="cfKind" class="full"><option>Accident</option><option>Incident grave</option><option>Incident</option></select>
+  <div class="full" style="display:flex;gap:8px"><button class="btn" id="cfOk">Ouvrir le dossier</button><button class="btn2" id="cfCancel">Annuler</button></div>
+ </div>
+ <div class="caseGrid" id="caseList"></div>
+</div></div>
+<div id="load" style="display:none"><div class="box">
+ <div id="caseHead"></div>
  <h1>Sky<span>Line</span> 3D · Relecture de la boîte noire</h1>
  <div style="color:var(--dim)">Ouvre le fichier de la boîte noire (FDR, ou FDR + CVR) pour revoir le vol : l'avion en 3D, les instruments, les commandes, les alarmes et ce qui s'est dit dans le cockpit. Ça marche pour un décollage, un vol, un atterrissage ou un crash, sur L'Île comme à Los Angeles, et pour les scénarios (Yehma, Spanair…).</div>
  <div id="drop">Glisse le fichier ici ou <b style="color:var(--acc)">clique pour le choisir</b><input type="file" id="file" accept=".json,application/json" style="display:none"></div>
  <div style="color:var(--dim);font-size:12px;margin-bottom:6px">…ou colle le contenu du JSON :</div>
  <textarea id="paste" placeholder='{"jeu":"Sky Line 3D", ...}'></textarea>
- <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="go">Lancer la relecture</button><button class="btn2" id="demo">Voir un exemple</button></div>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="go">Lancer la relecture</button><button class="btn2" id="demo">Voir un exemple</button><button class="btn2" id="backCases">← Mes enquêtes</button></div>
  <div id="err"></div>
 </div></div>
 
+<div id="dossier"><div class="tabs"><button class="btn2 on" data-tab="report">Rapport</button><button class="btn2" data-tab="docs">Documents</button><button class="btn2" data-tab="notes">Notes horodatées</button><button class="btn2" id="dClose">✕</button></div><div class="body" id="dBody"></div></div>
 <div id="app">
- <div id="head"><div id="title"></div><button class="btn2" id="openNew">Ouvrir un autre fichier</button></div>
+ <div id="head"><div id="title"></div><button class="btn2" id="openDossier">📁 Dossier d'enquête</button><button class="btn2" id="openNew">← Dossier / autre fichier</button></div>
  <div id="grid">
   <div class="pane" id="view"><canvas id="c"></canvas><div id="viewInfo"></div><div id="viewMsg"></div><div id="crashTag">✖ CRASH</div></div>
   <div class="pane" id="gauges"><canvas id="gADI"></canvas><canvas id="gASI"></canvas><canvas id="gALT"></canvas><div id="gtxt"></div></div>
@@ -135,8 +166,8 @@ const LA_AIRPORTS = [
 const ARCH_AIRPORTS = [
   { code:'CAP', name:'Capville International', size:'big', town:'Capville', loc:[ [300, 3600, 3500, 3000, 60, 'L'], [400, 5050, 3400, 4480, 45, 'R'] ] },
   { code:'PIN', name:'Les Pins', size:'mid', town:'Boisvert', loc:[ [-3200, -5600, -1300, -5000, 40, ''] ] },
-  { code:'CLR', name:'La Clairière', size:'strip', town:'Valfeuille', loc:[ [-7800, 1200, -7100, 1650, 23, ''] ] },
-  { code:'PTN', name:'Port-Nord', size:'mid', town:'Port-Nord', loc:[ [4300, -4700, 6300, -4150, 40, ''] ] },
+  { code:'CLR', name:'La Clairière', size:'strip', town:'Valfeuille', slope:.03, ditch:{ ends:[2], depth:14 }, loc:[ [-7800, 1200, -7100, 1650, 23, ''] ] },
+  { code:'PTN', name:'Port-Nord', size:'mid', town:'Port-Nord', ditch:{ ends:[1,2], depth:16 }, loc:[ [4300, -4700, 6300, -4150, 40, ''] ] },
   { code:'DUN', name:'Les Dunes', size:'strip', town:'Sablon', loc:[ [-1800, 6050, -1050, 6350, 23, ''] ] },
   { code:'BEL', name:'Altiport du Belvédère', size:'strip', town:'', loc:[ [-3350, -950, -2800, -720, 20, ''] ] },
   // piste qui avance dans la mer sur une digue (comme Madère ou Saint-Martin) : on arrive au ras de l'eau
@@ -144,7 +175,7 @@ const ARCH_AIRPORTS = [
   // piste qui finit sur la plage (comme Saint-Martin / Princess Juliana) : on arrive depuis la mer, à quelques mètres au-dessus du sable
   { code:'BAI', name:'Baie des Sables (plage)', size:'mid', town:'', beach:true, loc:[ [3500, 5900, 3500, 8020, 45, ''] ] },
   // altiport sur la crête, au sommet de l'île, à près de 900 m (comme Courchevel) : ravins des deux côtés
-  { code:'PIC', name:'Altiport du Pic (sommet)', size:'strip', town:'', loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
+  { code:'PIC', name:'Altiport du Pic (sommet, piste en pente)', size:'strip', town:'', slope:-.09, ditch:{ ends:[1], depth:28 }, loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
 ];
 const TOWNS = [ ['Capville', 6600, 2700, 2300, 230, 15, 150], ['Boisvert', -900, -6500, 600, 28, 5, 12], ['Valfeuille', -8500, 2800, 550, 24, 5, 11], ['Port-Nord', 6900, -5600, 650, 30, 5, 14], ['Sablon', -300, 6700, 450, 18, 4, 9] ];
 let MAP = null, HM = null, AIRPORTS = [], RUNWAYS = [], APRONS = [], MAPID = 'arch';
@@ -190,7 +221,7 @@ const AL = {
   //  R = alerte GPWS/décrochage rouge (sans voyant master, comme sur 737)   A = alerte GPWS ambre (sans voyant)
   pullup:['R',1,'PULL UP'], stall:['R',2,'STALL'], pusher:['R',1.95,'STICK PUSHER'], spin:['R',2.1,'SPIN'], flatspin:['R',2.05,'FLAT SPIN'], deepstall:['R',2.2,'DEEP STALL'], rudder:['W',2.3,'RUDDER / FIN LOST'], overspeed:['W',3,'OVERSPEED'], terrain:['R',4,'TERRAIN'],
   gear:['A',5,'TOO LOW GEAR'], flaps:['A',6,'TOO LOW FLAPS'], sinkrate:['A',7,'SINK RATE'], dontsink:['A',8,"DON'T SINK"], bank:['A',9,'BANK ANGLE'],
-  fire:['W',2,'ENG FIRE'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'],
+  fire:['W',2,'ENG FIRE'], smoke:['W',2.45,'CARGO FIRE / SMOKE'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'],
   traffic:['A',8.5,'TRAFFIC'], tahead:['A',3.5,'CAUTION TERRAIN'], taheadpu:['R',.9,'TERRAIN AHEAD PULL UP'], windshear:['W',1.5,'WINDSHEAR'], glideslope:['A',7.5,'GLIDESLOPE'], retard:['A',9.5,'RETARD'], rev:['C',11,'REVERSER'], engout:['C',11,'ENG FAIL'], flapover:['C',11,'FLAP OVERSPEED'], park:['C',11,'PARKING BRAKE'], tail:['C',11,'TAIL STRIKE'], spdbrk:['C',11,'SPEEDBRAKE EXT']
 };
 const isRed = k => AL[k] ? (AL[k][0] === 'W' || AL[k][0] === 'R') : /pull|stall|fire|terrain|over/.test(k);
@@ -256,8 +287,8 @@ function buildWorld(id){
 }
 
 /* ==================== MODÈLES 3D DU JEU (lus dans index.html) ==================== */
-const EMB = { b737:'glb737', dc9:'glbdc9', dc8:'glbdc8', a300:'glba300', e120:'glbe120', md80:'glbmd80', f100:'glbf100', q400:'glbq400', casa:'glbcasa', robin:'glbrobin', jodel:'glbjodel' };
-const PCFG = { b737:{length:39.5}, dc9:{length:36.4}, dc8:{length:45.9}, a300:{length:53.6}, e120:{length:20}, md80:{length:45.1}, f100:{length:35.5}, q400:{length:32.8}, casa:{length:16}, robin:{length:6.96, rot:0}, jodel:{length:6.5, rot:0} };
+const EMB = { b737:'glb737', dc9:'glbdc9', dc8:'glbdc8', a300:'glba300', e120:'glbe120', md80:'glbmd80', f100:'glbf100', q400:'glbq400', casa:'glbcasa', robin:'glbrobin', jodel:'glbjodel', a320:'glba320', b767:'glbb767', dc10:'glbdc10', b727:'glbb727' };
+const PCFG = { b737:{length:39.5}, dc9:{length:36.4}, dc8:{length:45.9}, a300:{length:53.6}, e120:{length:20}, md80:{length:45.1}, f100:{length:35.5}, q400:{length:32.8}, casa:{length:16}, robin:{length:6.96, rot:0}, jodel:{length:6.5, rot:0}, a320:{length:37.6}, b767:{length:54.9}, dc10:{length:55.5}, b727:{length:46.7} };
 let GAME = null, gameErr = '';
 async function loadGame(){
   if (GAME) return GAME;
@@ -270,6 +301,7 @@ async function loadModel(id){
   const b64 = extractBlock(EMB[id] || EMB.b737); if (!b64) return null;
   const buf = await (await fetch('data:application/octet-stream;base64,' + b64)).arrayBuffer();
   const obj = await new Promise((ok, ko) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.setDRACOLoader(draco); l.parse(buf, '', g => ok(g.scene), ko); });
+  obj.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) for (const k of ['map','aoMap','normalMap','emissiveMap','metalnessMap','roughnessMap']) if (m[k] && m[k].channel > 0 && !o.geometry.attributes['uv' + m[k].channel]) m[k].channel = 0; });
   return buildHolder(obj, PCFG[id] || PCFG.b737);
 }
 // même mise à l'échelle et même orientation que dans le jeu (nez vers -Z, roues à y = 0)
@@ -577,9 +609,78 @@ $('seek').oninput = e => { T = +e.target.value/1000*tMax; };
 $('speed').onchange = e => speed = +e.target.value;
 $('cam').onchange = () => { camYaw = 0; camPitch = .25; camDist = 1; };
 $('hour').onchange = e => setHour(+e.target.value);
-$('openNew').onclick = () => location.reload();
-addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA') return; if (e.key === ' '){ e.preventDefault(); $('play').click(); } if (e.key === 'ArrowRight') T = Math.min(tMax, T + 2); if (e.key === 'ArrowLeft') T = Math.max(0, T - 2); });
-const tryLoad = async txt => { $('err').textContent = ''; try { await loadJSON(JSON.parse(txt)); } catch(e){ console.error(e); $('load').style.display = 'flex'; $('app').style.display = 'none'; $('err').textContent = e.message.startsWith('Ce ') || e.message.startsWith('Pas ') ? e.message : 'Fichier illisible : ' + e.message; } };
+$('openNew').onclick = () => { playing = false; $('app').style.display = 'none'; $('dossier').classList.remove('on'); if (CASE) openCase(CASE.id); else location.reload(); };
+/* ===================== ENQUÊTES : dossiers enregistrés dans le navigateur (IndexedDB) ===================== */
+let CASE = null, dTab = 'report';
+const DB = (() => { let p = null; const open = () => p || (p = new Promise((ok, ko) => { const r = indexedDB.open('skyline-bea', 1); r.onupgradeneeded = () => r.result.createObjectStore('cases', { keyPath:'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((ok, ko) => { const t = db.transaction('cases', mode), st = t.objectStore('cases'), q = fn(st); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }); };
+  return { all: () => tx('readonly', st => st.getAll()), get: id => tx('readonly', st => st.get(id)), put: c => tx('readwrite', st => st.put(c)), del: id => tx('readwrite', st => st.delete(id)) }; })();
+const escH = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const REPORT_TPL = `RAPPORT D'ENQUÊTE\n\n1. RÉSUMÉ\n\n\n2. DÉROULEMENT DU VOL\n\n\n3. RENSEIGNEMENTS DE BASE (équipage, avion, météo, aérodrome)\n\n\n4. ANALYSE (FDR, CVR, épave, témoignages)\n\n\n5. CONCLUSIONS ET CAUSES PROBABLES\n\n\n6. RECOMMANDATIONS DE SÉCURITÉ\n`;
+async function renderCases(){
+  $('cases').style.display = 'flex'; $('load').style.display = 'none'; $('app').style.display = 'none';
+  let L = []; try { L = (await DB.all()).sort((a, b) => b.updated - a.updated); } catch(e){ $('caseList').innerHTML = '<div style="color:#ff8a80">Impossible d’enregistrer dans ce navigateur (navigation privée ?).</div>'; return; }
+  $('caseList').innerHTML = L.length ? L.map(c => `<div class="case" data-id="${c.id}"><span class="st">${c.fdr ? 'FDR ✓' : 'sans FDR'}</span><b>${escH(c.title || 'Enquête sans titre')}</b>
+    <small>${escH(c.kind)} · ${escH(c.flight || '?')} · ${escH(c.plane || '?')}<br>${escH(c.place || '')} ${c.date ? '· ' + escH(c.date) : ''}<br>${(c.docs || []).length} document(s) · ${(c.notes || []).length} note(s) · rapport ${(c.report || '').length > REPORT_TPL.length + 20 ? 'rédigé' : 'à écrire'}</small>
+    <button class="del" data-del="${c.id}">supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune enquête pour l’instant : crée la première.</div>';
+  $('caseList').querySelectorAll('.case').forEach(el => el.onclick = e => { if (e.target.dataset.del) return; openCase(el.dataset.id); });
+  $('caseList').querySelectorAll('[data-del]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (confirm('Supprimer définitivement ce dossier ?')){ await DB.del(b.dataset.del); renderCases(); } });
+}
+async function openCase(id){
+  CASE = await DB.get(id); if (!CASE) return renderCases();
+  $('cases').style.display = 'none'; $('load').style.display = 'flex'; $('app').style.display = 'none';
+  $('caseHead').style.display = 'block';
+  $('caseHead').innerHTML = `📁 <b>${escH(CASE.title)}</b> · ${escH(CASE.kind)} · ${escH(CASE.flight || '')} ${escH(CASE.plane || '')}<br><span style="color:var(--dim)">${CASE.fdr ? 'Boîte noire déjà dans le dossier : <a href="#" id="replayFdr" style="color:var(--acc)">la relire</a> ou glisse un autre fichier pour la remplacer.' : 'Glisse la boîte noire (FDR / CVR) de ce vol pour l’ajouter au dossier.'} · <a href="#" id="openD" style="color:var(--acc)">ouvrir le dossier (rapport, documents)</a> · <a href="#" id="exportCase" style="color:var(--acc)">exporter</a></span>`;
+  const rf = $('replayFdr'); if (rf) rf.onclick = e => { e.preventDefault(); tryLoad(CASE.fdr, true); };
+  $('openD').onclick = e => { e.preventDefault(); openDossier(); };
+  $('exportCase').onclick = e => { e.preventDefault(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(CASE)], { type:'application/json' })); a.download = (CASE.title || 'enquete').replace(/[^\w\-]+/g, '_') + '.json'; a.click(); };
+}
+async function saveCase(){ if (!CASE) return; CASE.updated = Date.now(); try { await DB.put(CASE); } catch(e){ alert('Enregistrement impossible : ' + e.message); } }
+$('newCase').onclick = () => { $('caseForm').classList.add('on'); $('cfDate').value = new Date().toISOString().slice(0, 10); $('cfTitle').focus(); };
+$('cfCancel').onclick = () => $('caseForm').classList.remove('on');
+$('cfOk').onclick = async () => { const c = { id: 'c' + Date.now(), title: $('cfTitle').value.trim() || 'Enquête sans titre', flight: $('cfFlight').value.trim(), plane: $('cfPlane').value.trim(), date: $('cfDate').value, place: $('cfPlace').value.trim(), kind: $('cfKind').value,
+  created: Date.now(), updated: Date.now(), fdr: null, docs: [], notes: [], report: REPORT_TPL };
+  await DB.put(c); $('caseForm').classList.remove('on'); openCase(c.id); };
+$('backCases').onclick = () => { CASE = null; $('caseHead').style.display = 'none'; renderCases(); };
+$('importCase').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const c = JSON.parse(await f.text()); if (!c.id || !('docs' in c)) throw new Error('Ce fichier n’est pas un dossier d’enquête'); await DB.put(c); renderCases(); } catch(err){ alert(err.message); } };
+// ----- le dossier : rapport, documents, notes horodatées -----
+function openDossier(){ if (!CASE) return alert('Ouvre d’abord une enquête (bouton « ← Dossier / autre fichier »).'); $('dossier').classList.add('on'); renderDossier(); }
+$('openDossier').onclick = () => $('dossier').classList.contains('on') ? $('dossier').classList.remove('on') : openDossier();
+$('dClose').onclick = () => $('dossier').classList.remove('on');
+document.querySelectorAll('#dossier [data-tab]').forEach(b => b.onclick = () => { dTab = b.dataset.tab; document.querySelectorAll('#dossier [data-tab]').forEach(x => x.classList.toggle('on', x === b)); renderDossier(); });
+let repT = null;
+function renderDossier(){
+  const B = $('dBody');
+  if (dTab === 'report'){
+    B.innerHTML = `<div style="color:var(--dim);font-size:12px;margin-bottom:6px">Rédige ton rapport (enregistré automatiquement). <a href="#" id="printRep" style="color:var(--acc)">Imprimer / PDF</a></div><textarea id="rep"></textarea>`;
+    $('rep').value = CASE.report || REPORT_TPL; $('rep').oninput = () => { CASE.report = $('rep').value; clearTimeout(repT); repT = setTimeout(saveCase, 600); };
+    $('printRep').onclick = e => { e.preventDefault(); const w = window.open('', '_blank'); w.document.write(`<title>${escH(CASE.title)}</title><body style="font:14px/1.6 Georgia,serif;max-width:760px;margin:30px auto;white-space:pre-wrap"><h1 style="font-size:22px">${escH(CASE.title)}</h1><div>${escH(CASE.kind)} · ${escH(CASE.flight)} · ${escH(CASE.plane)} · ${escH(CASE.place)} · ${escH(CASE.date)}</div><hr>${escH(CASE.report)}${(CASE.notes||[]).length ? '<hr><h3>Notes horodatées</h3>' + CASE.notes.map(n => `T+${n.t.toFixed(1)} s — ${escH(n.text)}`).join('\n') : ''}</body>`); w.document.close(); w.print(); };
+  } else if (dTab === 'docs'){
+    B.innerHTML = `<div class="docDrop" id="docDrop">Glisse des documents texte ici (.txt, .md, .csv, .json…) ou <b style="color:var(--acc)">clique</b><input type="file" id="docFile" multiple accept=".txt,.md,.csv,.json,.log,.html,text/*" style="display:none"></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px"><input id="docName" placeholder="Titre (ex. : témoignage du contrôleur)" style="flex:1;background:#05090d;border:1px solid var(--line);border-radius:9px;padding:7px"><button class="btn2" id="docAdd">Écrire un document</button></div>
+      <div id="docList">${(CASE.docs || []).map((d, i) => `<div class="doc" data-i="${i}"><b>📄 ${escH(d.name)}</b> <small style="color:var(--dim)">${new Date(d.added).toLocaleString('fr-FR')}</small> <button class="btn2" data-dd="${i}" style="float:right;padding:2px 8px">✕</button><pre ${d.editable ? 'contenteditable="true"' : ''}>${escH(d.text)}</pre></div>`).join('') || '<div style="color:var(--dim)">Aucun document.</div>'}</div>`;
+    const drop = $('docDrop'), addFiles = async fs => { for (const f of fs){ if (f.size > 4e6){ alert(f.name + ' est trop gros (4 Mo max)'); continue; } CASE.docs.push({ name: f.name, text: await f.text(), added: Date.now() }); } await saveCase(); renderDossier(); };
+    drop.onclick = () => $('docFile').click(); $('docFile').onchange = e => addFiles([...e.target.files]);
+    ['dragenter','dragover'].forEach(k => drop.addEventListener(k, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave','drop'].forEach(k => drop.addEventListener(k, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+    $('docAdd').onclick = async () => { CASE.docs.push({ name: $('docName').value.trim() || 'Document sans titre', text: '', added: Date.now(), editable: true }); await saveCase(); renderDossier(); const last = B.querySelector('.doc:last-child'); if (last){ last.classList.add('open'); last.querySelector('pre').focus(); } };
+    B.querySelectorAll('.doc b').forEach(b => b.onclick = () => b.parentElement.classList.toggle('open'));
+    B.querySelectorAll('.doc pre[contenteditable]').forEach(pre => pre.oninput = () => { CASE.docs[+pre.parentElement.dataset.i].text = pre.innerText; clearTimeout(repT); repT = setTimeout(saveCase, 600); });
+    B.querySelectorAll('[data-dd]').forEach(b => b.onclick = async () => { if (!confirm('Retirer ce document ?')) return; CASE.docs.splice(+b.dataset.dd, 1); await saveCase(); renderDossier(); });
+  } else {
+    const live = $('app').style.display !== 'none';
+    B.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:10px"><input id="noteTxt" placeholder="${live ? 'Note à T+' + T.toFixed(1) + ' s (ex. : le copilote réduit les gaz)' : 'Ouvre la relecture pour noter un instant précis'}" style="flex:1;background:#05090d;border:1px solid var(--line);border-radius:9px;padding:7px"><button class="btn" id="noteAdd">Ajouter</button></div>
+      <div>${(CASE.notes || []).slice().sort((a, b) => a.t - b.t).map(n => `<div class="note"><span class="t" data-t="${n.t}">T+${n.t.toFixed(1)}</span><span style="flex:1">${escH(n.text)}</span></div>`).join('') || '<div style="color:var(--dim)">Pendant la relecture, ajoute ici une note à l’instant affiché ; clique sur l’heure pour y revenir.</div>'}</div>`;
+    $('noteAdd').onclick = async () => { const t = $('noteTxt').value.trim(); if (!t) return; CASE.notes.push({ t: live ? T : 0, text: t }); await saveCase(); renderDossier(); };
+    $('noteTxt').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('noteAdd').click(); };
+    B.querySelectorAll('.note .t').forEach(el => el.onclick = () => { if (live){ T = +el.dataset.t; playing = false; } });
+  }
+}
+renderCases();
+addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable) return; if (e.key === ' '){ e.preventDefault(); $('play').click(); } if (e.key === 'ArrowRight') T = Math.min(tMax, T + 2); if (e.key === 'ArrowLeft') T = Math.max(0, T - 2); });
+const tryLoad = async (txt, fromCase) => { $('err').textContent = ''; try { await loadJSON(JSON.parse(txt)); if (CASE && !fromCase){ CASE.fdr = txt; saveCase(); } } catch(e){ console.error(e); $('load').style.display = 'flex'; $('app').style.display = 'none'; $('err').textContent = e.message.startsWith('Ce ') || e.message.startsWith('Pas ') ? e.message : 'Fichier illisible : ' + e.message; } };
 $('drop').onclick = () => $('file').click();
 $('file').onchange = async e => { const f = e.target.files[0]; if (f) tryLoad(await f.text()); };
 ['dragenter','dragover'].forEach(k => $('drop').addEventListener(k, e => { e.preventDefault(); $('drop').classList.add('over'); }));
