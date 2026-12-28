@@ -33,6 +33,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #fTam{position:absolute;left:66px;top:58px;height:18px;width:18px;padding:0;font-size:7px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(255,255,255,.35);display:none}
 #fTam.on{background:#d22a1e;color:#fff}
 #f611{position:absolute;left:84px;top:58px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
+#bCvr{position:fixed;left:10px;top:108px;z-index:23;border:1px solid rgba(255,90,79,.6);background:rgba(20,6,6,.75);color:#ff5a4f;font:900 11px Arial;letter-spacing:1px;border-radius:9px;padding:6px 9px;cursor:pointer}#bCvr.off{color:#9aa;border-color:#556;background:rgba(10,14,18,.75)}
 #cvrDot{position:absolute;right:10px;bottom:6px;font:900 9px Arial;color:#ff5a4f;letter-spacing:1px;display:none;pointer-events:none;text-shadow:0 0 4px #000}
 #rainC{position:fixed;inset:0;pointer-events:none;display:none}
 #f301{position:absolute;left:122px;top:58px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
@@ -255,6 +256,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
  <button id="f301" title="Tube de Pitot bouché : le pilote auto monte, l'avion décroche à plat et tombe en tournant (Birgenair 301)">301</button>
  <button id="bEvac" title="Faire évacuer tout le monde par les toboggans">🚨 ÉVACUATION</button>
  <div id="cvrDot" title="Enregistreur CVR actif (micro + alarmes)">● CVR</div>
+ <button id="bCvr" title="Couper / remettre l’enregistrement du CVR (touche réglable dans les commandes, 9 par défaut)">● CVR ON</button>
  <button id="bFail" title="Déclencher une panne">PANNES</button>
  <button id="bWx" title="Météo et état de la piste">MÉTÉO</button>
  <button id="fTam" title="?">·</button>
@@ -2542,7 +2544,7 @@ const KEY_ACTS = [
   ['ap', 'Pilote automatique', ['u'], 'Pilote automatique'], ['at', 'Automanette', ['t'], 'Pilote automatique'], ['app', 'Approche automatique (APP)', ['k'], 'Pilote automatique'], ['nav', 'NAV : aéroport suivant', ['y'], 'Pilote automatique'],
   ['hdgL', 'Cap −5°', ['j'], 'Pilote automatique'], ['hdgR', 'Cap +5°', ['l'], 'Pilote automatique'], ['altDn', 'Altitude −500 ft', ['n'], 'Pilote automatique'], ['altUp', 'Altitude +500 ft', ['i'], 'Pilote automatique'],
   ['spdDn', 'Vitesse −5 kt', ['7'], 'Pilote automatique'], ['spdUp', 'Vitesse +5 kt', ['8'], 'Pilote automatique'],
-  ['cam', 'Changer de caméra', ['c'], 'Divers'], ['warn', 'Couper l’alarme (master warning)', ['m'], 'Divers'], ['atc', 'Contrôle aérien (ATC)', ['x'], 'Divers'], ['radio', 'Écrire au contrôleur (chat radio)', ['enter'], 'Divers'], ['ptt', 'Parler au micro radio (maintenir)', ['²','`'], 'Divers', true],
+  ['cam', 'Changer de caméra', ['c'], 'Divers'], ['warn', 'Couper l’alarme (master warning)', ['m'], 'Divers'], ['atc', 'Contrôle aérien (ATC)', ['x'], 'Divers'], ['radio', 'Écrire au contrôleur (chat radio)', ['enter'], 'Divers'], ['ptt', 'Parler au micro radio (maintenir)', ['²','`'], 'Divers', true], ['cvrtoggle', 'Couper / remettre l’enregistrement CVR', ['9'], 'Divers'],
   ['evac', 'Évacuation', [], 'Divers'], ['endcvr', 'END CVR', [], 'Divers'], ['reset', 'Recommencer', ['o'], 'Divers'], ['help', 'Afficher l’aide et les touches', ['h','?'], 'Divers'] ];
 const KEY_DEF = Object.fromEntries(KEY_ACTS.map(a => [a[0], a[2]]));
 let KEYS = (() => { try { return Object.assign({}, KEY_DEF, JSON.parse(localStorage.getItem('sl3d_keys') || '{}')); } catch(e){ return Object.assign({}, KEY_DEF); } })();
@@ -2555,7 +2557,7 @@ const KEY_DO = {
   gear: () => $('gearLev').click(), sb: () => { F.sb = (F.sb+1)%4; syncTQ(); }, rev: () => toggleRev([0,1,2,3]), eng1: () => toggleEng([0,2]), eng2: () => toggleEng([1,3]),
   ap: () => apEngage(), at: () => apToggleAT(), app: () => apToggleAPP(), nav: () => apToggleNAV(), hdgL: () => apAdj('hdg', -5), hdgR: () => apAdj('hdg', 5),
   altDn: () => apAdj('alt', -500), altUp: () => apAdj('alt', 500), spdDn: () => apAdj('spd', -5), spdUp: () => apAdj('spd', 5),
-  cam: () => $('bCam').click(), warn: () => $('mWarn').click(), atc: () => $('bATC').click(), radio: () => { if (planeCfg && !document.querySelector('.modal.on')) chatOpen(); }, ptt: () => pttStart(), evac: () => evacuate(), endcvr: () => endCvr(), reset: () => $('bReset').click(),
+  cam: () => $('bCam').click(), warn: () => $('mWarn').click(), atc: () => $('bATC').click(), radio: () => { if (planeCfg && !document.querySelector('.modal.on')) chatOpen(); }, ptt: () => pttStart(), cvrtoggle: () => cvrToggle(), evac: () => evacuate(), endcvr: () => endCvr(), reset: () => $('bReset').click(),
   help: () => { $('keys').classList.toggle('on'); renderKeys(); } };
 const keyName = k => ({ ' ':'Espace', arrowup:'↑', arrowdown:'↓', arrowleft:'←', arrowright:'→', pageup:'Page↑', pagedown:'Page↓', shift:'Maj', control:'Ctrl', alt:'Alt', home:'Début', end:'Fin', enter:'Entrée', tab:'Tab', backspace:'Retour', delete:'Suppr', insert:'Inser' })[k] || (k.length === 1 ? k.toUpperCase() : k);
 function renderKeys(){
@@ -2601,7 +2603,7 @@ if (padCfg.v === 3){ if (padCfg.preset === 'tflight'){ if (padCfg.thrAx === 5) p
 const PAD_ACT = [
   ['brake', 'Freins (maintenir)'], ['gear', 'Train'], ['ap', 'Pilote automatique'], ['cam', 'Caméra'], ['flapUp', 'Volets −'], ['flapDn', 'Volets +'],
   ['sb', 'Aérofreins (cran suivant)'], ['rev', 'Inverseurs'], ['pause', 'Pause'], ['atc', 'ATC'], ['warn', 'Couper l\'alarme'], ['at', 'Automanette'],
-  ['park', 'Frein de parc'], ['app', 'Approche auto (APP)'], ['nav', 'NAV (aéroport suivant)'], ['evac', 'Évacuation'], ['endcvr', 'END CVR'], ['thrUp', 'Gaz +'], ['thrDn', 'Gaz −'] ];
+  ['park', 'Frein de parc'], ['app', 'Approche auto (APP)'], ['nav', 'NAV (aéroport suivant)'], ['evac', 'Évacuation'], ['endcvr', 'END CVR'], ['cvrtoggle', 'Couper / remettre le CVR'], ['thrUp', 'Gaz +'], ['thrDn', 'Gaz −'] ];
 const PAD_PRESETS = {
   // Thrustmaster T.Flight Hotas X : manche (axes 0/1), manette des gaz axe 2, palonnier = torsion du manche ou bascule (axe 5 ou 3), chapeau = vue
   tflight: { name:'Thrustmaster T.Flight Hotas X', thrAx:2, rudAx:5, thrInv:true, btn:{ 0:'brake', 1:'rev', 2:'ap', 3:'cam', 4:'flapUp', 5:'flapDn', 6:'sb', 7:'gear', 8:'pause', 9:'atc', 10:'warn', 11:'at' } },
@@ -2678,7 +2680,7 @@ function pollPad(dt){
     if (!edge(+i)) continue;
     ({ gear: () => $('gearLev').click(), sb: () => { F.sb = (F.sb+1)%4; syncTQ(); }, cam: () => $('bCam').click(), flapUp: () => { F.flaps = Math.max(0,F.flaps-1); syncTQ(); },
        flapDn: () => { F.flaps = Math.min(8,F.flaps+1); syncTQ(); }, rev: () => toggleRev([0,1,2,3]), pause: () => $('bPause').click(), atc: () => $('bATC').click(), warn: () => $('mWarn').click(),
-       ap: () => apEngage(), at: () => apToggleAT(), app: () => apToggleAPP(), nav: () => apToggleNAV(), park: () => $('pbrake').click(), evac: () => evacuate(), endcvr: () => endCvr() })[act]?.();
+       ap: () => apEngage(), at: () => apToggleAT(), app: () => apToggleAPP(), nav: () => apToggleNAV(), park: () => $('pbrake').click(), evac: () => evacuate(), endcvr: () => endCvr(), cvrtoggle: () => cvrToggle() })[act]?.();
   }
   // chapeau (POV) : regarder autour (T.Flight : axe 9 dans Chrome ; manette standard : boutons 12-15)
   const hat = p.axes[9]; let hx = 0, hy = 0;
@@ -3821,7 +3823,7 @@ function radioNext(){
     const lead = m.en.startsWith(CALL_EN) && !m.fr.startsWith(CALLSIGN) ? CALLSIGN + ', ' : '';
     Object.assign(m, { en: lead + (lead && /^[A-ZÉ][a-zé]/.test(m.fr) ? m.fr[0].toLowerCase() + m.fr.slice(1) : m.fr), fr: '', who: frWho(m.who), isFr: true }); }
   radioShow(m);
-  if (!CVR.frozen && !CVR.paused && !F.crashed){ CVRTXT.push({ t:+fdrClock.toFixed(1), heure:new Date().toLocaleTimeString('fr-FR'), texte:`${m.who} : ${m.en}`, qui: m.kind === 'pilot' ? 'PILOTE (radio)' : m.kind === 'traffic' ? 'TRAFIC' : 'ATC' }); if (CVRTXT.length > 400) CVRTXT.splice(0, CVRTXT.length - 400); }
+  if (!CVR.frozen && !CVR.paused && !CVR.off && !F.crashed){ CVRTXT.push({ t:+fdrClock.toFixed(1), heure:new Date().toLocaleTimeString('fr-FR'), texte:`${m.who} : ${m.en}`, qui: m.kind === 'pilot' ? 'PILOTE (radio)' : m.kind === 'traffic' ? 'TRAFIC' : 'ATC' }); if (CVRTXT.length > 400) CVRTXT.splice(0, CVRTXT.length - 400); }
   const done = () => { if (!RADIO.busy) return; hissOn(false); squelch(.09, .04); RADIO.busy = false; clearTimeout(RADIO.to); if (m.then){ RADIO.chain = true; RADIO.chainAt = 0; try { m.then(); } catch(e){} RADIO.chain = false; } setTimeout(radioNext, 450 + Math.random()*500); };
   const words = m.en.split(/\s+/).length;
   if (m.kind !== 'pilot') { squelch(); hissOn(true); }
@@ -5369,7 +5371,7 @@ function cvrInit(){
     if (CVR.frozen || CVR.paused) return;
     const a = e.inputBuffer.getChannelData(0), b = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : a, B = CVR.buf, L = B.length;
     for (let i=0;i<a.length;i++){ sum += a[i] + b[i]; cnt += 2; acc += 1;
-      if (acc >= ratio){ acc -= ratio; const v = sum/cnt; B[CVR.w] = (v > 1 ? 1 : v < -1 ? -1 : v)*32767; CVR.w = (CVR.w + 1) % L; CVR.total++; sum = 0; cnt = 0; } }
+      if (acc >= ratio){ acc -= ratio; const v = CVR.off ? 0 : sum/cnt; B[CVR.w] = (v > 1 ? 1 : v < -1 ? -1 : v)*32767; CVR.w = (CVR.w + 1) % L; CVR.total++; sum = 0; cnt = 0; } }
   };
   master.connect(node); const z = AC.createGain(); z.gain.value = 0; node.connect(z); z.connect(AC.destination); CVR.node = node;
 }
@@ -5391,7 +5393,7 @@ function cvrSpeechStart(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR || cvrSR) return;
   try {
     const r = new SR(); r.lang = 'fr-FR'; r.continuous = true; r.interimResults = false; cvrSR = r;
-    r.onresult = e => { if (CVR.frozen || CVR.paused) return;
+    r.onresult = e => { if (CVR.frozen || CVR.paused || CVR.off) return;
       for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal){ const tx = (e.results[i][0].transcript || '').trim(); if (!tx) continue;
         const dur = Math.min(6, .4 + tx.split(/\s+/).length*.38); CVRTXT.push({ t:+Math.max(0, fdrClock - dur).toFixed(1), heure:new Date(Date.now() - dur*1000).toLocaleTimeString('fr-FR'), texte:tx }); }
       if (CVRTXT.length > 400) CVRTXT.splice(0, CVRTXT.length - 400); };
@@ -5403,8 +5405,17 @@ function cvrSpeechStart(){
 function cvrSpeechStop(){ const r = cvrSR; cvrSR = null; if (r) try { r.stop(); } catch(e){} }
 function cvrMicOff(){ cvrSpeechStop(); if (CVR.mic){ CVR.mic.getTracks().forEach(t => t.stop()); CVR.mic = null; } if (CVR.micSrc){ try { CVR.micSrc.disconnect(); } catch(e){} CVR.micSrc = null; } $('cvrDot').style.display = 'none'; }
 $('endCvr').onclick = () => endCvr();
+$('bCvr').onclick = e => { e.currentTarget.blur(); cvrToggle(); };
 $('micYes').onclick = () => { localStorage.setItem('sl3d_mic', 'oui'); $('oMic').checked = true; closeModals(); cvrMic(true); };
 $('micNo').onclick = () => { localStorage.setItem('sl3d_mic', 'non'); closeModals(); };
+// interrupteur du CVR : coupé = l'enregistreur n'enregistre que du silence (le temps reste aligné avec le FDR), on le remet en appuyant à nouveau
+function cvrToggle(){
+  if (CVR.frozen) return msg('Le CVR est déjà figé après l’accident');
+  CVR.off = !CVR.off;
+  CVRTXT.push({ t:+fdrClock.toFixed(1), heure:new Date().toLocaleTimeString('fr-FR'), texte: CVR.off ? '[CVR COUPÉ PAR L’ÉQUIPAGE]' : '[CVR REMIS EN MARCHE]', qui:'SYSTÈME' });
+  cvrBtn(); msg(CVR.off ? '⏸ Enregistrement CVR coupé (ré-appuie pour le remettre)' : '⏺ Enregistrement CVR remis en marche');
+}
+function cvrBtn(){ const b = $('bCvr'); if (!b) return; b.classList.toggle('off', !!CVR.off); b.textContent = CVR.off ? '○ CVR COUPÉ' : '● CVR ON'; }
 function cvrReset(){ CVR.w = 0; CVR.total = 0; CVR.frozen = null; CVR.crashTotal = 0; CVRTXT.length = 0; clearTimeout(cvrCrash.t); }
 function cvrSnap(){
   if (!CVR.buf || !CVR.total) return null;
