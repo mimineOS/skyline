@@ -3024,7 +3024,7 @@ function fragmentAircraft(level, crush, tr){
       }
     }
   });
-  modelRoot.visible = false;
+  modelRoot.visible = false; F.fragmented = true;
   if (F.bodyPart){ plane.remove(F.bodyPart); F.bodyPart = null; }
   const R = modelRoot.matrixWorld, q0 = new THREE.Quaternion(); R.decompose(new THREE.Vector3(), q0, new THREE.Vector3());
   const wW = F.w ? F.w.clone().applyQuaternion(F.q) : new THREE.Vector3();
@@ -3560,11 +3560,11 @@ const altNow = () => Math.round(F.pos.y/.3048);
 let atcEmergency = null;
 const RADIO = { q:[], busy:false, voices:[], log:[], pending:null, phase:'idle', ap:null, rwy:null, alt:null, hdg:null, depStep:0,
   on: localStorage.getItem('sl3d_atcVoice') !== 'non', traffic: localStorage.getItem('sl3d_atcTraffic') !== 'non', t:0, quiet:0, altWarnT:0, lowT:0, fireT:0, crashSaid:0, unclearedSaid:false, rec:null };
-function radioVoices(){ try { RADIO.voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a,b) => (/en-US/.test(b.lang) - /en-US/.test(a.lang))); } catch(e){} }
+function radioVoices(){ try { const all = speechSynthesis.getVoices(); RADIO.voices = all.filter(v => /^en/i.test(v.lang)).sort((a,b) => (/en-US/.test(b.lang) - /en-US/.test(a.lang))); RADIO.voicesFr = all.filter(v => /^fr/i.test(v.lang)).sort((a,b) => (/fr-FR/.test(b.lang) - /fr-FR/.test(a.lang))); } catch(e){} }
 try { radioVoices(); speechSynthesis.onvoiceschanged = radioVoices; } catch(e){}
 const hashS = s => { let h = 7; for (const c of String(s)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
-function voiceOf(who){
-  const h = hashS(who), V = RADIO.voices, ctrl = /tower|approach|departure|ground|center/i.test(who);
+function voiceOf(who, fr){
+  const h = hashS(who), V = fr && RADIO.voicesFr && RADIO.voicesFr.length ? RADIO.voicesFr : RADIO.voices, ctrl = /tower|approach|departure|ground|center/i.test(who);
   return { v: V.length ? V[h % V.length] : null, pitch: ctrl ? .9 + (h % 5)*.05 : .8 + (h % 9)*.06, rate: ctrl ? 1.12 + (h % 4)*.04 : 1.02 + (h % 5)*.05 };
 }
 // petit souffle radio (squelch) : il passe par le bus principal, donc il s'entend aussi dans le CVR
@@ -3580,6 +3580,22 @@ function hissOn(on){
     const s = AC.createBufferSource(); s.buffer = b; s.loop = true; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .6; const a = AC.createGain(); a.gain.value = .018; s.connect(f).connect(a).connect(master); s.start(); radioHiss = s; }
   else if (!on && radioHiss){ try { radioHiss.stop(); } catch(e){} radioHiss = null; }
 }
+// ----- ATC en français : textes, noms des organismes, et lecture à voix haute « à la française » -----
+RADIO.lang = localStorage.getItem('sl3d_atcLang') || 'fr';
+const frTw = ap => `${apEn(ap)} Tour`;
+const FRWHO = [[/ Tower$/, ' Tour'], [/ Departure$/, ' Départ'], [/ Approach$/, ' Approche'], [/ Ground$/, ' Sol'], [/^Island Center$/, 'Contrôle Île']];
+const frWho = w => FRWHO.reduce((a, [r, t]) => a.replace(r, t), w);
+const DFR = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf'], digFr = d => String(d).split('').map(c => DFR[+c] ?? c).join(' ');
+function frSpeak(t){
+  return t.replace(/Skyline 427/g, 'Skyline quatre deux sept')
+    .replace(/\b([A-Z]{3}) (\d{2,4})\b/g, (m, a, n) => (AIRLINE[a] || a) + ' ' + digFr(n))
+    .replace(/\b(\d{2})([LRC])\b/g, (m, n, c) => digFr(n) + ' ' + ({L:'gauche', R:'droite', C:'centre'}[c]))
+    .replace(/piste (\d{2})\b/g, (m, n) => 'piste ' + digFr(n))
+    .replace(/niveau (\d{2,3})/g, (m, n) => 'niveau ' + digFr(n))
+    .replace(/(\d{3})\.(\d)/g, (m, a, b) => digFr(a) + ' décimale ' + digFr(b))
+    .replace(/(\d+)° (\d+) kt/g, '$1 degrés, $2 nœuds').replace(/\bkt\b/g, 'nœuds').replace(/\bft\b/g, 'pieds')
+    .replace(/\b7700\b/g, 'sept sept zéro zéro').replace(/\b1200\b/g, 'un deux zéro zéro').replace(/\bILS\b/g, 'I L S').replace(/\bMAYDAY\b/g, 'mayday');
+}
 // kind : 'atc' (contrôleur qui nous parle), 'traffic' (autres avions et leurs échanges), 'pilot' (nous)
 function radioTx(who, en, fr, kind = 'atc', then){
   if (kind === 'traffic' && !RADIO.chain && (RADIO.q.length > 2 || !RADIO.traffic)) return;   // fréquence chargée : on saute le bavardage des autres
@@ -3588,6 +3604,9 @@ function radioTx(who, en, fr, kind = 'atc', then){
 function radioNext(){
   if (RADIO.busy || !RADIO.q.length || paused) return;
   const m = RADIO.q.shift(); RADIO.busy = true; RADIO.quiet = 0;
+  if (RADIO.lang === 'fr' && m.kind !== 'pilot' && m.fr && !m.isFr){   // en français : le texte français devient le message, l'anglais passe en sous-titre
+    const lead = m.en.startsWith(CALL_EN) && !m.fr.startsWith(CALLSIGN) ? CALLSIGN + ', ' : '';
+    Object.assign(m, { en: lead + (lead && /^[A-ZÉ][a-zé]/.test(m.fr) ? m.fr[0].toLowerCase() + m.fr.slice(1) : m.fr), fr: '', who: frWho(m.who), isFr: true }); }
   radioShow(m);
   if (!CVR.frozen && !CVR.paused && !F.crashed){ CVRTXT.push({ t:+fdrClock.toFixed(1), heure:new Date().toLocaleTimeString('fr-FR'), texte:`${m.who} : ${m.en}`, qui: m.kind === 'pilot' ? 'PILOTE (radio)' : m.kind === 'traffic' ? 'TRAFIC' : 'ATC' }); if (CVRTXT.length > 400) CVRTXT.splice(0, CVRTXT.length - 400); }
   const done = () => { if (!RADIO.busy) return; hissOn(false); squelch(.09, .04); RADIO.busy = false; clearTimeout(RADIO.to); if (m.then){ RADIO.chain = true; RADIO.chainAt = 0; try { m.then(); } catch(e){} RADIO.chain = false; } setTimeout(radioNext, 450 + Math.random()*500); };
@@ -3595,8 +3614,8 @@ function radioNext(){
   if (m.kind !== 'pilot') { squelch(); hissOn(true); }
   if (m.kind === 'pilot' || !RADIO.on || !window.speechSynthesis){ RADIO.to = setTimeout(done, m.kind === 'pilot' ? 600 + words*120 : 900 + words*330); return; }
   try {
-    const u = new SpeechSynthesisUtterance(m.en.replace(/\bniner\b/g, 'niner').replace(/(\d)/g, '$1 ')), vo = voiceOf(m.who);
-    if (vo.v) u.voice = vo.v; u.lang = vo.v ? vo.v.lang : 'en-US'; u.pitch = vo.pitch; u.rate = vo.rate; u.volume = clamp(vol*1.1, 0, 1);
+    const u = new SpeechSynthesisUtterance(m.isFr ? frSpeak(m.en) : m.en.replace(/(\d)/g, '$1 ')), vo = voiceOf(m.who, m.isFr);
+    if (vo.v) u.voice = vo.v; u.lang = vo.v ? vo.v.lang : (m.isFr ? 'fr-FR' : 'en-US'); u.pitch = vo.pitch; u.rate = vo.rate; u.volume = clamp(vol*1.1, 0, 1);
     u.onend = done; u.onerror = done; speechSynthesis.speak(u);
     RADIO.to = setTimeout(done, 2500 + words*700);   // sécurité si la voix ne répond pas
   } catch(e){ RADIO.to = setTimeout(done, 900 + words*330); }
@@ -3612,14 +3631,14 @@ function radioStopAll(){ RADIO.q.length = 0; try { speechSynthesis.cancel(); } c
 
 /* ===================== ce que dit le pilote (chat ou micro) ===================== */
 const NUMW = { zero:0, oh:0, one:1, won:1, two:2, three:3, tree:3, four:4, fower:4, five:5, fife:5, six:6, seven:7, eight:8, nine:9, niner:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19,
-  twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90, 'zéro':0, un:1, une:1, deux:2, trois:3, quatre:4, cinq:5, sept:7, huit:8, neuf:9, dix:10, onze:11, douze:12, vingt:20, trente:30, quarante:40, cinquante:50, soixante:60 };
+  treize:13, quatorze:14, quinze:15, seize:16, twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90, 'zéro':0, zero:0, gauche:'l', droite:'r', un:1, une:1, deux:2, trois:3, quatre:4, cinq:5, sept:7, huit:8, neuf:9, dix:10, onze:11, douze:12, vingt:20, trente:30, quarante:40, cinquante:50, soixante:60 };
 function normTx(t){
   let w = t.toLowerCase().replace(/[’']/g, ' ').replace(/(\d)\s*[.,]\s*(\d)/g, '$1.$2').replace(/-/g, ' ').replace(/[^a-zà-ÿ0-9. ]/g, ' ').split(/\s+/).filter(Boolean);
   const out = [];
   for (let i = 0; i < w.length; i++){
     let x = w[i];
     if (x in NUMW && !(x === 'un' || x === 'une') || ((x === 'un' || x === 'une') && i+1 < w.length && (w[i+1] in NUMW || /^(mille|thousand)$/.test(w[i+1])))){
-      let n = NUMW[x]; if (n >= 20 && n % 10 === 0 && i+1 < w.length && NUMW[w[i+1]] > 0 && NUMW[w[i+1]] < 10){ n += NUMW[w[++i]]; } x = String(n);
+      let n = NUMW[x]; if (x === 'quatre' && /^vingts?$/.test(w[i+1] || '')){ n = 80; i++; } if ((n >= 20 && n % 20 === 0 || n === 70) && /^(dix|onze|douze|treize|quatorze|quinze|seize)$/.test(w[i+1] || '')){ n += NUMW[w[++i]]; } if (n === 10 && /^(sept|huit|neuf)$/.test(w[i+1] || '')){ n += NUMW[w[++i]]; } if (n >= 20 && n % 10 === 0 && i+1 < w.length && NUMW[w[i+1]] > 0 && NUMW[w[i+1]] < 10){ n += NUMW[w[++i]]; } x = String(n);
     }
     if (/^(thousand|mille)$/.test(x) && out.length && /^\d+$/.test(out[out.length-1])){ out[out.length-1] = String(+out[out.length-1]*1000); continue; }
     if (/^(hundred|cents?)$/.test(x) && out.length && /^\d+$/.test(out[out.length-1])){ const v = +out[out.length-1]*100, p = out[out.length-2]; if (p && /^\d+000$/.test(p)){ out.pop(); out[out.length-1] = String(+p + v); } else out[out.length-1] = String(v); continue; }
@@ -3642,7 +3661,7 @@ function atcHear(text){
     return atcEmerg(id, true);
   }
   if (has(s, /cancel|annul/)) return atcRequest('cancel', null, true);
-  if (has(s, /radio check|how do you read|comment me recevez|test radio/)) return radioTx(twr(ap), `${cs}, ${apEn(ap)} ${facility()}, reading you five by five.`, 'Je vous reçois cinq sur cinq.');
+  if (has(s, /radio check|how do you read|comment me recevez|test radio|essai radio/)) return radioTx(twr(ap), `${cs}, ${apEn(ap)} ${facility()}, reading you five by five.`, 'Je vous reçois cinq sur cinq.');
   // collationner une clairance en attente
   const isReq = has(s, /request|demand|ready|prêt|pret|taxi|roul|go ?around|remise|land|atterri|approach|climb|descend|monter|descendre/) && !has(s, /cleared|autoris|wilco|roger/);
   const rbOk = P && P.need.length && P.need.every(x => N.flat.includes(x) || N.flat.includes(x.replace(/^0+/, '')));
@@ -3661,7 +3680,7 @@ function atcHear(text){
   const hd = N.nums.find(n => n > 0 && n <= 360);
   if (hd && has(s, /heading|cap|turn|vire|direct/)) { RADIO.hdg = hd; return clr(ctrlName(ap), `${cs}, fly heading ${sayHdg(hd)}, approved.`, `Cap ${String(hd).padStart(3,'0')}, approuvé.`, [String(hd)]); }
   if (has(s, /roger|wilco|copy|reçu|recu|merci|thank|good day|bonne journée|au revoir|bye/)) return;   // simple accusé : rien à répondre
-  radioTx(ctrlName(ap), RADIO.phase === 'idle' && Math.random() < .5 ? `Station calling ${apEn(ap)}, say again.` : `${cs}, say again.`, 'Répétez (essaie en anglais : « ready for departure », « request landing », « climb flight level 240 », « mayday »…).');
+  radioTx(ctrlName(ap), RADIO.phase === 'idle' && Math.random() < .5 ? `Station calling ${apEn(ap)}, say again.` : `${cs}, say again.`, 'Répétez.');
 }
 function parseAlt(N){
   const m = N.s.match(/(?:flight level|level|niveau|fl)\s*(\d{2,3})/); if (m) return +m[1]*100;
@@ -3682,7 +3701,7 @@ function atcAlt(alt, asked){
 function atcEmerg(id, fromChat){
   const e = EMERG.find(x => x[0] === id) || EMERG[2], [ap] = nearestAirport(), name = bestRunway(ap, true), cs = CALL_EN;
   atcEmergency = e[0]; $('bATC').classList.add('emerg'); RADIO.phase = 'app'; RADIO.ap = ap; RADIO.rwy = name;
-  if (!fromChat) radioTx(CALLSIGN, `Mayday, mayday, mayday, ${apEn(ap)} ${facility()}, ${CALLSIGN}, ${e[2]}, request immediate return.`, '', 'pilot');
+  if (!fromChat) radioTx(CALLSIGN, RADIO.lang === 'fr' ? `Mayday, mayday, mayday, ${frWho(ctrlName(ap))}, ${CALLSIGN}, ${e[1].toLowerCase()}, demandons retour immédiat.` : `Mayday, mayday, mayday, ${apEn(ap)} ${facility()}, ${CALLSIGN}, ${e[2]}, request immediate return.`, '', 'pilot');
   radioTx(ctrlName(ap), `${cs}, roger mayday. Squawk seven seven zero zero. Runway ${spell(name)}, cleared to land, any runway available. Emergency equipment rolling. Say souls on board and fuel remaining.`,
     `MAYDAY reçu. Transpondeur 7700. Piste ${name}, autorisé atterrissage, piste au choix. Pompiers en route. Âmes à bord et carburant ?`, 'atc');
   // les autres avions se taisent et sont dégagés
@@ -3693,7 +3712,7 @@ function atcRequest(kind, extra, fromChat){
   if (kind === 'takeoff'){
     const rw = onRunway(F.pos.x, F.pos.z), hv = new THREE.Vector3(0,0,-1).applyQuaternion(F.q);
     const name = rw ? ((hv.x*rw.ux + hv.z*rw.uz) > 0 ? rw.n1 : rw.n2) : bestRunway(ap, false);
-    if (!fromChat) radioTx(CALLSIGN, `${tw}, ${CALLSIGN}, holding short runway ${name}, ready for departure.`, '', 'pilot');
+    if (!fromChat) radioTx(CALLSIGN, RADIO.lang === 'fr' ? `${frTw(ap)}, ${CALLSIGN}, au point d'arrêt piste ${name}, prêt au départ.` : `${tw}, ${CALLSIGN}, holding short runway ${name}, ready for departure.`, '', 'pilot');
     RADIO.ap = ap; RADIO.rwy = name;
     if (atcEmergency) return radioTx(tw, `${cs}, hold position, emergency in progress.`, 'Maintenez position, urgence en cours.');
     if (!F.onGround) return radioTx(tw, `${cs}, you are airborne, contact departure on ${FREQ.dep[1]}.`, `Vous êtes en vol, contactez le départ sur ${FREQ.dep[0]}.`, 'atc', () => { RADIO.phase = 'dep'; });
@@ -3706,13 +3725,13 @@ function atcRequest(kind, extra, fromChat){
   }
   if (kind === 'taxi'){
     const name = bestRunway(ap, false); RADIO.ap = ap; RADIO.rwy = name;
-    if (!fromChat) radioTx(CALLSIGN, `${apEn(ap)} Ground, ${CALLSIGN}, request taxi.`, '', 'pilot');
+    if (!fromChat) radioTx(CALLSIGN, RADIO.lang === 'fr' ? `${apEn(ap)} Sol, ${CALLSIGN}, demande roulage.` : `${apEn(ap)} Ground, ${CALLSIGN}, request taxi.`, '', 'pilot');
     return clr(`${apEn(ap)} Ground`, `${cs}, taxi to holding point runway ${spell(name)} via alpha, hold short.`, `Roulez au point d'attente piste ${name} par Alpha, attendez avant la piste.`, [name.replace(/\D/g,'')]);
   }
   if (kind === 'land'){
     const name = bestRunway(ap, true), d = nearestAirport()[1], hi = altNow() - ap.elev/.3048;
     RADIO.ap = ap; RADIO.rwy = name;
-    if (!fromChat) radioTx(CALLSIGN, `${apEn(ap)} ${d > 14000 || hi > 4500 ? 'Approach' : 'Tower'}, ${CALLSIGN}, ${Math.round(d/1852)} miles out, request landing.`, '', 'pilot');
+    if (!fromChat) radioTx(CALLSIGN, RADIO.lang === 'fr' ? `${apEn(ap)} ${d > 14000 || hi > 4500 ? 'Approche' : 'Tour'}, ${CALLSIGN}, à ${Math.round(d/1852)} nautiques, demande atterrissage.` : `${apEn(ap)} ${d > 14000 || hi > 4500 ? 'Approach' : 'Tower'}, ${CALLSIGN}, ${Math.round(d/1852)} miles out, request landing.`, '', 'pilot');
     if (atcEmergency) return radioTx(tw, `${cs}, runway ${spell(name)}, cleared to land, any runway available, emergency equipment standing by.`, `Piste ${name}, autorisé atterrissage, piste au choix, secours en place.`);
     if (F.onGround) return radioTx(tw, `${cs}, you are on the ground. Say intentions.`, 'Vous êtes au sol. Vos intentions ?');
     if (d > 14000 || hi > 4500){ RADIO.phase = 'app'; const a = round500(Math.max(3000, ap.elev/.3048 + 2500)); RADIO.alt = a; RADIO.altSetT = 0;
@@ -3725,7 +3744,7 @@ function atcRequest(kind, extra, fromChat){
   if (kind === 'cancel'){
     if (!atcEmergency) return radioTx(ctrlName(ap), `${cs}, no emergency on file. Say again.`, 'Aucune urgence en cours.');
     atcEmergency = null; $('bATC').classList.remove('emerg');
-    if (!fromChat) radioTx(CALLSIGN, `${ctrlName(ap)}, ${CALLSIGN}, cancel the emergency.`, '', 'pilot');
+    if (!fromChat) radioTx(CALLSIGN, RADIO.lang === 'fr' ? `${frWho(ctrlName(ap))}, ${CALLSIGN}, nous annulons l'urgence.` : `${ctrlName(ap)}, ${CALLSIGN}, cancel the emergency.`, '', 'pilot');
     radioTx(ctrlName(ap), `${cs}, emergency cancelled, squawk one two zero zero.`, 'Urgence annulée, transpondeur 1200.');
   }
 }
@@ -3761,7 +3780,7 @@ function updRadio(dt){
   if (air && (RADIO.phase === 'takeoff' || RADIO.phase === 'idle' && RADIO.wasAir && RADIO.liftT > 3 && RADIO.t > 20 && dist < 6000 && RADIO.used) && agl > 1200 && !RADIO.pending && !atcEmergency){
     RADIO.phase = 'handoff'; clr(twr(ap), `${cs}, contact ${apEn(ap)} departure, ${FREQ.dep[1]}, good day.`, `Contactez le départ ${apEn(ap)} sur ${FREQ.dep[0]}, bonne journée.`, ['124'],
       () => { RADIO.phase = 'dep'; const a = planeCfg.light || planeCfg.id === 'casa' ? 5000 : 10000; RADIO.alt = a; RADIO.altSetT = 0;
-        radioTx(CALLSIGN, `${apEn(ap)} departure, ${CALLSIGN}, passing ${sayAlt(round500(altNow()))}.`, '', 'pilot');
+        radioTx(CALLSIGN, RADIO.lang === 'fr' ? `${apEn(ap)} Départ, ${CALLSIGN}, en montée, passons ${round500(altNow())} pieds.` : `${apEn(ap)} departure, ${CALLSIGN}, passing ${sayAlt(round500(altNow()))}.`, '', 'pilot');
         clr(`${apEn(ap)} Departure`, `${cs}, ${apEn(ap)} departure, radar contact. Climb and maintain ${sayAlt(a)}, proceed on course.`, `Contact radar. Montez et maintenez ${altFr(a)}, route directe.`, [String(a)]); });
   }
   if (RADIO.phase === 'dep' && RADIO.alt === 10000 && alt > 9000 && !RADIO.pending && !planeCfg.light){ RADIO.phase = 'enroute';
@@ -3774,7 +3793,7 @@ function updRadio(dt){
   // approche : clairance ILS puis la tour
   if (RADIO.phase === 'app' && air && !RADIO.pending && !atcEmergency && dist < 16000 && alt < RADIO.alt + 1500){ RADIO.phase = 'appTwr';
     clr(`${apEn(ap)} Approach`, `${cs}, turn to intercept the localizer, cleared ILS approach runway ${spell(RADIO.rwy || bestRunway(ap, true))}, contact tower ${FREQ.tower[1]}.`, `Interceptez le localizer, autorisé ILS piste ${RADIO.rwy}, contactez la tour sur ${FREQ.tower[0]}.`, [String(RADIO.rwy || '').replace(/\D/g,'')],
-      () => { RADIO.phase = 'final'; RADIO.alt = null; radioTx(CALLSIGN, `${twr(ap)}, ${CALLSIGN}, established ILS runway ${RADIO.rwy}.`, '', 'pilot');
+      () => { RADIO.phase = 'final'; RADIO.alt = null; radioTx(CALLSIGN, RADIO.lang === 'fr' ? `${frTw(ap)}, ${CALLSIGN}, établi ILS piste ${RADIO.rwy}.` : `${twr(ap)}, ${CALLSIGN}, established ILS runway ${RADIO.rwy}.`, '', 'pilot');
         clr(twr(ap), `${cs}, ${apEn(ap)} tower, wind two five zero at eight, runway ${spell(RADIO.rwy)}, cleared to land.`, `Vent 250° 8 kt, piste ${RADIO.rwy}, autorisé atterrissage.`, [String(RADIO.rwy).replace(/\D/g,'')]); }); }
   // après l'atterrissage
   if (F.onGround && RADIO.wasAir && F.ias < 45 && !F.crashed && RADIO.phase !== 'landed' && RADIO.liftT > 30 && onRunway(F.pos.x, F.pos.z)){ RADIO.phase = 'landed'; RADIO.alt = null;
@@ -3796,14 +3815,14 @@ function updRadio(dt){
     if (!n.obj.visible || n.rwy.ap !== ap || n.mode === 'parked' || n.mode === 'incursion') continue;
     const R = n.radio || (n.radio = {}), rn = n.fromN1 ? n.rwy.n1 : n.rwy.n2, c = callEn(n.call), tw = twr(ap);
     if (n.mode === 'arrive' && n.state === 'final'){
-      if (n.s > -7500 && !R.final){ R.final = 1; radioTx(`${n.call}`, `${tw}, ${c}, ${say99(Math.max(2, Math.round(-n.s/1852)))} mile final runway ${spell(rn)}.`, '', 'traffic',
-        () => radioTx(tw, `${c}, ${apEn(ap)} tower, runway ${spell(rn)}, wind two five zero at eight, cleared to land.`, '', 'traffic',
-          () => radioTx(`${n.call}`, `Cleared to land ${spell(rn)}, ${c}.`, '', 'traffic'))); }
-    } else if (n.mode === 'arrive' && n.state === 'roll' && n.v < 25 && !R.vacate){ R.vacate = 1; radioTx(tw, `${c}, turn right next taxiway, contact ground point niner, good day.`, '', 'traffic', () => radioTx(n.call, `Ground point niner, ${c}, good day.`, '', 'traffic')); }
+      if (n.s > -7500 && !R.final){ R.final = 1; radioTx(`${n.call}`, `${tw}, ${c}, ${say99(Math.max(2, Math.round(-n.s/1852)))} mile final runway ${spell(rn)}.`, `${frTw(ap)}, ${n.call}, en finale ${Math.max(2, Math.round(-n.s/1852))} nautiques piste ${rn}.`, 'traffic',
+        () => radioTx(tw, `${c}, ${apEn(ap)} tower, runway ${spell(rn)}, wind two five zero at eight, cleared to land.`, `${n.call}, ${frTw(ap)}, piste ${rn}, vent 250° 8 kt, autorisé atterrissage.`, 'traffic',
+          () => radioTx(`${n.call}`, `Cleared to land ${spell(rn)}, ${c}.`, `Autorisé atterrissage piste ${rn}, ${n.call}.`, 'traffic'))); }
+    } else if (n.mode === 'arrive' && n.state === 'roll' && n.v < 25 && !R.vacate){ R.vacate = 1; radioTx(tw, `${c}, turn right next taxiway, contact ground point niner, good day.`, `${n.call}, dégagez à droite, contactez le sol 121.9, au revoir.`, 'traffic', () => radioTx(n.call, `Ground point niner, ${c}, good day.`, `Sol 121.9, ${n.call}, au revoir.`, 'traffic')); }
     else if (n.mode === 'arrive' && n.state !== 'final' && n.state !== 'roll'){ n.radio = {}; }
-    if (n.mode === 'depart' && n.state === 'hold' && n.timer < 14 && !R.ready && !n.holdForever){ R.ready = 1; radioTx(n.call, `${tw}, ${c}, holding short runway ${spell(rn)}, ready.`, '', 'traffic',
-      () => radioTx(tw, `${c}, runway ${spell(rn)}, cleared for takeoff.`, '', 'traffic', () => radioTx(n.call, `Cleared for takeoff ${spell(rn)}, ${c}.`, '', 'traffic'))); }
-    if (n.mode === 'depart' && n.state === 'climb' && n.s > n.rwy.len + 2500 && !R.dep){ R.dep = 1; radioTx(tw, `${c}, contact departure, good day.`, '', 'traffic', () => radioTx(n.call, `Departure, ${c}, good day.`, '', 'traffic')); }
+    if (n.mode === 'depart' && n.state === 'hold' && n.timer < 14 && !R.ready && !n.holdForever){ R.ready = 1; radioTx(n.call, `${tw}, ${c}, holding short runway ${spell(rn)}, ready.`, `${frTw(ap)}, ${n.call}, au point d'arrêt piste ${rn}, prêt au départ.`, 'traffic',
+      () => radioTx(tw, `${c}, runway ${spell(rn)}, cleared for takeoff.`, `${n.call}, piste ${rn}, vent 250° 8 kt, autorisé décollage.`, 'traffic', () => radioTx(n.call, `Cleared for takeoff ${spell(rn)}, ${c}.`, `Autorisé décollage piste ${rn}, ${n.call}.`, 'traffic'))); }
+    if (n.mode === 'depart' && n.state === 'climb' && n.s > n.rwy.len + 2500 && !R.dep){ R.dep = 1; radioTx(tw, `${c}, contact departure, good day.`, `${n.call}, contactez le départ 124.3, au revoir.`, 'traffic', () => radioTx(n.call, `Départ 124.3, ${n.call}, au revoir.`, `Départ 124.3, ${n.call}, au revoir.`, 'traffic')); }
     if (n.mode === 'depart' && n.state === 'hold' && R.dep) n.radio = {};
   }
 }
@@ -3816,7 +3835,7 @@ function pttStart(){
   if (!SRc){ msg('Micro radio : reconnaissance vocale indisponible dans ce navigateur (utilise Chrome ou Edge), écris dans le chat (Entrée)'); chatOpen(); return; }
   if (RADIO.rec) return; unlockAudio();
   const hadCvr = !!cvrSR; cvrSpeechStop();
-  const r = new SRc(); r.lang = 'en-US'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; RADIO.rec = r; RADIO.recTxt = '';
+  const r = new SRc(); r.lang = RADIO.lang === 'fr' ? 'fr-FR' : 'en-US'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; RADIO.rec = r; RADIO.recTxt = '';
   r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) RADIO.recTxt += ' ' + e.results[i][0].transcript; };
   r.onend = () => { RADIO.rec = null; $('atcMic').classList.remove('hot'); $('pttDot').style.display = 'none'; const t = RADIO.recTxt.trim(); if (t){ RADIO.used = true; pilotSay(t, true); } else msg('Micro radio : je n’ai rien entendu');
     if (hadCvr || CVR.mic) setTimeout(cvrSpeechStart, 400); };
@@ -3830,24 +3849,24 @@ $('atcMic').onclick = () => RADIO.rec ? pttStop() : pttStart();
 
 
 /* réponses toutes faites : elles changent selon la phase du vol */
-function rbText(P){ return P.en.replace(/^[^,]+, /, '').replace(/^[A-Z][\w' ]+ (tower|approach|departure|center|ground), /i, '').replace(/wind [a-z ]+ at [a-z]+, /, '').replace(/\.$/, '') + ', ' + CALLSIGN; }
+function rbText(P){ if (RADIO.lang === 'fr') return P.fr.replace(/^Vent [^,]+, /, '').replace(/\.$/, '') + ', ' + CALLSIGN; return P.en.replace(/^[^,]+, /, '').replace(/^[A-Z][\w' ]+ (tower|approach|departure|center|ground), /i, '').replace(/wind [a-z ]+ at [a-z]+, /, '').replace(/\.$/, '') + ', ' + CALLSIGN; }
 let chipsKey = '';
 function radioChips(force){
-  const P = RADIO.pending, g = F.onGround, alt = altNow(), list = [];
+  const P = RADIO.pending, g = F.onGround, alt = altNow(), list = [], fr = RADIO.lang === 'fr', T2 = (en, f) => fr ? f : en;
   if (P && P.need.length) list.push(['rb2', '✓ Collationner', rbText(P)]);
-  else if (P) list.push(['rb2', '✓ Roger', 'Roger, ' + CALLSIGN]);
-  if (atcEmergency) list.push(['', 'Âmes à bord', `${(planeCfg.pax || 100) + (planeCfg.light ? 0 : 5)} souls on board, two hours of fuel, ${CALLSIGN}`], ['', 'Annuler l’urgence', `Cancel the emergency, ${CALLSIGN}`]);
-  if (g && !F.crashed){ list.push(['', 'Roulage', `Request taxi, ${CALLSIGN}`], ['', 'Prêt au décollage', `Holding short, ready for departure, ${CALLSIGN}`]); }
+  else if (P) list.push(['rb2', '✓ Reçu', T2('Roger, ', 'Reçu, ') + CALLSIGN]);
+  if (atcEmergency) list.push(['', 'Âmes à bord', T2(`${(planeCfg.pax || 100) + (planeCfg.light ? 0 : 5)} souls on board, two hours of fuel, ${CALLSIGN}`, `${(planeCfg.pax || 100) + (planeCfg.light ? 0 : 5)} personnes à bord, deux heures de carburant, ${CALLSIGN}`)], ['', 'Annuler l’urgence', T2(`Cancel the emergency, ${CALLSIGN}`, `Nous annulons l'urgence, ${CALLSIGN}`)]);
+  if (g && !F.crashed){ list.push(['', 'Roulage', T2(`Request taxi, ${CALLSIGN}`, `${CALLSIGN}, demande roulage`)], ['', 'Prêt au décollage', T2(`Holding short, ready for departure, ${CALLSIGN}`, `${CALLSIGN}, au point d'arrêt, prêt au départ`)]); }
   else if (!F.crashed){
-    list.push(['', 'Atterrissage', `Request landing, ${CALLSIGN}`]);
-    const up = round500(Math.max(alt + 4000, 6000)), up2 = alt > 14000 ? Math.round((alt + 8000)/1000)*1000 : 0, dn = round500(Math.max(3000, alt - 5000));
-    list.push(['', `Monter ${up2 ? 'FL' + Math.round(Math.min(41000, up2)/100) : up + ' ft'}`, `Request climb ${up2 ? 'flight level ' + Math.round(Math.min(41000, up2)/100) : up + ' feet'}, ${CALLSIGN}`]);
-    if (alt > 4500) list.push(['', `Descendre ${dn} ft`, `Request descent ${dn} feet, ${CALLSIGN}`]);
-    list.push(['', 'Remise des gaz', `Going around, ${CALLSIGN}`]);
-    if (!atcEmergency){ const id = F.eng.some(e => e.fire) ? 'engine fire' : F.eng.some(e => !e.run) ? 'engine failure' : active.has('stall') ? 'flight controls problem' : 'engine failure';
-      list.push(['em', 'MAYDAY', `Mayday mayday mayday, ${CALLSIGN}, ${id}, request immediate return`]); }
+    list.push(['', 'Atterrissage', T2(`Request landing, ${CALLSIGN}`, `${CALLSIGN}, demande atterrissage`)]);
+    const up = round500(Math.max(alt + 4000, 6000)), up2 = alt > 14000 ? Math.round((alt + 8000)/1000)*1000 : 0, dn = round500(Math.max(3000, alt - 5000)), fl = Math.round(Math.min(41000, up2)/100);
+    list.push(['', `Monter ${up2 ? 'FL' + fl : up + ' ft'}`, T2(`Request climb ${up2 ? 'flight level ' + fl : up + ' feet'}, ${CALLSIGN}`, `${CALLSIGN}, demande montée ${up2 ? 'niveau ' + fl : up + ' pieds'}`)]);
+    if (alt > 4500) list.push(['', `Descendre ${dn} ft`, T2(`Request descent ${dn} feet, ${CALLSIGN}`, `${CALLSIGN}, demande descente ${dn} pieds`)]);
+    list.push(['', 'Remise des gaz', T2(`Going around, ${CALLSIGN}`, `${CALLSIGN}, remise des gaz`)]);
+    if (!atcEmergency){ const fire = F.eng.some(e => e.fire), out = F.eng.some(e => !e.run);
+      list.push(['em', 'MAYDAY', T2(`Mayday mayday mayday, ${CALLSIGN}, ${fire ? 'engine fire' : 'engine failure'}, request immediate return`, `Mayday mayday mayday, ${CALLSIGN}, ${fire ? 'feu moteur' : out ? 'panne moteur' : 'panne moteur'}, demandons retour immédiat`)]); }
   }
-  list.push(['', 'Essai radio', `Radio check, ${CALLSIGN}`]);
+  list.push(['', 'Essai radio', T2(`Radio check, ${CALLSIGN}`, `${CALLSIGN}, essai radio`)]);
   const key = list.map(x => x[1] + x[2]).join('|'); if (key === chipsKey && !force) return; chipsKey = key;
   const box = $('atcChips'); box.innerHTML = list.map((x, i) => `<button class="${x[0]}" data-i="${i}" title="${esc(x[2])}">${esc(x[1])}</button>`).join('');
   box.querySelectorAll('button').forEach(b => b.onclick = () => { const x = list[+b.dataset.i]; unlockAudio(); RADIO.used = true; pilotSay(x[2], false); b.blur(); });
@@ -3855,18 +3874,19 @@ function radioChips(force){
 $('radioMin').onclick = () => { $('radioBox').classList.toggle('min'); $('radioMin').textContent = $('radioBox').classList.contains('min') ? '+' : '–'; };
 function renderATC(){
   const L = RADIO.log.slice(-25).reverse();
-  $('atcBody').innerHTML = `<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#cfd8dc">Parle au contrôleur <b>en anglais</b> (ou en français, il comprend les mots clés) :
-     <b>Entrée</b> = écrire dans le chat, <b>²</b> (maintenir) ou le bouton 🎙 = parler au micro. Répète les chiffres des clairances (<i>« cleared for takeoff runway 26, Skyline 427 »</i>) sinon il te relance.
-     Exemples : <i>ready for departure</i>, <i>request landing</i>, <i>climb flight level 240</i>, <i>heading 090</i>, <i>mayday engine fire</i>, <i>go around</i>, <i>radio check</i>. Tout est noté dans la transcription du CVR.</p>
+  $('atcBody').innerHTML = `<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#cfd8dc">Parle au contrôleur en <b>français</b> ou en <b>anglais</b> (choisis la langue de l'ATC plus bas) :
+     <b>Entrée</b> = écrire dans le chat, <b>²</b> (maintenir) ou le bouton 🎙 = parler au micro. Répète les chiffres des clairances (<i>« autorisé décollage piste 26, Skyline 427 »</i>), ou clique sur ✓ Collationner, sinon il te relance.
+     Exemples : <i>prêt au départ</i>, <i>demande atterrissage</i>, <i>demande montée niveau 240</i>, <i>cap 090</i>, <i>mayday feu moteur</i>, <i>remise des gaz</i>, <i>essai radio</i> (ou en anglais : ready for departure, request landing…). Tout est noté dans la transcription du CVR.</p>
    <div class="atcBtns"><button data-atc="taxi">Demander le roulage</button><button data-atc="takeoff">Demander le décollage</button><button data-atc="land">Demander l'atterrissage</button>${atcEmergency?'<button data-atc="cancel">Annuler l\'urgence</button>':''}<button data-chat>✏️ Écrire au contrôleur</button><button data-ptt>🎙 Parler au micro</button></div>
    <h4 style="margin:14px 0 6px;color:#ff8a80">Déclarer une urgence (MAYDAY)</h4><div class="atcBtns em">${EMERG.map(e=>`<button data-em="${e[0]}">${esc(e[1])}</button>`).join('')}</div>
-   <div style="display:flex;gap:14px;margin:12px 0 6px;font-size:12px"><label><input type="checkbox" id="atcVoiceO" ${RADIO.on?'checked':''}> Voix du contrôleur</label><label><input type="checkbox" id="atcTrafO" ${RADIO.traffic?'checked':''}> Radio des autres avions</label>${window.speechSynthesis && !RADIO.voices.length ? '<span style="opacity:.6">(aucune voix anglaise installée dans ce navigateur)</span>' : ''}</div>
+   <div style="display:flex;gap:14px;margin:12px 0 6px;font-size:12px"><label>Langue <select id="atcLangO"><option value="fr" ${RADIO.lang==='fr'?'selected':''}>Français</option><option value="en" ${RADIO.lang==='en'?'selected':''}>English</option></select></label><label><input type="checkbox" id="atcVoiceO" ${RADIO.on?'checked':''}> Voix du contrôleur</label><label><input type="checkbox" id="atcTrafO" ${RADIO.traffic?'checked':''}> Radio des autres avions</label>${window.speechSynthesis && !RADIO.voices.length ? '<span style="opacity:.6">(aucune voix anglaise installée dans ce navigateur)</span>' : ''}</div>
    <h4 style="margin:10px 0 6px">Fréquence (derniers messages)</h4><div style="max-height:200px;overflow:auto;font-size:11px;line-height:1.45">${L.length ? L.map(m => `<div style="margin-bottom:4px;color:${m.kind==='pilot'?'#7fe3d6':m.kind==='traffic'?'#9aa7ae':'#fff'}"><span style="opacity:.55">${esc(m.t)}</span> <b>${esc(m.who)}</b> ${esc(m.en)}${m.fr?`<br><i style="opacity:.7">${esc(m.fr)}</i>`:''}</div>`).join('') : '<i style="opacity:.6">Rien pour l’instant.</i>'}</div>`;
   $('atcBody').querySelectorAll('[data-atc]').forEach(b => b.onclick = () => { closeModals(); RADIO.used = true; unlockAudio(); atcRequest(b.dataset.atc); });
   $('atcBody').querySelectorAll('[data-em]').forEach(b => b.onclick = () => { closeModals(); RADIO.used = true; unlockAudio(); atcRequest('emerg', b.dataset.em); });
   $('atcBody').querySelector('[data-chat]').onclick = () => { closeModals(); chatOpen(); };
   $('atcBody').querySelector('[data-ptt]').onclick = () => { closeModals(); pttStart(); };
   $('atcVoiceO').onchange = e => { RADIO.on = e.target.checked; localStorage.setItem('sl3d_atcVoice', RADIO.on ? 'oui' : 'non'); if (!RADIO.on) try { speechSynthesis.cancel(); } catch(_){} };
+  $('atcLangO').onchange = e => { RADIO.lang = e.target.value; localStorage.setItem('sl3d_atcLang', RADIO.lang); chipsKey = ''; radioChips(true); };
   $('atcTrafO').onchange = e => { RADIO.traffic = e.target.checked; localStorage.setItem('sl3d_atcTraffic', RADIO.traffic ? 'oui' : 'non'); };
 }
 
@@ -3947,7 +3967,7 @@ function updCamera(dt){
   const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ');
   const mode = CAMS[camMode];
   const real = !!(modelRoot && modelRoot.userData.eye), ck = mode === 'Cockpit' && !F.crashed;
-  if (modelRoot) modelRoot.visible = !F.crashed && (!ck || real);
+  if (modelRoot) modelRoot.visible = (!F.crashed || F.stopped && !F.fragmented) && (!ck || real);   // avion arrêté entier après une glissade : il reste visible
   genCockpit(ck && !real);
   if (ck){
     camera.fov = real ? 68 : 70; camera.near = .04;
