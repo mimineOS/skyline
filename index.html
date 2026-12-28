@@ -451,7 +451,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
-  { date:'2026-12-28', title:'ATC vivant, vrais bruits de crash, alarmes refaites, nouveaux aéroports', body:"• Contrôle aérien complet : le contrôleur et les autres avions parlent en anglais à la radio. Réponds dans le panneau RADIO en haut à droite : réponses toutes faites, chat (Entrée) ou micro (touche ² ou 🎙). Collationne les clairances, sinon il te relance. Altitude non tenue, alerte altitude basse, feu vu par la tour, crash : il réagit. Tous les échanges sont notés dans la transcription du CVR et dans le replay.<br>• Plus de trafic : Capville, Les Pins, Port-Nord, Pointe-Bleue et la Baie des Sables.<br>• Nouveaux aéroports : Pointe-Bleue (piste sur une digue dans la mer), Baie des Sables (la piste finit sur la plage, on arrive au ras de l'eau) et l'altiport du Pic au sommet de l'île. Rampes d'approche et PAPI.<br>• Sons réels : le raclement de la carlingue quand l'avion touche sans train ou glisse, et des bruits d'impact, tirés de vrais enregistrements d'accidents.<br>• Alarmes refaites (enveloppes GPWS réelles, priorités, plus d'alarmes pendant la glissade) et annonces 500, 400, 300, 200, 100… même en urgence.<br>• Crashs plus réalistes : fuselage écrasé, moteurs arrachés, tonneaux, morceaux qui se retournent, feu au sol, champignon de feu, gerbe d'eau. Survivants calculés d'après la vitesse au moment du choc." },
+  { date:'2026-12-28', title:'ATC vivant, vrais bruits de crash, alarmes refaites, nouveaux aéroports', body:"• Contrôle aérien complet : le contrôleur et les autres avions parlent en anglais à la radio. Réponds dans le panneau RADIO en haut à droite : réponses toutes faites, chat (Entrée) ou micro (touche ² ou 🎙). Collationne les clairances, sinon il te relance. Altitude non tenue, alerte altitude basse, feu vu par la tour, crash : il réagit. Tous les échanges sont notés dans la transcription du CVR et dans le replay.<br>• Plus de trafic : Capville, Les Pins, Port-Nord, Pointe-Bleue et la Baie des Sables.<br>• ATC en français par défaut (English au choix). Les autres avions peuvent déclarer PAN PAN ou MAYDAY (feu visible derrière l’avion, départs suspendus). Le contrôleur se trompe parfois : mauvais indicatif, mauvais chiffre, et même une autorisation de décoller avec un avion en courte finale… demande « Confirmez ? ». Et ça râle sur la fréquence, comme en vrai.<br>• Nouveaux sons fabriqués par le jeu : arbres qui craquent et tombent, feuillage, tôle froissée, débris qui retombent, gerbe d'eau, béton, crépitement de la glissade.<br>• Nouveaux aéroports : Pointe-Bleue (piste sur une digue dans la mer), Baie des Sables (la piste finit sur la plage, on arrive au ras de l'eau) et l'altiport du Pic au sommet de l'île. Rampes d'approche et PAPI.<br>• Sons réels : le raclement de la carlingue quand l'avion touche sans train ou glisse, et des bruits d'impact, tirés de vrais enregistrements d'accidents.<br>• Alarmes refaites (enveloppes GPWS réelles, priorités, plus d'alarmes pendant la glissade) et annonces 500, 400, 300, 200, 100… même en urgence.<br>• Crashs plus réalistes : fuselage écrasé, moteurs arrachés, tonneaux, morceaux qui se retournent, feu au sol, champignon de feu, gerbe d'eau. Survivants calculés d'après la vitesse au moment du choc." },
   { date:'2026-12-28', title:'Tes propres touches, axes du joystick et départ libre', body:"• Touches du clavier : ouvre l'aide (H) et clique sur Changer, puis appuie sur la touche voulue (+ pour en ajouter une deuxième). Bouton pour remettre les touches d'origine.<br>• Joystick et manette : dans Options, choisis l'axe du roulis, du tangage, du palonnier et des gaz (ou clique Détecter et bouge l'axe), avec « inverser » pour chacun. Les boutons se règlent comme avant (Évacuation et END CVR ajoutés).<br>• Départ libre : sur la carte de départ, coche « Départ libre », clique où tu veux, choisis l'altitude (500 à 60 000 ft) et le cap.<br>• L'air se raréfie correctement au-dessus de 36 000 ft : très haut, l'avion vole lentement et décroche facilement." },
   { date:'2026-12-28', title:'Manettes Bluetooth et vibreur de décrochage', body:"• Manettes de console (Xbox, PlayStation, Switch Pro, 8BitDo…) en Bluetooth ou USB reconnues toutes seules : stick gauche = manche, stick droit = palonnier, RT/LT = gaz (plus on appuie, plus ça va vite), croix = regarder autour, A freins, B train, X aérofreins, Y caméra, LB/RB volets, Select pilote auto, Start pause.<br>• Chaque manette garde ses propres réglages (le T.Flight et la manette Bluetooth ne se mélangent plus).<br>• La manette vibre quand l'avion décroche (vibreur de manche), et aux chocs et crashs. Réglage et bouton Tester dans Options." },
   { date:'2026-12-28', title:'Évacuation, panne 301, toutes les pannes sur tous les avions', body:"• Bouton 🚨 ÉVACUATION quand l'avion est arrêté au sol : toboggans jaunes et tout le monde sort en courant (ou à la nage).<br>• Nouvelle panne 301 (Birgenair 301) : tube de Pitot bouché, la vitesse affichée monte toute seule, le pilote auto cabre et réduit les gaz, l'avion décroche ailes à plat, puis tombe en tournant sur lui-même.<br>• Toutes les pannes marchent sur tous les avions (870, 611, 2574, 301, TAM, inverseurs, feux…), aussi dans le menu PANNES.<br>• Arbres : chaque partie de l'avion peut toucher (ailes, moteurs, empennage, fuselage) ; dégâts selon la vitesse, l'avion fauche les arbres et s'abîme petit à petit avant de se disloquer.<br>• Sol : un contact à faible pente, ailes à plat, fait glisser l'avion au lieu de l'exploser ; un toucher un peu trop rapide casse le train au lieu de tout détruire." },
@@ -556,7 +556,7 @@ function parseModel(buf, fmt){
 /* ============================ AUDIO ============================ */
 let AC = null, master = null, alarmBus = null, engBus = null, customSounds = {}, vol = +(localStorage.getItem('sl3d_vol') ?? .8), volAl = +(localStorage.getItem('sl3d_volAl') ?? 1), volEng = +(localStorage.getItem('sl3d_volEng') ?? 1);
 function unlockAudio(){
-  if (!AC){ setTimeout(() => scrapeLoad(), 50); AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = vol; master.connect(AC.destination); alarmBus = AC.createGain(); alarmBus.gain.value = volAl; alarmBus.connect(master); engBus = AC.createGain(); engBus.gain.value = volEng; engBus.connect(master); initEngineSound(); setTimeout(() => { cvrInit(); if (localStorage.getItem('sl3d_mic') === 'oui') cvrMic(false); }, 0); }
+  if (!AC){ setTimeout(() => { scrapeLoad(); Object.keys(GEN).forEach((k, i) => setTimeout(() => { try { synGet(k); } catch(e){} }, 300 + i*120)); }, 50); AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = vol; master.connect(AC.destination); alarmBus = AC.createGain(); alarmBus.gain.value = volAl; alarmBus.connect(master); engBus = AC.createGain(); engBus.gain.value = volEng; engBus.connect(master); initEngineSound(); setTimeout(() => { cvrInit(); if (localStorage.getItem('sl3d_mic') === 'oui') cvrMic(false); }, 0); }
   if (AC.state==='suspended') AC.resume();
 }
 document.addEventListener('pointerdown', unlockAudio, {once:false, passive:true});
@@ -1248,6 +1248,7 @@ function fellTree(t){
   const p = new THREE.Vector3(TREES.x[t], TREES.y[t] + TREES.h[t]*.6, TREES.z[t]);
   M.compose(new THREE.Vector3(TREES.x[t], TREES.y[t], TREES.z[t]), new THREE.Quaternion().setFromEuler(new THREE.Euler(1.45, Math.random()*6, 0)), new THREE.Vector3(TREES.h[t]*.85, TREES.h[t], TREES.h[t]*.85));
   im.setMatrixAt(TREES.slot[t], M); im.instanceMatrix.needsUpdate = true; TREES.h[t] = 0;   // l'arbre tombe
+  { const v = clamp(.35 + (F.crashed ? 30 : F.ias)/160, .35, 1.2); hitSfx('wood', v, p); if (Math.random() < .6) hitSfx('leaves', v*.7, p); if (Math.random() < .35) setTimeout(() => hitSfx('thud', .5*v, p), 500 + Math.random()*400); }
   for (let i = 0; i < 6; i++) particle(smokeTex, p.clone(), new THREE.Vector3((Math.random()-.5)*8, 3 + Math.random()*4, (Math.random()-.5)*8), 1.6, 3, 10, false, .5, .6, .5);
 }
 function restoreTrees(){
@@ -1277,7 +1278,7 @@ function treeStrike(dt){
     const t = treeHit(_tv.x, _tv.y, _tv.z, k === 'belly' || k === 'nose' ? H*.2 : .5); if (t < 0) continue;
     const big = TREES.h[t];   // hauteur de l'arbre : un gros arbre fait plus de dégâts
     fellTree(t); hits++; shakeT = Math.max(shakeT, .35 + Math.min(.6, kt/250)); rumble(.4 + Math.min(.5, kt/300), 160);
-    if (Math.random() < .5) crunchSound(.25 + Math.min(.5, kt/300)); leafBurst(_tv, F.vel, 6 + Math.round(Math.min(10, kt/15)));
+    if (Math.random() < .5) crunchSound(.25 + Math.min(.5, kt/300)); if (kt > 45) hitSfx(/^(wing|stab|fin)/.test(k) ? 'clank' : 'metal', clamp(kt/200, .3, 1)); leafBurst(_tv, F.vel, 6 + Math.round(Math.min(10, kt/15)));
     const side = clamp(_tv.clone().sub(F.pos).dot(right)/(B*.25), -1, 1);
     // au roulage ou très lent : des branches, l'avion freine fort mais ne casse pas
     if (kt < 45){ slow(kt < 20 ? .55 : .75); if (!F.onGround && kt < 35) F.treeDmg += .5; continue; }
@@ -1456,9 +1457,9 @@ function startCfit(){
   if (START.scenario !== 'cfit' || !S) return;
   apEngage(); AP.at = true; AP.hdg = 90; AP.alt = 2300; AP.spd = 200; AP.locked = true; apSync(); msg('Brouillard épais · pilote automatique engagé (HDG 090, ALT 2300)');
 }
-function resetFlight(){ padThrLast = null; scrapeSet(0); scrapeT = 0; radioReset(); if (START && START.free) setTimeout(() => msg(`Départ libre : ${Math.round(START.y/.3048)} ft, cap ${String(Math.round(((-START.psi/D2R)%360+360)%360)).padStart(3,'0')}°`), 300); restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
+function resetFlight(){ padThrLast = null; scrapeSet(0); crackleSet(0); scrapeT = 0; radioReset(); if (START && START.free) setTimeout(() => msg(`Départ libre : ${Math.round(START.y/.3048)} ft, cap ${String(Math.round(((-START.psi/D2R)%360+360)%360)).padStart(3,'0')}°`), 300); restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
-  if (F.crashed) return; scrapeSet(0);
+  if (F.crashed) return; scrapeSet(0); crackleSet(0);
   if (opts.stopped){   // glissade finie sans obstacle : pas d'explosion, l'avion s'arrête, le CVR continue jusqu'à END CVR
     const sv = survivability(opts); F.crashed = true; F.stopped = true; F.crashedWhy = why; F.surv = sv; rumble(.6, 300);
     F.eng.forEach(e => { e.run = false; }); AP.on = AP.at = AP.app = false; apSync();
@@ -1957,7 +1958,7 @@ function startSlide(why, tail){
   if (F.slide || F.crashed) return;
   const sp = (Math.random() < .5 ? -1 : 1) * (tail ? .35 + Math.random()*.45 : .12 + Math.random()*.2);
   F.slide = { t:0, why, kt:F.ias, spin:sp, tail, yaw: new THREE.Euler().setFromQuaternion(F.q,'YXZ').y, pitch:.03, roll:0 };
-  F.vel.y = 0; F.w.set(0,0,0); crunchSound(1.3); scrapeHit(1); scrapeSet(Math.min(1, F.ias/140)); rumble(.8, 500); shakeT = 1.6;
+  F.vel.y = 0; F.w.set(0,0,0); crunchSound(1.3); scrapeHit(1); hitSfx('thud', 1); hitSfx('metal', .9); scrapeSet(Math.min(1, F.ias/140)); rumble(.8, 500); shakeT = 1.6;
   if (tail) separateTail();
   F.gearDown = false;
   // les moteurs sous les ailes raclent le sol et s'arrachent (ils partent devant en roulant)
@@ -1990,7 +1991,7 @@ function separateTail(){
 }
 function slideStep(dt){
   const s = F.slide, V = Math.hypot(F.vel.x, F.vel.z);
-  s.t += dt; scrapeSet(V > 1.5 ? Math.min(1, V/70) : 0);
+  s.t += dt; scrapeSet(V > 1.5 ? Math.min(1, V/70) : 0); crackleSet(V > 1.5 ? Math.min(1, V/70) : 0);
   if (s.spin !== undefined){
     // l'avion tourne sur lui-même (dérapage) pendant que sa trajectoire continue presque droite
     s.yaw += s.spin*dt; s.spin *= Math.exp(-dt*(.25 + .6*Math.min(1, s.t/6)));
@@ -2781,6 +2782,66 @@ function impactSound(which, v = 1){ if (!AC) return; scrapeLoad(); const b = SCR
   const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = .9 + Math.random()*.15; g.gain.value = 1.2*v; s.connect(g).connect(master); s.start(); }
 let scrapeT = 0;   // petit raclement bref (queue, nacelle, ventre qui touche sans glisser)
 function scrapeTouch(dt, k){ scrapeT = Math.max(scrapeT, .35); scrapeSet(k); }
+/* ===================== SONS DE CHOC FABRIQUÉS PAR LE JEU =====================
+   Tout est calculé ici (pas d'enregistrement) : bois qui craque, feuillage, tôle froissée, choc sourd, gerbe d'eau,
+   béton. Chaque son a plusieurs variantes tirées au hasard. Il s'entend plus fort de près, plus tard de loin
+   (vitesse du son), et passe par le bus principal : le CVR l'enregistre. */
+const SYN = { bank:{}, last:0, n:0 };
+const rnr = (a, b) => a + Math.random()*(b - a);
+function synBuf(len, fn){ const sr = AC.sampleRate, n = Math.floor(sr*len), b = AC.createBuffer(1, n, sr), d = b.getChannelData(0); fn(d, sr, n);
+  let m = 0; for (let i=0;i<n;i++) m = Math.max(m, Math.abs(d[i])); if (m > 0) for (let i=0;i<n;i++) d[i] *= .9/m; return b; }
+// petits outils de synthèse (dans le domaine des échantillons)
+function addMode(d, sr, f, dec, amp, t0 = 0, sweep = 0){ const n = d.length, i0 = Math.floor(t0*sr); let ph = Math.random()*6.28;
+  for (let i = i0; i < n; i++){ const t = (i - i0)/sr, e = Math.exp(-t/dec); if (e < 1e-4) break; ph += 6.2832*(f*(1 + sweep*t))/sr; d[i] += Math.sin(ph)*e*amp; } }
+function addNoise(d, sr, t0, dur, amp, lp = 1, hp = 0, shape = 3){   // bruit filtré (passe-bas / passe-haut d'ordre 1), enveloppe qui décroît
+  const i0 = Math.floor(t0*sr), n = Math.min(d.length, i0 + Math.floor(dur*sr)); let y = 0, x1 = 0, h = 0;
+  for (let i = i0; i < n; i++){ const k = (i - i0)/(n - i0), x = Math.random()*2 - 1; y += lp*(x - y); h = hp ? (1 - hp)*(h + y - x1) : y; x1 = y;
+    d[i] += h*amp*Math.pow(1 - k, shape)*(k < .01 ? k/.01 : 1); } }
+function addClicks(d, sr, t0, dur, count, amp, bright = .6){   // éclats, craquements, débris
+  for (let c = 0; c < count; c++){ const t = t0 + Math.pow(Math.random(), 1.6)*dur, i0 = Math.floor(t*sr), L = Math.floor(sr*rnr(.002, .012)), a = amp*rnr(.3, 1)*(1 - (t - t0)/dur*.7); let y = 0;
+    for (let i = 0; i < L && i0 + i < d.length; i++){ y += bright*((Math.random()*2 - 1) - y); d[i0 + i] += y*a*(1 - i/L); } } }
+const GEN = {
+  wood: () => synBuf(1.1, (d, sr) => {   // tronc qui casse : claquement sec, résonance du bois, échardes, chute
+    addNoise(d, sr, 0, .012, 1.4, .9, .7, 1);
+    for (let k = 0; k < 4; k++) addMode(d, sr, rnr(420, 1900), rnr(.025, .07), rnr(.4, .8), rnr(0, .02));
+    addMode(d, sr, rnr(70, 120), .16, .9, .005, -.4);
+    addClicks(d, sr, .02, rnr(.35, .7), 40 + Math.random()*40, .55, .7);
+    addNoise(d, sr, .05, .9, .25, .25, 0, 2); }),
+  leaves: () => synBuf(1.4, (d, sr) => { addNoise(d, sr, 0, 1.3, .8, .9, .92, 1.6); addClicks(d, sr, 0, 1, 60, .25, .95); }),
+  metal: () => synBuf(1.6, (d, sr) => {    // tôle froissée : modes inharmoniques + froissement
+    const f0 = rnr(140, 380); [1, 2.76, 5.4, 8.93, 13.3].forEach((r, i) => addMode(d, sr, f0*r*rnr(.97, 1.03), rnr(.15, .6)/(1 + i*.4), .5/(1 + i*.3), rnr(0, .01)));
+    addNoise(d, sr, 0, .25, 1.1, .4, .1, 2); addClicks(d, sr, 0, rnr(.4, .9), 70 + Math.random()*60, .6, .35); addNoise(d, sr, .03, 1.2, .3, .3, 0, 2.5); }),
+  clank: () => synBuf(.7, (d, sr) => { const f0 = rnr(300, 900); [1, 2.4, 4.1, 6.7].forEach((r, i) => addMode(d, sr, f0*r, rnr(.08, .3)/(1 + i*.5), .6/(1 + i*.4))); addNoise(d, sr, 0, .05, .8, .8, .3, 1); addClicks(d, sr, 0, .25, 12, .4, .6); }),
+  thud: () => synBuf(1.2, (d, sr) => { addMode(d, sr, rnr(45, 65), .35, 1, 0, -.5); addMode(d, sr, rnr(90, 130), .15, .5, 0, -.3); addNoise(d, sr, 0, .9, .9, .04, 0, 3); addClicks(d, sr, .01, .5, 25, .25, .3); }),
+  splash: () => synBuf(2.2, (d, sr) => {   // gerbe d'eau : souffle qui retombe, puis bulles et pluie de gouttes
+    addNoise(d, sr, 0, 1.6, 1, .22, .03, 1.8); addMode(d, sr, 55, .25, .7, 0, -.4);
+    for (let b = 0; b < 40; b++){ const t = rnr(.15, 1.9), f = rnr(350, 1300); addMode(d, sr, f, rnr(.01, .03), rnr(.08, .2), t, rnr(3, 9)); }
+    addClicks(d, sr, .3, 1.8, 90, .12, .6); }),
+  concrete: () => synBuf(2.4, (d, sr) => {  // mur / bâtiment : gros choc, gravats qui roulent
+    addMode(d, sr, 38, .5, 1, 0, -.4); addNoise(d, sr, 0, 1.2, 1.3, .08, 0, 2.2); addNoise(d, sr, 0, .2, .7, .7, .2, 1.5);
+    addClicks(d, sr, .05, 2.2, 170, .35, .2); }),
+  crackle: () => synBuf(3, (d, sr) => {    // glissade sur le ventre : bruit continu plein de craquements (couche qui s'ajoute au raclement)
+    addNoise(d, sr, 0, 3, .6, .12, .02, 0); addClicks(d, sr, 0, 3, 700, .5, .3);
+    const n = d.length, f = Math.floor(sr*.08); for (let i = 0; i < f; i++){ d[i] *= i/f; d[n-1-i] *= i/f; } }),
+};
+function synGet(kind){ const B = SYN.bank[kind] || (SYN.bank[kind] = []); if (B.length < 3) B.push(GEN[kind]()); return B[Math.floor(Math.random()*B.length)]; }
+// joue un son ; pos = endroit du choc dans le monde (atténuation et retard selon la distance à la caméra)
+function hitSfx(kind, vol = 1, pos, rate){
+  if (!AC || !master || !GEN[kind]) return;
+  const now = AC.currentTime; if (now - SYN.last > .25) SYN.n = 0; if (SYN.n > 10) return; SYN.n++; SYN.last = now;   // pas plus d'une dizaine de chocs à la fois
+  let g = vol, delay = 0;
+  if (pos && camera){ const dd = camera.position.distanceTo(pos); g *= clamp(60/Math.max(60, dd), 0, 1)**1.1; delay = Math.min(1.5, Math.max(0, dd - 30)/343); if (g < .02) return; }
+  const s = AC.createBufferSource(); s.buffer = synGet(kind); s.playbackRate.value = rate || rnr(.85, 1.15);
+  const a = AC.createGain(); a.gain.value = g; s.connect(a).connect(master); s.start(now + delay);
+}
+let crackleSrc = null, crackleG = null;
+function crackleSet(k){
+  if (!AC) return;
+  if (k <= .01){ if (crackleSrc){ crackleG.gain.setTargetAtTime(0, AC.currentTime, .2); const s = crackleSrc; setTimeout(() => { try { s.stop(); } catch(e){} }, 1200); crackleSrc = null; } return; }
+  if (!crackleSrc){ const s = AC.createBufferSource(); s.buffer = synGet('crackle'); s.loop = true; const g = AC.createGain(); g.gain.value = 0; s.connect(g).connect(master); s.start(); crackleSrc = s; crackleG = g; }
+  crackleG.gain.setTargetAtTime(.15 + k*.55, AC.currentTime, .1); crackleSrc.playbackRate.setTargetAtTime(.8 + k*.4, AC.currentTime, .1);
+}
+
 function explosionSound(water){
   if (!AC) return; const t=AC.currentTime, len=AC.sampleRate*3.5, b=AC.createBuffer(1,len,AC.sampleRate), d=b.getChannelData(0);
   for (let i=0;i<len;i++){ const k=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-k,2.2)*(k<.02?k/.02:1); }
@@ -3130,12 +3191,13 @@ function clearCraters(){ craters.splice(0).forEach(freeCrater); for (const m of 
 function spawnCrash(kind, sev='heavy', opts={}){
   if (opts.trees){   // arbres : pas d'explosion, l'avion se disloque et ses morceaux continuent en basculant
     const tr = { side: opts.side || 0 };
-    crunchSound(1.2); impactSound(1, .8); shakeT = 1.2; slowMo = 0;
+    crunchSound(1.2); impactSound(1, .8); hitSfx('wood', 1.2); hitSfx('metal', 1); hitSfx('leaves', 1); shakeT = 1.2; slowMo = 0;
     breakApart('medium', null, tr); fragmentAircraft('medium', null, tr);
     leafBurst(F.pos.clone().add(new THREE.Vector3(0, 2, 0)), F.vel, 40);
     return;
   }
   const p = F.pos.clone(), water = kind === 'water', light = sev === 'light', medium = sev === 'medium';
+  { const pc = F.pos.clone(); if (water) hitSfx('splash', 1.3, pc, .8); else if (opts.building) hitSfx('concrete', 1.3, pc); else hitSfx('thud', 1.2, pc, .8); hitSfx('metal', 1.1, pc, .8); setTimeout(() => hitSfx('metal', .8, pc), 250); }
   explosionSound(water || light); impactSound(water ? 0 : light ? 1 : opts.building ? 2 : Math.random() < .5 ? 0 : 2, light ? .7 : 1); shakeT = light ? 0.8 : medium ? 1.2 : 1.6; slowMo = light ? 0 : 1.3;
   const steep = !light && (fwdOf(F.q).y < -0.42 || F.vel.y < -28);
   const wall = (opts.building || (opts.collision && !opts.npc)) && F.vel.length() > 15;   // un mur arrête net le nez : le fuselage s'écrase comme une canette
@@ -3239,6 +3301,9 @@ function updFx(dt){
         }
       }
       if (w.part.position.y < floor){
+        { const vi = Math.max(-w.vel.y, 0), vh = Math.hypot(w.vel.x, w.vel.z), now = performance.now();
+          if ((vi > 3 || vh > 8 && !w.wAng) && now - (w.sT || 0) > 350){ w.sT = now; const sz = w.big ? 1 : w.mid ? .8 : w.isPart ? .7 : .35, v = clamp((vi + vh*.3)/25, .15, 1)*sz;
+            if (water) hitSfx('splash', v*(w.big ? 1 : .5), w.part.position); else { hitSfx(w.big || w.mid ? 'metal' : 'clank', v, w.part.position); if (w.big && vi > 6) hitSfx('thud', v, w.part.position); } } }
         w.part.position.y = floor;
         if (water){ w.vel.multiplyScalar(.2); w.ang.multiplyScalar(.3); if (Math.random()<.5) particle(steamTex, w.part.position.clone().add(new THREE.Vector3(0,2,0)), new THREE.Vector3((Math.random()-.5)*6, 10+Math.random()*10, (Math.random()-.5)*6), 2, 5, 16, false, .8, .3, -9.8); }
         else if (w.wAng){ w.vel.y = Math.abs(w.vel.y)*0.2;
@@ -3432,12 +3497,14 @@ function updNpcs(dt){
     else if (n.mode === 'arrive'){
       if (n.state === 'final'){
         if (atcEmergency && n.s < -2500){ n.state='gone'; n.obj.visible=false; n.timer=40; continue; } // dégagés pour l'urgence
+        if (n.goAround){ n.v = Math.min(88, n.v + 2*dt); n.s += n.v*dt; n.h += 10*dt; n.pitch = Math.min(.14, n.pitch + dt*.05); npcPose(n); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500;
+          if (n.s > n.rwy.len + 9000){ n.goAround = false; n.state = 'gone'; n.obj.visible = false; n.timer = 60; } continue; }
         n.s += n.v*dt; n.h = Math.max(0, -n.s*Math.tan(3*D2R)) + 15*clamp(-n.s/600,0,1);
         if (n.s > 350){ n.state = 'roll'; n.h = 0; n.pitch = 0.02; }
       } else if (n.state === 'roll'){ n.v = Math.max(12, n.v - 2.2*dt); n.s += n.v*dt; n.pitch = Math.max(0, n.pitch - dt*0.02);
         if (n.s > n.rwy.len*0.75){ n.state='gone'; n.obj.visible=false; n.timer = 30 + Math.random()*60; } }
     } else if (n.mode === 'depart'){
-      if (n.state === 'hold'){ if (!atcEmergency) n.timer -= dt; if (n.timer <= 0) n.state = 'roll'; }
+      if (n.state === 'hold'){ if (!atcEmergency && !RADIO.npcEm) n.timer -= dt; if (n.timer <= 0) n.state = 'roll'; }
       else if (n.state === 'roll'){ n.v += 2.1*dt; n.s += n.v*dt; if (n.v > 78){ n.pitch = Math.min(0.14, n.pitch + dt*0.05); if (n.pitch > 0.1) n.state = 'climb'; } }
       else if (n.state === 'climb'){ n.v = Math.min(95, n.v + dt); n.s += n.v*dt*Math.cos(n.pitch); n.h += n.v*Math.sin(n.pitch)*dt;
         if (n.s > n.rwy.len + 12000){ n.state='gone'; n.obj.visible=false; n.timer = 40 + Math.random()*50; } }
@@ -3663,6 +3730,15 @@ function atcHear(text){
   if (has(s, /cancel|annul/)) return atcRequest('cancel', null, true);
   if (has(s, /radio check|how do you read|comment me recevez|test radio|essai radio/)) return radioTx(twr(ap), `${cs}, ${apEn(ap)} ${facility()}, reading you five by five.`, 'Je vous reçois cinq sur cinq.');
   // collationner une clairance en attente
+  if (has(s, /putain|merde|bordel|connard|connasse|enfoir|encul|salaud|abruti|fuck|shit|bastard|idiot|crétin|cretin|\bcon\b|ta gueule|dumb/)){
+    radioTx(ctrlName(ap), pick([`${cs}, watch your language on this frequency.`, `${cs}, keep it professional, this is a recorded frequency.`, `${cs}, say that again and you'll be talking to my supervisor.`]),
+      pick(['Surveillez votre langage sur la fréquence.', 'Restez correct, la fréquence est enregistrée.', 'Répétez ça et vous expliquerez ça à mon chef de quart.']));
+    if (Math.random() < .6) radioTx('(inconnu)', pick(['Ha ha ha!', 'Oh boy...', 'Easy, easy...']), pick(['Ha ha ha !', 'Ouh là…', 'On se calme…', 'Il est de bonne humeur, lui !']), 'traffic');
+    return; }
+  if (P && P.err && has(s, /confirm|say again|negative|wrong|check|vérif|verif|confirmez|répét|repet|négatif|negatif|pas pour nous|not for us|erreur|mistake|sure|sûr|sur \?/)) return atcCorrect(P, true);
+  if (P && !P.err && has(s, /confirm|say again|répét|repet|confirmez/) && !has(s, /cleared|autoris/)) return radioTx(P.who, `${cs}, I say again, ${P.en.replace(/^[^,]+, /, '')}`, 'Je répète : ' + P.fr);
+  if (P && P.err && P.err.kind === 'call'){ P.err.callFix = true; return atcCorrect(P, true); }
+  if (P && P.err && P.err.kind === 'num' && !P.errSaid){ P.errSaid = 1; const pp = P; setTimeout(() => { if (RADIO.pending === pp && pp.err) atcCorrect(pp, false); }, 4000); RADIO.pending = pp; return; }
   const isReq = has(s, /request|demand|ready|prêt|pret|taxi|roul|go ?around|remise|land|atterri|approach|climb|descend|monter|descendre/) && !has(s, /cleared|autoris|wilco|roger/);
   const rbOk = P && P.need.length && P.need.every(x => N.flat.includes(x) || N.flat.includes(x.replace(/^0+/, '')));
   if (P && (!isReq || rbOk)){
@@ -3691,7 +3767,31 @@ const twr = ap => `${apEn(ap)} Tower`;
 function facility(){ return F.onGround ? 'tower' : (RADIO.phase === 'dep' || RADIO.phase === 'enroute') ? 'departure' : RADIO.phase === 'app' ? 'approach' : 'tower'; }
 function ctrlName(ap){ const f = facility(); return `${apEn(ap)} ${f[0].toUpperCase() + f.slice(1)}`; }
 // une clairance à collationner : si le pilote ne répond pas, le contrôleur relance
-function clr(who, en, fr, need, after){ radioTx(who, en, fr, 'atc', () => { RADIO.pending = { who, en, fr, need: need || [], t:0, tries:0, after }; }); }
+// Le contrôleur se trompe parfois (comme dans la vraie vie) : mauvais indicatif ou mauvais chiffre.
+// Il se reprend tout seul au bout de quelques secondes… ou tout de suite si on lui demande de confirmer.
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function atcMistake(en, fr, need){
+  if (!need || !need.length || (RADIO.forceErr ? false : Math.random() > .12) || RADIO.noErr) return null;
+  if (RADIO.forceErr === 'call' || RADIO.forceErr === 'num'){ const k = RADIO.forceErr; RADIO.forceErr = null; if (k === 'call') return { kind:'call', en: en.replace(CALL_EN, 'Skyline four seven two'), fr: 'Skyline 472, ' + fr[0].toLowerCase() + fr.slice(1) }; }
+  const num = need[0];
+  if (Math.random() < .4) return { kind:'call', en: en.replace(CALL_EN, 'Skyline four seven two'), fr: 'Skyline 472, ' + fr[0].toLowerCase() + fr.slice(1) };
+  let wrong = /^\d{4,5}$/.test(num) ? String(+num + (Math.random() < .5 ? 1000 : -1000)) : /^\d{2}$/.test(num) ? String((+num + 18 - 1) % 36 + 1).padStart(2, '0') : /^\d{3}$/.test(num) ? String(+num + 20) : null;
+  if (!wrong || wrong === num || +wrong <= 0) return null;
+  const swapEn = /^\d{4,5}$/.test(num) ? [sayAlt(+num), sayAlt(+wrong)] : /^\d{3}$/.test(num) && +num < 600 ? [spell(num), spell(wrong)] : [spell(num), spell(wrong)];
+  if (!en.includes(swapEn[0]) || !fr.includes(num.length === 4 || num.length === 5 ? (+num).toLocaleString('fr-FR') : num)) return null;
+  return { kind:'num', wrong, en: en.replace(swapEn[0], swapEn[1]), fr: fr.replace(num.length >= 4 ? (+num).toLocaleString('fr-FR') : num, num.length >= 4 ? (+wrong).toLocaleString('fr-FR') : wrong) };
+}
+function clr(who, en, fr, need, after){
+  const err = atcMistake(en, fr, need);
+  if (!err) return radioTx(who, en, fr, 'atc', () => { RADIO.pending = { who, en, fr, need: need || [], t:0, tries:0, after }; });
+  radioTx(who, err.en, err.fr, 'atc', () => { RADIO.pending = { who, en, fr, need: need || [], t:0, tries:0, after, err, errEn: err.en, errT: 6 + Math.random()*10 }; });
+}
+function atcCorrect(P, asked){
+  const e = P.err; if (!e) return; P.err = null; P.t = 0; P.tries = 0;
+  const sorryEn = e.callFix ? 'sorry, wrong callsign.' : asked ? pick(['affirm, my mistake.', 'sorry about that.', 'good catch, sorry.']) : 'correction.', sorryFr = e.callFix ? 'pardon, je me suis trompé d’indicatif.' : asked ? pick(['exact, erreur de ma part.', 'pardon, je me suis trompé.', 'bien vu, désolé.']) : 'correction.';
+  if (e.kind === 'call') radioTx(P.who, `${CALL_EN}, ${sorryEn} That was for you, ${P.en.replace(/^[^,]+, /, '')}`, `${sorryFr[0].toUpperCase() + sorryFr.slice(1)} C'était bien pour vous : ${P.fr}`, 'atc');
+  else radioTx(P.who, `${CALL_EN}, ${sorryEn} ${P.en.replace(/^[^,]+, /, '')} I say again, ${P.en.replace(/^[^,]+, /, '').replace(/\.$/, '')}.`, `${sorryFr[0].toUpperCase() + sorryFr.slice(1)} ${P.fr} Je répète : ${P.fr}`, 'atc');
+}
 function atcAlt(alt, asked){
   const [ap] = nearestAirport(), cs = CALL_EN, up = alt > altNow();
   alt = clamp(alt, 1000, 45000); RADIO.alt = alt; RADIO.altSetT = 0;
@@ -3721,6 +3821,8 @@ function atcRequest(kind, extra, fromChat){
       return clr(tw, `${cs}, runway ${spell(name)}, line up and wait, traffic ${callEn(busy.call)} ${busy.mode === 'arrive' ? 'on short final' : 'departing'}.`, `Piste ${name}, alignez-vous et attendez, trafic ${busy.call}.`, [name.replace(/\D/g,'')],
         () => setTimeout(() => { if (RADIO.phase === 'lineup' && F.onGround) { RADIO.phase = 'takeoff'; clr(tw, `${cs}, wind two five zero at eight, runway ${spell(name)}, cleared for takeoff.`, `Vent 250° 8 kt, piste ${name}, autorisé décollage.`, [name.replace(/\D/g,'')]); } }, 14000)); }
     RADIO.phase = 'takeoff'; RADIO.unclearedSaid = true;
+    { const arr = NPCS.find(n => n.obj.visible && n.mode === 'arrive' && n.state === 'final' && n.rwy.ap === ap && (n.fromN1 ? n.rwy.n1 : n.rwy.n2) === name && n.s > -9000 && n.s < -3000);
+      if (arr && Math.random() < .2) RADIO.incursion = { n: arr, ap }; }   // erreur du contrôleur : il a oublié l'avion en finale !
     return clr(tw, `${cs}, wind two five zero at eight, runway ${spell(name)}, cleared for takeoff.`, `Vent 250° 8 kt, piste ${name}, autorisé décollage.`, [name.replace(/\D/g,'')]);
   }
   if (kind === 'taxi'){
@@ -3752,7 +3854,42 @@ function atcRequest(kind, extra, fromChat){
 /* ===================== le contrôleur suit le vol, et le trafic parle ===================== */
 function radioReset(){ radioStopAll(); Object.assign(RADIO, { pending:null, phase:'idle', ap:null, rwy:null, alt:null, hdg:null, depStep:0, t:0, altWarnT:0, lowT:0, fireT:0, crashSaid:0, unclearedSaid:false, wasAir:false });
   atcEmergency = null; const b = $('bATC'); if (b) b.classList.remove('emerg'); $('atcLog').innerHTML = ''; $('atcLog').style.display = 'none';
-  for (const n of NPCS) n.radio = {}; }
+  RADIO.incursion = null; RADIO.npcEm = null; for (const n of NPCS){ n.radio = {}; n.goAround = false; n.emerg = null; } }
+const NPC_EM = {
+  pan: [['medical emergency on board', 'urgence médicale à bord'], ['hydraulic problem', 'problème hydraulique'], ['minimum fuel', 'carburant minimum'], ['flap problem', 'problème de volets'], ['pressurization problem', 'problème de pressurisation']],
+  mayday: [['engine fire', 'feu moteur'], ['engine failure', 'panne moteur'], ['smoke in the cockpit', 'fumée dans le cockpit'], ['dual hydraulic failure', 'double panne hydraulique']] };
+function npcEmergStep(dt, ap, dist){
+  const E = RADIO.npcEm;
+  if (E){ const n = E.n; E.t += dt;
+    // le moteur en feu se voit : flammes et fumée derrière l'avion
+    if (E.fire && n.obj.visible && Math.random() < dt*25){ const p = n.obj.position.clone().add(new THREE.Vector3(0, 2, 0)), back = new THREE.Vector3(0, 0, 1).applyQuaternion(n.obj.quaternion).multiplyScalar(n.v*.35);
+      particle(fireTex, p.clone().add(new THREE.Vector3(0, 0, 0).applyQuaternion(n.obj.quaternion)), back.clone(), .5, 2, 6, true, .8, .4, 1);
+      const sp = particle(smokeTex, p, back.multiplyScalar(.6).add(new THREE.Vector3(0, 2, 0)), 6, 4, 25, false, .6, .3, 1); if (sp) sp.material.color.setHex(0x2b2b2b); }
+    if (!n.obj.visible || n.state === 'gone' || E.t > 400){ RADIO.npcEm = null; n.emerg = null; const twA = E.ap;
+      if (Math.random() < .5) radioTx(pick(CALLS), 'Finally... we have been waiting for twenty minutes.', 'Enfin… ça fait vingt minutes qu’on poireaute.', 'traffic');
+      radioTx(twr(twA), `All stations, ${apEn(twA)} tower, the emergency traffic has landed. Runway is open, normal operations resume.`, `À toutes les stations, ${frTw(twA)} : l'avion en urgence s'est posé, la piste est rouverte, reprise normale.`, 'traffic'); }
+    return; }
+  if (!RADIO.traffic || atcEmergency || dist > 45000 || F.crashed) return;
+  RADIO.npcEmT = (RADIO.npcEmT ?? (240 + Math.random()*420)) - dt;
+  if (RADIO.npcEmT > 0) return;
+  const n = NPCS.find(n => n.obj.visible && n.mode === 'arrive' && n.state === 'final' && n.rwy.ap === ap && n.s < -5500 && !n.is1493);
+  if (!n){ RADIO.npcEmT = 40; return; }
+  RADIO.npcEmT = 480 + Math.random()*600;
+  const kind = Math.random() < .4 ? 'mayday' : 'pan', why = NPC_EM[kind][Math.floor(Math.random()*NPC_EM[kind].length)], rn = n.fromN1 ? n.rwy.n1 : n.rwy.n2, c = callEn(n.call), tw = twr(ap);
+  n.emerg = kind; (n.radio || (n.radio = {})).final = 1; RADIO.npcEm = { n, kind, t:0, ap, fire: /fire/.test(why[0]) };
+  const call3 = kind === 'mayday' ? 'Mayday, mayday, mayday' : 'Pan pan, pan pan, pan pan', call3fr = kind === 'mayday' ? 'Mayday, mayday, mayday' : 'Pan pan, pan pan, pan pan';
+  radioTx(n.call, `${call3}, ${tw}, ${c}, ${why[0]}, ${Math.round(-n.s/1852)} miles final runway ${spell(rn)}, request ${kind === 'mayday' ? 'emergency' : 'priority'} landing.`,
+    `${call3fr}, ${frTw(ap)}, ${n.call}, ${why[1]}, en finale ${Math.round(-n.s/1852)} nautiques piste ${rn}, demandons atterrissage ${kind === 'mayday' ? 'en urgence' : 'prioritaire'}.`, 'traffic',
+    () => radioTx(tw, `${c}, roger ${kind === 'mayday' ? 'mayday' : 'pan'}. Runway ${spell(rn)}, cleared to land, wind two five zero at eight. Emergency services standing by.`,
+      `${n.call}, ${kind === 'mayday' ? 'mayday' : 'pan'} reçu. Piste ${rn}, autorisé atterrissage, vent 250° 8 kt. Les secours sont en place.`, 'traffic',
+      () => radioTx(n.call, `Cleared to land ${spell(rn)}, ${c}.`, `Autorisé atterrissage piste ${rn}, ${n.call}.`, 'traffic', () => {
+        if (kind === 'mayday') radioTx(tw, `All stations, all stations, ${apEn(ap)} tower, mayday traffic on final runway ${spell(rn)}. Departures suspended, keep the frequency clear.`, `À toutes les stations, ${frTw(ap)} : trafic en détresse en finale piste ${rn}. Départs suspendus, silence radio sauf urgence.`, 'atc');
+        // et pour nous
+        const myDist = Math.hypot(F.pos.x - n.obj.position.x, F.pos.z - n.obj.position.z);
+        if (F.onGround && nearestAirport()[0] === ap && RADIO.phase !== 'landed') clr(tw, `${CALL_EN}, hold position, emergency traffic on final.`, `Maintenez position, trafic en urgence en finale.`, [], null);
+        else if (!F.onGround && myDist < 20000 && /final|appTwr|app/.test(RADIO.phase)) clr(tw, `${CALL_EN}, emergency traffic ahead, reduce to minimum approach speed, expect a go around.`, `Trafic en urgence devant vous, réduisez à la vitesse minimale d'approche, prévoyez une remise des gaz.`, [], null);
+      })));
+}
 function updRadio(dt){
   if (!planeCfg || !F) return;
   RADIO.t += dt; RADIO.quiet += dt; radioNext();
@@ -3760,9 +3897,12 @@ function updRadio(dt){
   const [ap, dist] = nearestAirport(), cs = CALL_EN, air = !F.onGround;
   // pas de réponse à une clairance : le contrôleur relance
   const P = RADIO.pending;
+  if (P && P.err && !RADIO.busy){ P.errT -= dt; if (P.errT <= 0) atcCorrect(P, false); }
   if (P && !RADIO.busy){ P.t += dt; if (P.t > 22){ P.t = 0; P.tries = (P.tries||0) + 1;
     if (P.tries > 2){ RADIO.pending = null; if (P.after) P.after(); }
-    else radioTx(P.who, P.tries === 1 ? `${cs}, ${P.who.split(' ').slice(-1)[0].toLowerCase()}, did you copy? ${P.en.replace(/^[^,]+, /, '')}` : `${cs}, how do you read?`, P.tries === 1 ? 'Avez-vous copié ? ' + P.fr : 'Comment me recevez-vous ?'); } }
+    else if (P.tries === 1) radioTx(P.who, `${cs}, ${P.who.split(' ').slice(-1)[0].toLowerCase()}, did you copy? ${P.en.replace(/^[^,]+, /, '')}`, 'Avez-vous copié ? ' + P.fr);
+    else { radioTx(P.who, pick([`${cs}, for crying out loud, wake up! Read back the clearance!`, `${cs}, are you sleeping up there? Answer me!`, `${cs}, seriously? How do you read?!`]), pick(['Bon sang, réveillez-vous ! Collationnez !', 'Vous dormez là-haut ? Répondez !', 'Sérieusement ? Vous me recevez, oui ou non ?!']));
+      if (Math.random() < .5) radioTx('(inconnu)', pick(['Unbelievable...', 'Come on, wake up!', 'Somebody is sleeping...']), pick(['…c’est pas croyable, celui-là.', 'Allez, on se réveille !', 'Il y en a un qui dort…', 'Quel boulet…']), 'traffic'); } } }
   if (F.crashed){
     if (!F.stopped && RADIO.crashSaid < 3 && dist < 40000){ RADIO.crashT = (RADIO.crashT || 0) + dt;
       const at = [4, 13, 24][RADIO.crashSaid]; if (RADIO.crashT > at){ RADIO.crashSaid++;
@@ -3798,9 +3938,15 @@ function updRadio(dt){
   // après l'atterrissage
   if (F.onGround && RADIO.wasAir && F.ias < 45 && !F.crashed && RADIO.phase !== 'landed' && RADIO.liftT > 30 && onRunway(F.pos.x, F.pos.z)){ RADIO.phase = 'landed'; RADIO.alt = null;
     radioTx(twr(ap), `${cs}, welcome to ${apEn(ap)}. Turn ${Math.random() < .5 ? 'left' : 'right'} next available taxiway, contact ground ${FREQ.ground[1]}.`, `Bienvenue. Dégagez par le prochain taxiway, contactez le sol sur ${FREQ.ground[0]}.`); }
+  // le contrôleur a oublié l'avion en finale : il s'en rend compte au dernier moment
+  if (RADIO.incursion){ const I = RADIO.incursion, n = I.n;
+    if (!F.onGround || !n.obj.visible || n.state !== 'final') RADIO.incursion = null;
+    else if (n.s > -2300 && onRunway(F.pos.x, F.pos.z)){ RADIO.incursion = null; n.goAround = true; RADIO.q.length = 0; RADIO.pending = null;
+      radioTx(twr(ap), `${callEn(n.call)}, GO AROUND, GO AROUND, traffic on the runway! ${CALL_EN}, ABORT TAKEOFF, hold position!`, `${n.call}, REMETTEZ LES GAZ, REMETTEZ LES GAZ, trafic sur la piste ! Skyline 427, INTERROMPEZ LE DÉCOLLAGE, maintenez position !`, 'atc',
+        () => { radioTx(n.call, `Going around, ${callEn(n.call)}... that was close!`, `Remise des gaz, ${n.call}… c'était moins une !`, 'traffic'); radioTx(twr(ap), `${CALL_EN}, my mistake, sorry. Possible pilot deviation on my side, I will file a report.`, "Erreur de ma part, désolé. Je vais faire un rapport d'incident.", 'atc'); }); } }
   // décollage sans clairance (seulement si on a parlé à la tour pendant ce vol)
   if (F.onGround && F.ias > 50 && RADIO.used && !RADIO.unclearedSaid && RADIO.phase !== 'takeoff' && RADIO.phase !== 'landed' && !RADIO.wasAir){ RADIO.unclearedSaid = true;
-    radioTx(twr(ap), `${cs}, you are not cleared for takeoff! Stop immediately!`, "Vous n'êtes pas autorisé au décollage ! Arrêtez-vous !"); }
+    radioTx(twr(ap), `${cs}, what the hell are you doing?! You are NOT cleared for takeoff! Stop immediately!`, "Mais qu'est-ce que vous foutez ?! Vous n'êtes PAS autorisé au décollage ! Arrêtez-vous immédiatement !"); RADIO.angry = (RADIO.angry || 0) + 1; }
   // alerte altitude basse (MSAW) quand le GPWS crie
   RADIO.lowT -= dt;
   if (air && (active.has('pullup') || active.has('terrain') || active.has('taheadpu')) && RADIO.lowT <= 0 && agl > 150){ RADIO.lowT = 40;
@@ -3809,6 +3955,8 @@ function updRadio(dt){
   RADIO.fireT -= dt;
   if (air && !atcEmergency && dist < 9000 && agl < 3000 && (active.has('fire') || active.has('fire1') || active.has('fire2') || F.eng.some(e => e.fire)) && RADIO.fireT <= 0){ RADIO.fireT = 120;
     radioTx(twr(ap), `${cs}, tower, we observe fire on your ${F.eng.findIndex(e => e.fire) % 2 ? 'right' : 'left'} engine. Do you require assistance?`, 'La tour voit du feu sur un moteur. Avez-vous besoin d’assistance ?'); }
+  // ----- un autre avion déclare PAN PAN ou MAYDAY -----
+  npcEmergStep(dt, ap, dist);
   // ----- bavardage radio des autres avions (seulement autour de l'aéroport le plus proche) -----
   if (!RADIO.traffic || dist > 45000 || atcEmergency) return;
   for (const n of NPCS){
@@ -3849,11 +3997,11 @@ $('atcMic').onclick = () => RADIO.rec ? pttStop() : pttStart();
 
 
 /* réponses toutes faites : elles changent selon la phase du vol */
-function rbText(P){ if (RADIO.lang === 'fr') return P.fr.replace(/^Vent [^,]+, /, '').replace(/\.$/, '') + ', ' + CALLSIGN; return P.en.replace(/^[^,]+, /, '').replace(/^[A-Z][\w' ]+ (tower|approach|departure|center|ground), /i, '').replace(/wind [a-z ]+ at [a-z]+, /, '').replace(/\.$/, '') + ', ' + CALLSIGN; }
+function rbText(P){ if (P.err && !P.errSaid) P = { en: P.err.en, fr: P.err.fr.replace(/^Skyline 472, /, '') }; if (RADIO.lang === 'fr') return P.fr.replace(/^Vent [^,]+, /, '').replace(/\.$/, '') + ', ' + CALLSIGN; return P.en.replace(/^[^,]+, /, '').replace(/^[A-Z][\w' ]+ (tower|approach|departure|center|ground), /i, '').replace(/wind [a-z ]+ at [a-z]+, /, '').replace(/\.$/, '') + ', ' + CALLSIGN; }
 let chipsKey = '';
 function radioChips(force){
   const P = RADIO.pending, g = F.onGround, alt = altNow(), list = [], fr = RADIO.lang === 'fr', T2 = (en, f) => fr ? f : en;
-  if (P && P.need.length) list.push(['rb2', '✓ Collationner', rbText(P)]);
+  if (P && P.need.length) list.push(['rb2', '✓ Collationner', rbText(P)], ['', 'Confirmez ?', T2(`Confirm the clearance, ${CALLSIGN}`, `${CALLSIGN}, confirmez la clairance ?`)]);
   else if (P) list.push(['rb2', '✓ Reçu', T2('Roger, ', 'Reçu, ') + CALLSIGN]);
   if (atcEmergency) list.push(['', 'Âmes à bord', T2(`${(planeCfg.pax || 100) + (planeCfg.light ? 0 : 5)} souls on board, two hours of fuel, ${CALLSIGN}`, `${(planeCfg.pax || 100) + (planeCfg.light ? 0 : 5)} personnes à bord, deux heures de carburant, ${CALLSIGN}`)], ['', 'Annuler l’urgence', T2(`Cancel the emergency, ${CALLSIGN}`, `Nous annulons l'urgence, ${CALLSIGN}`)]);
   if (g && !F.crashed){ list.push(['', 'Roulage', T2(`Request taxi, ${CALLSIGN}`, `${CALLSIGN}, demande roulage`)], ['', 'Prêt au décollage', T2(`Holding short, ready for departure, ${CALLSIGN}`, `${CALLSIGN}, au point d'arrêt, prêt au départ`)]); }
