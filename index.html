@@ -2447,7 +2447,7 @@ let padStore = (() => { try { return JSON.parse(localStorage.getItem('sl3d_pads'
 let vibOn = localStorage.getItem('sl3d_vib') !== '0';
 addEventListener('gamepadconnected', e => { const g = e.gamepad; msg('🎮 Manette connectée : ' + g.id.slice(0, 40) + (g.mapping === 'standard' ? ' (manette de console)' : '')); rumble(.6, 250, g); });
 addEventListener('gamepaddisconnected', e => msg('🎮 Manette déconnectée'));
-let padPrev = [], padThrLast = null;
+let padPrev = [], padThrLast = null, padThrArmed = false;
 let padSel = null, padCal = null;   // manette utilisée + position de repos de chaque axe (calibrage)
 function pollPad(dt){
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
@@ -2490,7 +2490,9 @@ function pollPad(dt){
   if (axLearn){ axLearnStep(p); }
   if (padCfg.thrAx >= 0 && p.axes[padCfg.thrAx] !== undefined){
     let t = (p.axes[padCfg.thrAx] + 1)/2; if (padCfg.thrInv) t = 1-t;
-    if (padThrLast === null) padThrLast = t;   // début du vol : on garde les gaz du départ tant que la manette ne bouge pas
+    // début du vol : on garde les gaz du départ ; la manette ne reprend la main que si on la bouge vraiment (les petits tremblements de l'axe ne comptent pas)
+    if (padThrLast === null){ padThrLast = t; padThrArmed = false; }
+    else if (!padThrArmed){ if (Math.abs(t - padThrLast) > .08){ padThrArmed = true; padThrLast = t; F.eng.forEach(e=>e.lever = clamp(t,0,1)); syncTQ(); msg('Manette des gaz du joystick : ' + Math.round(t*100) + ' %'); } }
     else if (Math.abs(t - padThrLast) > 0.02){ padThrLast = t; F.eng.forEach(e=>e.lever = clamp(t,0,1)); syncTQ(); }
   }
   const b = p.buttons.map(x=>x.pressed), pr = padPrev.b || b;   // 1re lecture : pas d'appui détecté
