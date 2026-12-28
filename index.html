@@ -26,7 +26,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #info .st{color:#fff}
 #hardover{position:absolute;left:10px;top:36px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80}
 #f2574{position:absolute;left:84px;top:36px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80}
-#f870{position:absolute;left:84px;top:36px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
+#f870{position:absolute;left:128px;top:36px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
 #bFail{position:absolute;left:10px;top:58px;height:18px;padding:0 8px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,176,32,.55);background:rgba(40,28,6,.45);color:#ffc860}
 #bWx{position:absolute;left:10px;top:80px;height:18px;padding:0 8px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(58,214,255,.55);background:rgba(6,28,40,.45);color:#8fe3ff}
 #bFail.on{background:#b97a00;color:#fff}
@@ -35,7 +35,9 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #f611{position:absolute;left:84px;top:58px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
 #cvrDot{position:absolute;right:10px;bottom:6px;font:900 9px Arial;color:#ff5a4f;letter-spacing:1px;display:none;pointer-events:none;text-shadow:0 0 4px #000}
 #rainC{position:fixed;inset:0;pointer-events:none;display:none}
-#f611.on,#f870.on,#f2574.on,#hardover.on{background:#d22a1e;color:#fff;border-color:#ff8a80;box-shadow:0 0 10px #ff3b2f}
+#f301{position:absolute;left:122px;top:58px;height:18px;padding:0 7px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(255,90,79,.55);background:rgba(40,8,6,.45);color:#ff8a80;display:none}
+#bEvac{position:absolute;left:50%;top:106px;transform:translateX(-50%);z-index:24;display:none;padding:10px 18px;border-radius:12px;border:0;background:#ffb020;color:#1a1000;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 0 14px rgba(255,176,32,.6)}
+#f611.on,#f870.on,#f2574.on,#f301.on,#hardover.on{background:#d22a1e;color:#fff;border-color:#ff8a80;box-shadow:0 0 10px #ff3b2f}
 #menuBar{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #bATC{width:auto;padding:0 12px;border-radius:17px;font-size:11px;font-weight:900;letter-spacing:1px;color:#e8f2f4}
 #bATC.emerg{background:#d22a1e;border-color:#ff8a80;animation:blink 1s steps(2) infinite}
@@ -216,6 +218,8 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
  <button id="f2574" title="Stabilisateur arraché, piqué et aile détachée (Continental Express 2574)">2574</button>
  <button id="f870" title="Queue arrachée en vol, l'avion tombe à plat (Itavia 870)">870</button>
  <button id="f611" title="Rupture en vol : queue, ailes et cockpit se détachent (China Airlines 611)">611</button>
+ <button id="f301" title="Tube de Pitot bouché : le pilote auto monte, l'avion décroche à plat et tombe en tournant (Birgenair 301)">301</button>
+ <button id="bEvac" title="Faire évacuer tout le monde par les toboggans">🚨 ÉVACUATION</button>
  <div id="cvrDot" title="Enregistreur CVR actif (micro + alarmes)">● CVR</div>
  <button id="bFail" title="Déclencher une panne">PANNES</button>
  <button id="bWx" title="Météo et état de la piste">MÉTÉO</button>
@@ -447,6 +451,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'2026-12-28', title:'Évacuation, panne 301, toutes les pannes sur tous les avions', body:"• Bouton 🚨 ÉVACUATION quand l'avion est arrêté au sol : toboggans jaunes et tout le monde sort en courant (ou à la nage).<br>• Nouvelle panne 301 (Birgenair 301) : tube de Pitot bouché, la vitesse affichée monte toute seule, le pilote auto cabre et réduit les gaz, l'avion décroche ailes à plat, puis tombe en tournant sur lui-même.<br>• Toutes les pannes marchent sur tous les avions (870, 611, 2574, 301, TAM, inverseurs, feux…), aussi dans le menu PANNES.<br>• Arbres : chaque partie de l'avion peut toucher (ailes, moteurs, empennage, fuselage) ; dégâts selon la vitesse, l'avion fauche les arbres et s'abîme petit à petit avant de se disloquer.<br>• Sol : un contact à faible pente, ailes à plat, fait glisser l'avion au lieu de l'exploser ; un toucher un peu trop rapide casse le train au lieu de tout détruire." },
   { date:'2026-12-28', title:'Nouveau pilote auto, palonnier, aéroports, feu moteur, END CVR', body:"• Pilote automatique refait : montées et descentes en douceur sans dépasser l'altitude, vitesse tenue (aérofreins si besoin), virages progressifs, protections de vitesse.<br>• Bouton NAV (touche Y) : direction l'aéroport le plus proche (appuie encore pour le suivant), descente, puis approche toute seule.<br>• Approche auto (APP) : choisit la meilleure piste, fait le tour pour s'aligner si besoin, sort volets et train, se pose et garde l'axe au roulage. Marche sur tous les avions.<br>• Palonnier du T.Flight Hotas X sur l'axe 5 : il commande vraiment la gouverne de direction.<br>• Nouveaux aéroports : Port-Nord, Les Dunes et l'altiport du Belvédère sur L'Île ; Hawthorne, Torrance, Compton, El Monte, Whiteman et Fullerton à Los Angeles.<br>• Feu moteur visible (flammes et fumée noire).<br>• Volumes séparés pour les alarmes et les moteurs (Options).<br>• Arbres : l'avion se disloque au lieu d'exploser.<br>• Glissade finie sans obstacle : l'avion s'arrête, le CVR continue jusqu'au bouton END CVR.<br>• 611 : le CVR se coupe entre 4 et 14 s après la rupture.<br>• Le CVR note les paroles (micro, Chrome/Edge) et l'heure, pour la nouvelle relecture." },
   { date:'2026-12-26', title:'Avions en pièces, cratères, vraies vues cockpit, T.Flight X', body:"• Chaque avion est découpé en pièces (nez, fuselage, queue, dérive, stabilisateurs, ailes, moteurs, trains) qui peuvent se détacher.\n• Les trains sortent et rentrent vraiment.\n• Cratères, sillons et mottes de terre au crash, sol plus détaillé.\n• Vraies vues cockpit (737, C-212, DR400, Jodel) et cockpit générique pour les autres.\n• Joystick Thrustmaster T.Flight Hotas X reconnu, boutons modifiables dans Options.\n• Scénario « Yehma » et grandes chaînes de montagnes." },
   { date:'2026-12-26', title:"Nouvelle carte : L'Île", body:"• Une seule petite île, plus légère : Capville au sud-est, les villages de Boisvert et Valfeuille.<br>• 3 aéroports : CAP (2 pistes), PIN, et la petite piste de La Clairière.<br>• Forêts tout autour des pistes : les arbres arrachent les bouts d'ailes, les moteurs, la dérive, et un fuselage dans les arbres, c'est le crash.<br>• Inverseurs de nouveau utilisables en vol." },
@@ -1214,30 +1219,50 @@ function restoreTrees(){
   for (const [t, h] of TREES.felled){ TREES.h[t] = h; Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random()*6.28); M.compose(new THREE.Vector3(TREES.x[t], TREES.y[t], TREES.z[t]), Q, new THREE.Vector3(h*.85, h, h*.85)); TREES.ims[TREES.kind[t]].setMatrixAt(TREES.slot[t], M); }
   TREES.ims.forEach(im => im.instanceMatrix.needsUpdate = true); TREES.felled.length = 0;
 }
-// l'avion dans les arbres : bouts d'ailes, moteurs, dérive arrachés ; le fuselage à grande vitesse = crash
-const _tv = new THREE.Vector3();
-function treeStrike(){
+// l'avion dans les arbres : chaque partie qui touche un arbre le casse et freine l'avion.
+// Les dégâts dépendent de la vitesse : au roulage on fauche seulement des branches ; en vol, les bouts d'ailes,
+// moteurs et empennages s'arrachent ; le fuselage peut « faucher » quelques arbres, mais trop d'arbres
+// ou une descente trop rapide dans la forêt = l'avion se disloque (sans explosion).
+const _tv = new THREE.Vector3(), _tr = new THREE.Vector3();
+function treeStrike(dt){
   if (F.crashed || !TREES.n || !dims) return;
   if (F.pos.y - Math.max(terrainH(F.pos.x, F.pos.z), 0) > 45) return;
-  const L = dims.len, B = dims.span, H = dims.h, kt = F.ias;
-  const pts = [ ['wingOutL', -B*.47, -H*.05, L*.06], ['wingOutR', B*.47, -H*.05, L*.06], ['engL', -B*.3, -H*.28, -L*.04], ['engR', B*.3, -H*.28, -L*.04],
-    ['nose', 0, -H*.1, -L*.48], ['belly', 0, -H*.3, 0], ['fin', 0, H*.55, L*.44] ];
+  const L = dims.len, B = dims.span, H = dims.h, kt = F.ias, vsf = F.vs || 0;
+  F.treeDmg = Math.max(0, (F.treeDmg || 0) - (dt || 0)*.15);
+  const pts = [ ['wingOutL', -B*.47, -H*.05, L*.06], ['wingOutL', -B*.38, -H*.07, L*.04], ['wingOutR', B*.47, -H*.05, L*.06], ['wingOutR', B*.38, -H*.07, L*.04],
+    ['wingInL', -B*.22, -H*.1, L*.0], ['wingInR', B*.22, -H*.1, L*.0], ['engL', -B*.3, -H*.28, -L*.04], ['engR', B*.3, -H*.28, -L*.04],
+    ['nose', 0, -H*.1, -L*.48], ['belly', 0, -H*.3, -L*.15], ['belly', 0, -H*.3, L*.12], ['tail', 0, -H*.05, L*.42],
+    ['stabL', -B*.12, H*.35, L*.45], ['stabR', B*.12, H*.35, L*.45], ['fin', 0, H*.55, L*.44] ];
+  const right = _tr.set(1, 0, 0).applyQuaternion(F.q), slow = f => { S.vx *= f; S.vy *= f; S.vz *= f; };
+  let hits = 0;
   for (const [k, x, y, z] of pts){
-    if (/wing/.test(k) && S.lost.has(k)) continue;
+    if (/^(wing|stab)/.test(k) && S.lost.has(k)) continue;
     _tv.set(x, y, z).applyQuaternion(F.q).add(F.pos);
     const t = treeHit(_tv.x, _tv.y, _tv.z, k === 'belly' || k === 'nose' ? H*.2 : .5); if (t < 0) continue;
-    fellTree(t); shakeT = Math.max(shakeT, .5); rumble(.7, 200); crunchSound(.5); leafBurst(_tv, F.vel, 10);
-    const side = clamp(_tv.clone().sub(F.pos).dot(new THREE.Vector3(1,0,0).applyQuaternion(F.q))/(B*.25), -1, 1);
-    const slow = f => { S.vx *= f; S.vy *= f; S.vz *= f; };
-    if (k === 'nose' || k === 'belly'){
-      if (kt > 60 && !F.onGround) return crash(`Collision avec des arbres à ${Math.round(kt)} kt : l’avion s’est disloqué dans la forêt.`, { type:'trees', trees:true, side });
-      if (kt > 60 && F.onGround){ if (!F.slide) startSlide(`Sortie de piste dans la forêt à ${Math.round(kt)} kt`, false); return; }
-      slow(.75); msg('L’avion fauche un arbre'); continue; }
-    if (k === 'fin'){ if (!S.lost.has('fin')){ detachPart('fin', { quiet:true, burn:0, up:2, keep:.85, coherent:true, side }); S.lost.add('fin'); msg('Dérive arrachée par un arbre'); } slow(.97); continue; }
-    if (/^eng/.test(k)){ const side = k === 'engL' ? -1 : 1, ei = J.engs.findIndex(e => Math.sign(e.y) === side); if (ei >= 0 && F.eng[ei] && F.eng[ei].run && Math.random() < .6){ F.eng[ei].run = false; F.eng[ei].fire = Math.random() < .5; msg('Moteur ' + (side < 0 ? 'gauche' : 'droit') + ' touché par un arbre'); } slow(.96); continue; }
-    if (detachPart(k, { quiet:true, up:1.5, keep:.85, burn:0, coherent:true, side })) msg((k === 'wingOutL' ? 'Bout d’aile gauche' : 'Bout d’aile droit') + ' arraché par un arbre'); else S.lost.add(k);
+    const big = TREES.h[t];   // hauteur de l'arbre : un gros arbre fait plus de dégâts
+    fellTree(t); hits++; shakeT = Math.max(shakeT, .35 + Math.min(.6, kt/250)); rumble(.4 + Math.min(.5, kt/300), 160);
+    if (Math.random() < .5) crunchSound(.25 + Math.min(.5, kt/300)); leafBurst(_tv, F.vel, 6 + Math.round(Math.min(10, kt/15)));
+    const side = clamp(_tv.clone().sub(F.pos).dot(right)/(B*.25), -1, 1);
+    // au roulage ou très lent : des branches, l'avion freine fort mais ne casse pas
+    if (kt < 45){ slow(kt < 20 ? .55 : .75); if (!F.onGround && kt < 35) F.treeDmg += .5; continue; }
+    // un arbre accroché d'un côté fait tourner l'avion vers ce côté
+    if (Math.abs(side) > .3){ S.wr += side*clamp(kt/400, .02, .12); S.wp += -side*.05; }
+    if (k === 'nose' || k === 'belly' || k === 'tail'){
+      F.treeDmg += (big > 14 ? 1.4 : 1) * (k === 'nose' ? 1.4 : 1) * clamp(kt/140, .5, 1.6);
+      slow(k === 'nose' ? .82 : .88);
+      const tooMuch = F.treeDmg > 6 || kt > 230 || vsf < -2200 || (k === 'nose' && vsf < -1200 && kt > 120);
+      if (tooMuch && !F.onGround) return crash(`Collision avec des arbres à ${Math.round(kt)} kt : l’avion s’est disloqué dans la forêt.`, { type:'trees', trees:true, side });
+      if (F.onGround && kt > 60){ if (!F.slide) startSlide(`Sortie de piste dans la forêt à ${Math.round(kt)} kt`, false); return; }
+      if (F.treeDmg > 2.5 && !S.lost.has('wingOutL') && Math.random() < .25) detachPart(Math.random() < .5 ? 'wingOutL' : 'wingOutR', { quiet:true, up:1, keep:.85, burn:0, coherent:true, side });
+      msg(F.treeDmg > 3 ? 'L’avion fauche les arbres, il est très abîmé !' : 'L’avion fauche un arbre');
+      continue; }
+    if (k === 'fin' || k === 'stabL' || k === 'stabR'){ if (!S.lost.has(k) && (kt > 90 || big > 14)){ detachPart(k, { quiet:true, burn:0, up:2, keep:.85, coherent:true, side }); S.lost.add(k); msg((PART_FR[k] || k) + ' arraché par un arbre'); } slow(.97); continue; }
+    if (/^eng/.test(k)){ const sd = k === 'engL' ? -1 : 1, ei = J.engs.findIndex(e => Math.sign(e.y) === sd); if (ei >= 0 && F.eng[ei] && F.eng[ei].run && Math.random() < (kt > 120 ? .8 : .45)){ F.eng[ei].run = false; F.eng[ei].fire = Math.random() < .5; msg('Moteur ' + (sd < 0 ? 'gauche' : 'droit') + ' touché par un arbre'); } slow(.95); continue; }
+    if (/^wingIn/.test(k)){ F.treeDmg += .6; slow(.9); if (kt > 170 && Math.random() < .35 && !S.lost.has(k)){ if (detachPart(k, { quiet:true, up:1.5, keep:.85, burn:0, coherent:true, side })) msg((k === 'wingInL' ? 'Aile gauche' : 'Aile droite') + ' arrachée par les arbres'); } continue; }
+    if (kt > 70 || big > 16){ if (detachPart(k, { quiet:true, up:1.5, keep:.85, burn:0, coherent:true, side })) msg((k === 'wingOutL' ? 'Bout d’aile gauche' : 'Bout d’aile droit') + ' arraché par un arbre'); else S.lost.add(k); }
     slow(.95);
   }
+  if (hits >= 4 && !F.onGround && kt > 80 && !F.crashed) F.treeDmg += 1;   // en pleine forêt
 }
 
 // ---- nuages ----
@@ -1395,14 +1420,13 @@ function startCfit(){
   if (START.scenario !== 'cfit' || !S) return;
   apEngage(); AP.at = true; AP.hdg = 90; AP.alt = 2300; AP.spd = 200; AP.locked = true; apSync(); msg('Brouillard épais · pilote automatique engagé (HDG 090, ALT 2300)');
 }
-function resetFlight(){ restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
+function resetFlight(){ restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
   if (F.crashed) return;
   if (opts.stopped){   // glissade finie sans obstacle : pas d'explosion, l'avion s'arrête, le CVR continue jusqu'à END CVR
     const sv = survivability(opts); F.crashed = true; F.stopped = true; F.crashedWhy = why; F.surv = sv; rumble(.6, 300);
-    peopleOnCrash(sv, opts); F.eng.forEach(e => { e.run = false; }); AP.on = AP.at = AP.app = false; apSync();
-    $('endCvr').style.display = 'block'; msg('L’avion est arrêté. Le CVR enregistre toujours : appuie sur END CVR pour finir le vol.');
-    if (customSounds.evac && sv.surv > 0) [2500, 5000].forEach(t => setTimeout(() => { if (F.stopped && !F.stopEnded) playCustom('evac', false); }, t));
+    F.eng.forEach(e => { e.run = false; }); AP.on = AP.at = AP.app = false; apSync();
+    $('endCvr').style.display = 'block'; msg('L’avion est arrêté. Appuie sur ÉVACUATION pour faire sortir tout le monde, puis END CVR pour finir le vol.');
     return;
   }
   $('crash').querySelector('h2').textContent = 'CRASH';
@@ -1720,6 +1744,13 @@ function phStep(n, dt, t){
     n.vz += (-40.6 - n.vz)*Math.min(1, dt*2);   // ≈ -8000 ft/min
     const gs = Math.hypot(n.vx, n.vy); if (gs > 40){ const f = 1 - dt*.12; n.vx *= f; n.vy *= f; }
   }
+  if (n.m301){   // Birgenair 301 : décroché ailes à plat, chute rapide en tournant sur lui-même
+    phDerive(n); n.m301T = (n.m301T || 0) + dt; const tt = n.m301T, k = Math.min(1, dt*(planeCfg.light ? 8 : 2.5)), yr = Math.min(.21, .03 + tt*.012)*(n.m301dir || 1);
+    n.wp *= 1 - Math.min(1, dt*3); n.wq *= 1 - Math.min(1, dt*3); n.wr = yr;
+    phSetAttitude(n, n.hdg + yr*dt/D2R, n.pitch + (7 + Math.sin(tt*.8)*4 - n.pitch)*k, n.roll + (Math.sin(tt*1.1)*6 + (n.m301dir || 1)*3 - n.roll)*k);
+    n.vz += ((planeCfg.light ? -18 : -32) - n.vz)*Math.min(1, dt*1.2);   // ≈ -6300 ft/min (avion léger : -3500)
+    const gs = Math.hypot(n.vx, n.vy); if (gs > 30){ const f = 1 - dt*.12; n.vx *= f; n.vy *= f; }
+  }
   if (n.m870){   // Itavia 870 : plus de queue, l'avion reste à plat et s'enfonce à ~10 000 ft/min
     phDerive(n); const k = Math.min(1, dt*.9);
     n.wp *= 1 - Math.min(1, dt*4); n.wq *= 1 - Math.min(1, dt*4); n.wr *= 1 - Math.min(1, dt*1.5);
@@ -1739,6 +1770,9 @@ function phStep(n, dt, t){
     const g = out.hit;
     if (/^(wingOut|eng|stab|fin)/.test(g) && !water && n.vz > -8 && kt < J.maxLand + 90 && out.hitZ > -1.2)
       return { type:'detach', part:g, reason: `${PART_FR[g] || g} arraché au contact du sol` };
+    // fuselage qui touche à faible pente (ventre, nez ou queue), ailes à peu près à plat : l'avion glisse au lieu de se désintégrer
+    if (/^fuse/.test(g) && !water && n.vz > -9 && kt < J.maxLand + 85 && Math.abs(n.roll) < 22 && n.pitch > -9 && n.pitch < 16 && !(n.gearPos > .95 && /fuseAft|fuseTail/.test(g) && n.vz > -2.6))
+      return { type:'slide', reason:`L’avion a touché le sol sur le ${PART_FR[g] || 'fuselage'} à ${kt} kt (${Math.round(-n.vz/ON*60)} ft/min) et glisse` };
     if (/fuseAft|fuseTail/.test(g) && n.gearPos > .95 && !water && n.vz < -2.6 && n.vz > -12 && kt < J.maxLand + 45 && Math.abs(n.roll) < 25 && n.pitch > -3)
       return { type:'tailoff', reason:`Atterrissage trop dur, queue arrachée à ${kt} kt (${Math.round(-n.vz/ON*60)} ft/min)` };
     if (!(n.gearPos > .95 && n.vz > -7 && /fuseAft|fuseTail|eng/.test(g) && out.hitZ > -1.2 && !water)){
@@ -1754,8 +1788,10 @@ function phStep(n, dt, t){
     if (-g.vs > 15 || Math.abs(n.roll) > 30 || n.pitch < -8) { if (-g.vs > 4) return { type:'ground', reason:`Impact avec le sol à ${Math.round(-g.vs/ON*60)} ft/min, ${kt} kt` }; }
     else if (-g.vs > 7.5 && n.gearPos > .95) return { type:'slide', reason:`Atterrissage très dur à ${Math.round(-g.vs/ON*60)} ft/min : le train cède, l'avion glisse sur le ventre` };
     else if (-g.vs > 3.8 && n.gearPos > .95) return { type:'tailoff', reason:`Atterrissage dur à ${Math.round(-g.vs/ON*60)} ft/min : le fuselage casse, la queue s'arrache` };
-    if (g.gs > (J.maxLand+2)*EI && -g.vs > 1) return { type:'ground', reason:`Toucher à ${Math.round(g.gs/EI)} kt : trop rapide (${J.maxLand} kt maximum)` };
-    if (g.lat > 10) return { type:'ground', reason:`Toucher en dérapage (${g.lat.toFixed(1)} m/s latéral)` };
+    // trop vite : les pneus et le train lâchent, l'avion glisse (crash seulement si vraiment beaucoup trop vite)
+    if (g.gs > (J.maxLand+2)*EI && -g.vs > 1){ if (g.gs > (J.maxLand + 70)*EI || Math.abs(n.roll) > 20) return { type:'ground', reason:`Toucher à ${Math.round(g.gs/EI)} kt : beaucoup trop rapide (${J.maxLand} kt maximum)` };
+      if (g.gs > (J.maxLand + 25)*EI) return { type:'slide', reason:`Toucher à ${Math.round(g.gs/EI)} kt : trop rapide, le train cède et l'avion glisse` }; }
+    if (g.lat > 10) return g.lat > 18 || g.gs > 60 ? { type:'ground', reason:`Toucher en dérapage (${g.lat.toFixed(1)} m/s latéral)` } : { type:'slide', reason:`Toucher en dérapage (${g.lat.toFixed(1)} m/s latéral) : le train casse, l'avion glisse` };
   }
   if (n.touching && n.compMax > J.stroke*1.3) return kt < J.maxLand + 40 && Math.abs(n.roll) < 25 ? { type:'slide', reason:`Train d'atterrissage écrasé à ${kt} kt : l'avion glisse sur le ventre` } : { type:'ground', reason:`Train d'atterrissage écrasé à ${kt} kt` };
   n.onGround = n.touching;
@@ -1842,7 +1878,7 @@ function step(dt){
   if (F.wshear > 0){ F.wshear -= dt; const k = Math.sin(clamp((25 - F.wshear)/25, 0, 1)*Math.PI); S.vz -= 7*k*dt; const gs = Math.hypot(S.vx, S.vy) || 1; S.vx -= S.vx/gs*3.2*k*dt; S.vy -= S.vy/gs*3.2*k*dt; }
   if (F.gearStuck) F.gearDown = false;
   S.hyd = !!F.hyd; S.ice = F.ice || 0;
-  step611(dt);
+  step611(dt); step301(dt);
   const apIn = apStep(dt);
   let pIn = apIn ? (AP.pIn || 0) : ctl.pitch;
   // stick pusher (Fokker 100, Dash 8, EMB-120) : pousse le manche quand l'avion décroche
@@ -1874,7 +1910,7 @@ function step(dt){
   if (res && (res.type === 'tailoff' || res.type === 'slide')) return startSlide(res.reason, res.type === 'tailoff');
   if (res) return crash(res.reason, { type:res.type, part:res.part });
   if (!F.onGround && hitBuilding(F.pos.x, F.pos.y, F.pos.z, dims.span*.3)) return crash('Collision avec un immeuble.');
-  treeStrike();
+  treeStrike(dt);
 }
 const PH_KEYS = ['x','y','h','vx','vy','vz','qw','qx','qy','qz','wp','wq','wr','el','ai','ru','trim'], phSnap = new Float64Array(17);
 // glissade après une collision au sol (USAir 1493)
@@ -1882,7 +1918,7 @@ function startSlide(why, tail){
   if (F.slide || F.crashed) return;
   const sp = (Math.random() < .5 ? -1 : 1) * (tail ? .35 + Math.random()*.45 : .12 + Math.random()*.2);
   F.slide = { t:0, why, kt:F.ias, spin:sp, tail, yaw: new THREE.Euler().setFromQuaternion(F.q,'YXZ').y, pitch:.03, roll:0 };
-  F.vel.y = 0; F.w.set(0,0,0); explosionSound(true); shakeT = 1.6;
+  F.vel.y = 0; F.w.set(0,0,0); crunchSound(1.3); rumble(.8, 500); shakeT = 1.6;
   if (tail) separateTail();
   F.gearDown = false;
 }
@@ -2011,12 +2047,12 @@ function evalAlarms(now){
   if (F.hyd) on.add('hyd');
   if (F.gearStuck && F.gearDown === false && air && agl < 2500) on.add('gearfail');
   if (F.tam && F.tam.stage === 2 && F.tam.t > 2.5 && air) on.add('dontsink');
+  if (F.f301 && air){ if (F.f301.ph === 'climb' && F.f301.t > 6) on.add('overspeed'); if (F.f301.ph === 'fall'){ on.add('stall'); on.delete('overspeed'); if (agl < 2500 && F.f301.tf > 4) on.add('pullup'); } }
   if (F.park && F.onGround && F.ias > 20) on.add('park');
   if (F.tailStrike && performance.now() - F.tsT < 4000) on.add('tail');
   if (air && F.sbAct > .1 && agl < 1000 && F.flaps >= 6) on.add('spdbrk');
-  if (planeCfg.light) for (const k of [...on]) if (!['stall','spin','flatspin','deepstall','overspeed','fire','engout','park','hyd','gearfail'].includes(k)) on.delete(k);
+  if (planeCfg.light) for (const k of [...on]) if (!['stall','spin','flatspin','deepstall','overspeed','fire','engout','park','hyd','gearfail','apufire','cabin','rudder','rev','windshear','dontsink'].includes(k)) on.delete(k);
   if (F.wshear > 0 && air && agl < 1800) on.add('windshear');
-  if (planeCfg.light) on.delete('windshear');
   // voix propres à l'avion (MD-80 : FLAP / SLAT / SPOILER / BRAKE / STABILIZER, SPEED BRAKE, SLAT OVERSPEED, ALTITUDE, STABILIZER MOTION…)
   const cv = (k, gap) => { if (customSounds[k] && now - (lastVoice['v_'+k]||0) > gap && playCustom(k, false, true)) lastVoice['v_'+k] = now; };
   if (on.has('config')){ const k = F.park ? 'brake' : F.sb >= 2 ? (customSounds.spoiler ? 'spoiler' : 'speedbrake') : (F.flaps === 0 || F.flaps > 6) ? (F.flaps === 0 && customSounds.slatv ? 'slatv' : 'flapv') : Math.abs(F.trim||0) > .3 ? 'stab' : null; if (k) cv(k, 2600); }
@@ -2174,7 +2210,7 @@ function apStep(dt){
     let tgt = AP.spd; if (AP.app && AP.gs && F.agl < 30) tgt = 0;   // « RETARD » à l'arrondi
     const dl = tgt === 0 ? -dt*.5 : clamp(((tgt - ias)*.02 - AP.accF*.08)*dt*1.4, -dt*.25, dt*.25);
     F.eng.forEach(e => { if (!e.rev) e.lever = clamp(e.lever + dl, 0, 1); });
-    if (F.onGround && AP.app){ AP.at = false; F.eng.forEach(e=>e.lever = 0); }
+    if (F.onGround && (AP.app || (!AP.on && F.flaps >= 5))){ AP.at = false; F.eng.forEach(e => { if (!e.rev) e.lever = 0; }); apSync(); }
   }
   if (AP.abrk && (!F.onGround || ias < 25)){ AP.abrk = false; if (customSounds.autobrake) playCustom('autobrake', false); }
   if (!AP.on){ S.apOn = false; S.apBank = null; if (AP.sbAuto){ F.sb = 0; AP.sbAuto = false; } return false; }
@@ -2245,6 +2281,7 @@ function apStep(dt){
     if (AP.app && (AP.gs || AP.loc) && F.agl < 1500) esc = false;
     if (esc){ vsT = light ? 900 : 2500; if (!AP.escape){ AP.escape = true; msg('Pilote automatique : relief devant, remontée'); } if (AP.at) F.eng.forEach(e => { if (!e.rev) e.lever = 1; }); }
     else if (AP.escape && F.agl > 1000){ AP.escape = false; AP.alt = Math.max(AP.alt, Math.round(S.alt/100)*100); apSync(); } }
+  if (F.f301 && F.f301.ph === 'climb'){ vsT = F.f301.vs; AP.at = false; }
   // virage : inclinaison proportionnelle à l'écart, au taux standard au plus (3°/s), sortie de virage en douceur
   const err = apNorm(hdgT - S.hdg), maxB = Math.min(light ? 20 : 25, bankLim, Math.atan(3*D2R*V/9.81)/D2R + 2), want = clamp(err*2.2, -maxB, maxB);
   S.apOn = true; S.apBank = (S.apBank ?? 0) + clamp(want - (S.apBank ?? 0), -dt*6, dt*6);
@@ -2491,25 +2528,27 @@ document.querySelectorAll('#mmenu button').forEach(b => b.addEventListener('clic
 $('bStart').onclick = () => { $('sList').innerHTML = STARTS.map((s,i)=>`<div class="pl ${s===START?'on':''}" data-s="${i}"><span class="ic">${s.air?'✈':'🛫'}</span><div style="flex:1"><b>${esc(s.label)}</b><small>${s.air?'Départ en vol':esc(AIRPORTS.find(a=>s.label.startsWith(a.code)).name)}</small></div></div>`).join(''); $('sList').querySelectorAll('[data-s]').forEach(el => el.onclick = () => { START = STARTS[+el.dataset.s]; closeModals(); resetFlight(); }); openModal('mStart'); };
 $('f2574').onclick = () => startFailure2574();
 $('f870').onclick = () => start870();
+$('f301').onclick = () => start301();
+$('bEvac').onclick = () => evacuate();
 $('bFail').onclick = () => { renderFail(); openModal('mFail'); };
 $('fTam').onclick = () => armTam();
 // ---- Itavia 870 : la queue se détache, l'avion reste à plat et tombe à 10 000 ft/min ----
 function start870(){
-  if (F.crashed || F.onGround || F.m870 || !/^(dc9|dc8|b737|md80|a300)$/.test(planeCfg.id)) return;
+  if (F.crashed || F.onGround || F.m870) return;
   F.m870 = true; S.m870 = true; $('f870').classList.add('on'); explosionSound(false); shakeT = 1.2;
   separateTail();
 }
 // ---- Fokker 100 : TAM 402 (bouton secret visible seulement sur la piste) ----
 let tamCount = 0;
 function armTam(){
-  if (planeCfg.id !== 'f100' || F.crashed || F.tam) return;
+  if (F.crashed || F.tam) return;
   tamCount++; F.tam = { stage: tamCount >= 2 ? 2 : 1, t: -1 }; $('fTam').classList.add('on'); sfx.tone(300,.05,'square',.1);
 }
 function tamStep(dt){
   const T = F.tam; if (!T || F.crashed) return;
   if (T.t < 0){ if (!F.onGround && F.agl > 40) T.t = 0; else return; }
   T.t += dt;
-  const e = F.eng[1]; if (!e) return;
+  const e = F.eng[1] || F.eng[0]; if (!e) return;
   if (T.stage === 1){
     if (T.t > 2 && T.t < 5.5){ e.rev = true; S.tamSoft = true; S.tamK = Math.min(1, (T.t-2)*.6); }
     else if (T.t >= 5.5 && e.rev){ e.rev = false; S.tamK = 0; S.tamSoft = false; msg('Inverseur droit rentré'); }
@@ -2518,9 +2557,9 @@ function tamStep(dt){
 // ---- pannes ----
 const FAILS = [
   ['fire0', 'Feu moteur 1 (gauche)', () => { if (F.eng[0]) F.eng[0].fire = true; }],
-  ['fire1', 'Feu moteur 2 (droit)', () => { if (F.eng[1]) F.eng[1].fire = true; }],
+  ['fire1', 'Feu moteur 2 (droit)', () => { (F.eng[1] || F.eng[0]).fire = true; }],
   ['out0', 'Panne moteur 1', () => { if (F.eng[0]) F.eng[0].run = false; }],
-  ['out1', 'Panne moteur 2', () => { if (F.eng[1]) F.eng[1].run = false; }],
+  ['out1', 'Panne moteur 2', () => { (F.eng[1] || F.eng[0]).run = false; }],
   ['apu', 'Feu APU', () => F.apuFire = true],
   ['cabin', 'Dépressurisation (CABIN ALTITUDE)', () => F.depress = true],
   ['hyd', 'Panne hydraulique (commandes très dures)', () => F.hyd = true],
@@ -2528,6 +2567,11 @@ const FAILS = [
   ['lauda', 'Inverseur gauche sorti en vol (Lauda Air 004)', () => { if (!F.onGround && F.eng[0]){ F.eng[0].rev = true; F.eng[0].revFail = true; } }],
   ['rev', 'Inverseur droit qui sort tout seul', () => { const e = F.eng[1] || F.eng[0]; e.rev = true; e.revFail = true; }],
   ['wshear', 'Cisaillement de vent (rafale descendante)', () => F.wshear = 25],
+  ['b301', 'Tube de Pitot bouché (Birgenair 301)', () => start301()],
+  ['i870', 'Queue arrachée (Itavia 870)', () => start870()],
+  ['c611', 'Rupture en vol (China Airlines 611)', () => start611()],
+  ['c2574', 'Stabilisateur arraché (Continental Express 2574)', () => startFailure2574()],
+  ['hard', 'Gouverne de direction bloquée (USAir 427)', () => { if (!F.hardover) $('hardover').click(); }],
   ['ice', 'Givre sur les ailes (USAir 405) : décroche plus tôt, sans alarme', () => { F.ice = 1; }],
   ['tows', 'Alarme de configuration en panne (Spanair 5022)', () => { F.towsFail = true; }],
   ['rand', 'Panne surprise dans les 2 minutes', () => { const pick = FAILS.filter(f => !/rand|fix/.test(f[0])); setTimeout(() => { if (F.crashed) return; const f = pick[Math.floor(Math.random()*pick.length)]; f[2](); msg('Panne : ' + f[1]); }, 15000 + Math.random()*105000); }],
@@ -2547,10 +2591,10 @@ function renderFail(){
     closeModals(); syncTQ(); });
 }
 function updFailButtons(){
-  $('f870').style.display = /^(dc9|dc8|b737|md80|a300)$/.test(planeCfg.id) ? 'block' : 'none';
-  $('f611').style.display = !planeCfg.light && !F.crashed && !F.onGround ? 'block' : 'none';
-  $('f2574').style.display = planeCfg.id === 'e120' ? 'block' : 'none';
-  $('fTam').style.display = planeCfg.id === 'f100' && !F.crashed && (F.tam || (F.onGround && onRunway(F.pos.x, F.pos.z))) ? 'block' : 'none';
+  $('f870').style.display = 'block'; $('f2574').style.display = 'block'; $('f301').style.display = !F.crashed && (!F.onGround || F.f301) ? 'block' : 'none';
+  $('f611').style.display = !F.crashed && !F.onGround ? 'block' : 'none';
+  $('fTam').style.display = !F.crashed && (F.tam || (F.onGround && onRunway(F.pos.x, F.pos.z))) ? 'block' : 'none';
+  $('bEvac').style.display = canEvac() ? 'block' : 'none';
 }
 $('bATC').onclick = () => { renderATC(); openModal('mATC'); };
 $('hardover').onclick = () => { if (F.crashed) return; F.hardover = !F.hardover; F.hardT = 0; $('hardover').classList.toggle('on', F.hardover); sfx.tone(140,.12,'square',.3); };
@@ -3106,7 +3150,7 @@ function drawADI(x, y, w, h){
 }
 function drawPFD(){
   const g = pg; g.clearRect(0,0,300,128);
-  const ias = Math.max(0, F.ias), altFt = F.pos.y*FT, sw = pfdSwap, xs = sw ? 244 : 4, xa = sw ? 4 : 244;
+  const ias = Math.max(0, F.f301 && F.f301.fake ? F.f301.fake : F.ias), altFt = F.pos.y*FT, sw = pfdSwap, xs = sw ? 244 : 4, xa = sw ? 4 : 244;
   g.fillStyle='rgba(220,230,235,.8)'; g.font='bold 7px Arial'; g.textAlign = sw ? 'right' : 'left'; g.fillText('IAS KT', sw ? 296 : 4, 8); g.textAlign = sw ? 'left' : 'right'; g.fillText('ALT FT', sw ? 4 : 296, 8);
   const vsp = VSPD[planeCfg.id] || VSPD.b737;
   tape(xs, 12, 52, 96, ias, 10, 2, sw ? 'R' : 'L', (g,cy,pp)=>{
@@ -3582,7 +3626,7 @@ function fdrSample(dt){
     gaz:F.eng.map(e => +e.lever.toFixed(2)), n1:F.eng.map(e => Math.round(e.n1)), inverseurs:F.eng.map(e => e.rev), feu:F.eng.map(e => e.fire), moteur_marche:F.eng.map(e => e.run),
     volets:FLAPS[Math.round(F.flaps)]?.d ?? F.flaps, train:+F.gearPos.toFixed(2), aerofreins:F.sb, frein_parc:F.park,
     ap:{ on:AP.on, athr:AP.at, app:AP.app, loc:AP.loc, gs:AP.gs, cap:AP.hdg, alt:AP.alt, vit:AP.spd, mode:$('apMode').textContent },
-    alarmes:[...active], pannes:{ apu:!!F.apuFire, depress:!!F.depress, hyd:!!F.hyd, train_bloque:!!F.gearStuck, cisaillement:!!(F.wshear > 0), hardover:!!F.hardover, c2574:!!F.f2574, i870:!!F.m870, aa587:!!S.aa587, tam:F.tam ? F.tam.stage : 0, inverseur_panne:F.eng.map(e => !!e.revFail) },
+    alarmes:[...active], pannes:{ apu:!!F.apuFire, depress:!!F.depress, hyd:!!F.hyd, train_bloque:!!F.gearStuck, cisaillement:!!(F.wshear > 0), hardover:!!F.hardover, c2574:!!F.f2574, i870:!!F.m870, b301:F.f301 ? F.f301.ph : '', vitesse_affichee: F.f301 ? Math.round(F.f301.fake || 0) : null, aa587:!!S.aa587, tam:F.tam ? F.tam.stage : 0, inverseur_panne:F.eng.map(e => !!e.revFail) },
     pieces_perdues:[...S.lost], commandes:{ manche_tangage:+ctl.pitch.toFixed(2), manche_roulis:+ctl.roll.toFixed(2), palonnier:+ctl.rud.toFixed(2), frein:+ctl.brake.toFixed(2) },
     joystick: pd ? { nom:pd.id.slice(0,60), axes:pd.axes.map(a => +a.toFixed(2)), boutons:pd.buttons.map((b,i) => b.pressed ? i+1 : 0).filter(Boolean) } : null,
     crash: F.crashed ? F.crashedWhy : '', erreur_calcul: F.nanN ? F.nanN + ' · ' + (F.nanWhy || '') : '' });
@@ -3798,11 +3842,38 @@ function makePerson(){
   scene.add(g); return g;
 }
 function addPerson(o){ if (PEOPLE.length > [40, 70, 120][QUAL.lvl]){ const old = PEOPLE.shift(); scene.remove(old.g); } const p = Object.assign({ g:makePerson(), t:0, ph:Math.random()*6 }, o); p.g.position.copy(p.pos); PEOPLE.push(p); return p; }
-function clearPeople(){ for (const p of PEOPLE) scene.remove(p.g); PEOPLE.length = 0; }
+function clearPeople(){ for (const p of PEOPLE) scene.remove(p.g); PEOPLE.length = 0; if (F && F.evacSlides){ F.evacSlides.forEach(m => { scene.remove(m); m.geometry.dispose(); }); F.evacSlides = null; } }
 // passagers éjectés quand le fuselage s'ouvre : ils s'envolent puis retombent
 function throwPeople(pos, vel, n){
   for (let i=0;i<n;i++){ const d = new THREE.Vector3(Math.random()-.5, Math.random()*.6, Math.random()-.5).normalize();
     addPerson({ mode:'fly', pos:pos.clone().addScaledVector(d, 2), vel:vel.clone().multiplyScalar(.85).addScaledVector(d, 6 + Math.random()*12), spin:new THREE.Vector3(Math.random()-.5, Math.random()-.5, Math.random()-.5).multiplyScalar(9) }); }
+}
+// bouton ÉVACUATION : avion arrêté au sol, tout le monde sort par les toboggans et s'éloigne en courant
+function canEvac(){ return !!F && !F.evac && F.onGround !== undefined && ((F.onGround && F.ias < 4 && !F.crashed) || (F.stopped && !F.stopEnded)); }
+function evacuate(){
+  if (!canEvac()) return; F.evac = true; $('bEvac').style.display = 'none';
+  const total = (planeCfg.pax || 150) + (planeCfg.crew || 6), sv = F.stopped && F.surv ? F.surv.surv : total;
+  F.eng.forEach(e => { e.run = false; e.lever = 0; }); F.park = true; syncTQ();
+  msg('ÉVACUATION ! Tout le monde dehors par les toboggans (' + sv + ' personnes)');
+  if (customSounds.evac) [0, 2500, 5000].forEach(t => setTimeout(() => { if (F.evac) playCustom('evac', false); }, t)); else for (let i=0;i<6;i++) sfx.tone(i%2 ? 620 : 820, .3, 'square', .14, i*.35);
+  // toboggans jaunes aux portes
+  const c = F.pos.clone(), fw = fwdOf(F.q).setY(0).normalize(), side = new THREE.Vector3(-fw.z, 0, fw.x), gy = Math.max(terrainH(c.x, c.z), 0), water = terrainH(c.x, c.z) < 0;
+  const big = !planeCfg.light, doors = big ? [.3, -.28] : [.05], sh = Math.max(.6, dims.h*.22);
+  F.evacSlides = [];
+  for (const a of doors) for (const sd of (big ? [-1, 1] : [-1])){
+    const top = c.clone().addScaledVector(fw, a*dims.len).addScaledVector(side, sd*dims.h*.2); top.y = gy + sh;
+    const len = Math.max(1.5, sh*2.2), bot = top.clone().addScaledVector(side, sd*len); bot.y = gy + .1;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, .12, top.distanceTo(bot)), new THREE.MeshLambertMaterial({ color:0xffcc00 }));
+    m.position.copy(top).lerp(bot, .5); m.lookAt(bot); scene.add(m); F.evacSlides.push(m);
+  }
+  const n = Math.min(sv, [40, 70, 110][QUAL.lvl] ?? 60);
+  for (let i=0;i<n;i++) setTimeout(() => { if (!F.evac) return;
+    const sd = big ? (Math.random() < .5 ? -1 : 1) : -1, a = doors[Math.floor(Math.random()*doors.length)]*dims.len + (Math.random()-.5)*2;
+    const p0 = c.clone().addScaledVector(fw, a).addScaledVector(side, sd*(dims.h*.2 + Math.max(1.5, sh*2.2))); p0.y = gy;
+    const dir = side.clone().multiplyScalar(sd).addScaledVector(fw, (Math.random()-.5)*1.4).normalize();
+    addPerson({ mode: water ? 'swim' : 'run', pos:p0, dir, spd: water ? .9 : 3 + Math.random()*2, goal:(water ? 25 : 45) + Math.random()*60, from:p0.clone() });
+  }, 1200 + i*(220 + Math.random()*180));
+  if (F.stopped && !F.stopEnded) setTimeout(() => { if (F.evac && F.stopped) msg('Évacuation terminée. Appuie sur END CVR pour finir le vol.'); }, 1500 + n*400);
 }
 // évacuation après un crash avec des survivants : ils sortent par les portes et s'éloignent de l'épave en courant
 function peopleOnCrash(sv, opts){
@@ -3844,8 +3915,27 @@ function updPeople(dt){
 
 /* ============================ CHINA AIRLINES 611 ============================ */
 $('f611').onclick = () => start611();
+// ---- Birgenair 301 : tube de Pitot bouché. La vitesse affichée monte toute seule (fausse survitesse), le pilote auto cabre
+// et réduit les gaz, l'avion décroche ailes à plat, puis tombe en tournant sur lui-même jusqu'à l'impact. ----
+function start301(){
+  if (F.crashed || F.onGround || F.f301) return;
+  if (F.agl < 300) return msg('Panne 301 : monte au-dessus de 300 ft d’abord');
+  F.f301 = { t:0, ph:'climb', ias0:F.ias }; $('f301').classList.add('on');
+  if (!AP.on) apEngage(); AP.locked = true; AP.at = false; AP.app = false; AP.nav = null; apSync();
+  msg('Tube de Pitot bouché : la vitesse affichée est fausse, le pilote automatique cabre !');
+}
+function step301(dt){
+  const B = F.f301; if (!B || F.crashed) return; B.t += dt;
+  // vitesse affichée : bloquée puis qui monte avec l'altitude (comme un Pitot bouché)
+  B.fake = B.ias0 + Math.max(0, (S.alt - (B.alt0 ?? (B.alt0 = S.alt))))*.035 + B.t*.6;
+  if (B.ph === 'climb'){
+    F.eng.forEach(e => { if (!e.rev) e.lever = Math.max(0, e.lever - dt*.06); });   // l'automanette croit à une survitesse
+    const vs = planeCfg.light ? 1500 : 4500; B.vs = vs;
+    if (S.aoa > S.aoaStall - .3 || F.ias < (J.maxLand*.62)){ B.ph = 'fall'; B.tf = 0; S.m301 = true; S.m301dir = Math.random() < .5 ? -1 : 1; AP.locked = false; apDisc('Décrochage ! Le pilote automatique se déconnecte'); msg('STALL : l’avion décroche ailes à plat et tombe en tournant'); }
+  } else B.tf += dt;
+}
 function start611(){
-  if (F.crashed || F.onGround || F.m611 || planeCfg.light) return;
+  if (F.crashed || F.onGround || F.m611) return;
   F.m611 = { t:0, done:new Set() }; $('f611').classList.add('on'); msg('Rupture structurale : la queue se détache !');
 }
 function step611(dt){
