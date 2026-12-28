@@ -337,7 +337,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
   <div id="atcChat"><button id="atcMic" title="Parler à l'ATC au micro (touche ² maintenue)">🎙</button><input id="atcIn" maxlength="160" autocomplete="off" placeholder="Message à l'ATC… (Entrée)"><button id="atcSend" title="Envoyer">➤</button></div>
   <div id="atcChips"></div><div id="atcLog"></div><div id="pttDot">● ÉMISSION</div></div>
  <button id="endCvr" class="glass" style="display:none;position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:25;padding:12px 20px;border-radius:12px;background:#ff5a4f;color:#fff;font-weight:900;font-size:15px;border:0;cursor:pointer">■ END CVR</button>
- <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button></div>
+ <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
 </div>
 
 <div id="toast"></div>
@@ -2827,7 +2827,7 @@ function updFailButtons(){
 $('bATC').onclick = () => { renderATC(); openModal('mATC'); };
 $('bMP').onclick = () => { renderMP(); openModal('mMP'); };
 $('bRep').onclick = () => { repWatch(); renderReports(); openModal('mRep'); };
-$('crashSend').onclick = () => sendBlackBox();
+$('crashSend').onclick = () => sendBlackBox(false); $('crashAsk').onclick = () => sendBlackBox(true);
 $('radarX').onclick = () => radarClose();
 { const cv = $('radarCv');
   cv.addEventListener('wheel', e => { e.preventDefault(); RADAR.zoom = clamp(RADAR.zoom*(e.deltaY < 0 ? 1.2 : 1/1.2), .4, 40); }, { passive:false });
@@ -4460,20 +4460,21 @@ function groundStopStep(){
 }
 
 /* ----- envoyer la boîte noire aux enquêteurs (sans pouvoir la lire soi-même) ----- */
-async function sendBlackBox(){
+async function sendBlackBox(ask){
   try { await netInit(); } catch(e){ return msg('Envoi impossible : ' + e.message); }
-  const b = $('crashSend'); b.disabled = true; b.textContent = 'Envoi…';
+  const b = $(ask ? 'crashAsk' : 'crashSend'), o = $(ask ? 'crashSend' : 'crashAsk'); b.disabled = true; o.disabled = true; b.textContent = 'Envoi…';
   try {
     const d = fdrData(), c = cvrGet(); if (!c) msg('⚠ Pas d’enregistrement CVR pour ce vol : seul le FDR part.'); if (c) d.cvr = { debut_t:c.debut_t, frequence:c.sr, micro:c.micro, wav_base64: await blobB64(wavBlob(c.pcm, c.sr)) };
     const str = JSON.stringify(d), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const n = await netPutBig(`bb/${id}`, str, f => b.textContent = `Envoi… ${Math.round(f*100)} %`);
     await NET.set(`bbmeta/${id}`, { id, n, size: str.length, pilot: MP.name || localStorage.getItem('sl3d_mpName') || 'Pilote', dev: DEV_ID, plane: planeCfg.name, planeId: planeCfg.id, when: Date.now(),
-      why: ($('crashWhy').textContent || '').slice(0, 300), place: (nearestAirport()[0] || {}).name || '', status: 'reçue' });
+      why: ($('crashWhy').textContent || '').slice(0, 300), place: (nearestAirport()[0] || {}).name || '', status: 'reçue', ...(ask ? { req: { when: Date.now(), by: MP.name || 'Pilote' } } : {}) });
     const mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]'); mine.push(id); localStorage.setItem('sl3d_myBB', JSON.stringify(mine));
-    b.textContent = '✓ Envoyée aux enquêteurs'; msg('📤 Boîte noire envoyée : les enquêteurs vont l’analyser et rendre un rapport (tu seras prévenu).');
-  } catch(e){ b.disabled = false; b.textContent = '📤 Réessayer l’envoi'; msg('Envoi impossible : ' + e.message); }
+    b.textContent = ask ? '✓ Envoyée + demande de lecture' : '✓ Envoyée aux enquêteurs'; o.style.display = 'none';
+    msg(ask ? '🙋 Boîte noire envoyée avec ta demande de lecture : quand un enquêteur l’accepte, tu pourras écouter ton CVR et voir ton FDR (onglet 🔔 Enquêteurs).' : '📤 Boîte noire envoyée : les enquêteurs vont l’analyser et rendre un rapport (tu seras prévenu).');
+  } catch(e){ b.disabled = false; o.disabled = false; b.textContent = '📤 Réessayer l’envoi'; msg('Envoi impossible : ' + e.message); }
 }
-function bbReset(){ const b = $('crashSend'); if (b){ b.disabled = false; b.textContent = '📤 Envoyer la boîte noire (FDR + CVR)'; } }
+function bbReset(){ const b = $('crashSend'), a = $('crashAsk'); if (b){ b.disabled = false; b.textContent = '📤 Envoyer la boîte noire (FDR + CVR)'; } if (a){ a.disabled = false; a.style.display = ''; a.textContent = '🙋 Envoyer + demander à la lire'; } }
 
 /* ----- notifications : rapports d'enquête rendus par les enquêteurs ----- */
 const REP = { list:{}, seen: new Set(JSON.parse(localStorage.getItem('sl3d_repSeen') || '[]')), started:false };
@@ -4481,6 +4482,9 @@ async function repWatch(){
   if (REP.started) return; REP.started = true;
   try { await netInit(); } catch(e){ return; }
   NET.on('reports', v => { REP.list = v || {}; repBadge(); if ($('mRep').classList.contains('on')) renderReports(); });
+  NET.on('bbmeta', v => { const mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]'), my = {}; for (const id of mine) if (v && v[id]) my[id] = v[id];
+    for (const [id, m] of Object.entries(my)){ const was = REP.my && REP.my[id]; if (was && was.allow == null && m.allow === true) msg('🔓 Un enquêteur a accepté ta demande : tu peux lire ton CVR et ton FDR (onglet 🔔 Enquêteurs).'); if (was && was.allow == null && m.allow === false) msg('🔒 Ta demande de lecture de boîte noire a été refusée par les enquêteurs.'); }
+    REP.my = my; if ($('mRep').classList.contains('on')) renderReports(); });
 }
 function repBadge(){ const n = Object.keys(REP.list).filter(k => !REP.seen.has(k)).length, b = $('repBadge'); b.textContent = n; b.style.display = n ? 'block' : 'none';
   const mine = JSON.parse(localStorage.getItem('sl3d_myBB') || '[]'); for (const [k, r] of Object.entries(REP.list)) if (mine.includes(r.bb) && !REP.seen.has(k) && !REP['told' + k]){ REP['told' + k] = 1; msg('🔔 Le rapport d’enquête sur TON accident est publié !'); } }
@@ -4492,9 +4496,17 @@ function renderReports(open){
       <pre style="white-space:pre-wrap;font:12px/1.55 system-ui,sans-serif;max-height:55vh;overflow:auto;background:rgba(0,0,0,.25);padding:10px;border-radius:10px">${esc(r.report || '')}</pre>`;
     $('repBack').onclick = () => renderReports(); const o = $('repOpen'); if (o) o.onclick = () => open && window.open('replay.html?bb=' + encodeURIComponent(r.bb), '_blank');
     return; }
-  B.innerHTML = `<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#cfd8dc">Les enquêteurs publient ici leurs rapports sur les accidents des joueurs : lis-les pour apprendre des erreurs des autres. Tu peux écouter le CVR et rejouer le FDR de chaque accident.</p>
+  const MY = Object.values(REP.my || {}).sort((a, b) => b.when - a.when);
+  const myHtml = MY.length ? `<div style="margin-bottom:12px;padding:8px 10px;border:1px solid rgba(255,211,106,.35);border-radius:10px"><b style="font-size:12px;color:#ffd36a">📦 Mes boîtes noires envoyées</b>${MY.map(m => `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><span style="flex:1">${esc(m.plane)} · ${new Date(m.when).toLocaleString('fr-FR')}<br><span style="opacity:.7">${esc(m.status || '')}</span></span>${
+      m.allow === true ? `<button class="myRead" data-id="${m.id}" style="background:#7fe3d6;color:#062024;border:0;border-radius:8px;padding:5px 8px;font-weight:800">🎧 Lire mon CVR/FDR</button>`
+      : m.allow === false ? '<span style="color:#ff8a80">🔒 lecture refusée</span>'
+      : m.req ? '<span style="color:#ffd36a">⏳ demande en attente</span>'
+      : `<button class="myAsk" data-id="${m.id}" style="background:#ffd36a;color:#1a1000;border:0;border-radius:8px;padding:5px 8px;font-weight:800">🙋 Demander à la lire</button>`}</div>`).join('')}</div>` : '';
+  B.innerHTML = myHtml + `<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#cfd8dc">Les enquêteurs publient ici leurs rapports sur les accidents des joueurs : lis-les pour apprendre des erreurs des autres. Tu peux écouter le CVR et rejouer le FDR de chaque accident.</p>
     ${L.map(([k, r]) => `<div class="repItem" data-k="${k}" style="border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;${REP.seen.has(k) ? 'opacity:.7' : 'border-color:#7fe3d6'}">${REP.seen.has(k) ? '' : '🔵 '}<b>${esc(r.title)}</b>${mine.includes(r.bb) ? ' <span style="color:#ffb020">· ton accident</span>' : ''}<br><small style="opacity:.7">${esc(r.plane || '')} · ${new Date(r.when).toLocaleDateString('fr-FR')} · ${esc((r.report || '').replace(/\s+/g, ' ').slice(0, 120))}…</small></div>`).join('') || '<i style="opacity:.6">Aucun rapport publié pour l’instant.</i>'}`;
   B.querySelectorAll('.repItem').forEach(el => el.onclick = () => renderReports(el.dataset.k));
+  B.querySelectorAll('.myRead').forEach(el => el.onclick = () => window.open('replay.html?bb=' + encodeURIComponent(el.dataset.id), '_blank'));
+  B.querySelectorAll('.myAsk').forEach(el => el.onclick = async () => { el.disabled = true; await NET.update(`bbmeta/${el.dataset.id}`, { req: { when: Date.now(), by: MP.name || 'Pilote' } }); msg('🙋 Demande de lecture envoyée aux enquêteurs'); });
 }
 
 function updRadio(dt){
