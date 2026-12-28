@@ -41,6 +41,9 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #menuBar{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #bATC{width:auto;padding:0 12px;border-radius:17px;font-size:11px;font-weight:900;letter-spacing:1px;color:#e8f2f4}
 #bATC.emerg{background:#d22a1e;border-color:#ff8a80;animation:blink 1s steps(2) infinite}
+#gsBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:#c62828;color:#fff;font-weight:900;padding:6px 14px;border-radius:10px;letter-spacing:1px;font-size:12px}
+#clrBox{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(6,14,20,.94);border:1px solid #7fe3d6;color:#e8f2f4;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5}#clrBox button{border:0;border-radius:8px;padding:5px 9px;background:#7fe3d6;color:#062024;font-weight:800;cursor:pointer}
+.rdClr{margin-top:8px;padding:7px;border:1px solid rgba(127,227,214,.3);border-radius:9px}.rdClr input,.rdClr select{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:7px;color:#fff;padding:5px;min-width:0}
 #radar{position:fixed;inset:0;z-index:60;display:none;background:#040a0e;font-family:system-ui,sans-serif}#radar.on{display:block}
 #radarCv{position:absolute;left:0;top:0;right:330px;bottom:0;width:calc(100% - 330px);height:100%;cursor:crosshair}
 #radarSide{position:absolute;top:0;right:0;bottom:0;width:330px;background:#07131b;border-left:1px solid rgba(127,227,214,.25);padding:10px;overflow:auto;color:#e8f2f4;font-size:12px}
@@ -48,6 +51,7 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 .rdH{font-weight:900;color:#7fe3d6;letter-spacing:1px;margin-bottom:6px}.rdL{max-height:28vh;overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:8px}.rdT{padding:5px 7px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;font-family:ui-monospace,monospace;font-size:11px}.rdT.on{background:#123640}
 .rdQ{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.rdQ button{font-size:10.5px}.rdPtt{width:100%;margin-top:6px;padding:10px!important;font-weight:900;font-size:13px}.rdPtt.hot{background:#c62828!important}
 .rdLog{margin-top:8px;font-size:11px;line-height:1.45;max-height:22vh;overflow:auto}.rdLog div{border-bottom:1px solid rgba(255,255,255,.05);padding:3px 0}
+#rdZoom{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;gap:6px;align-items:center}#rdZoom button{width:46px;height:46px;border-radius:12px;border:1px solid rgba(127,227,214,.45);background:#0b1f28;color:#dff;font-size:22px;font-weight:900;cursor:pointer}#rdZl{color:#7fe3d6;font:700 12px ui-monospace,monospace;margin-left:4px}
 #radarX{position:absolute;left:12px;top:12px;z-index:2;background:#0b1f28;color:#dff;border:1px solid rgba(127,227,214,.35);border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer}
 #vjSmoke{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:15;background:radial-gradient(ellipse at 50% 40%,rgba(70,66,60,.55),rgba(25,22,20,.95));transition:opacity 1.5s}
 body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
@@ -365,7 +369,8 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
  <p id="wxSum" style="font-size:12px;color:var(--dim);margin-top:10px"></p>
 </div></div>
 <div class="modal" id="mFail"><div class="box"><h3>Pannes <button data-close>✕</button></h3><div id="failBody"></div></div></div>
-<div id="radar"><canvas id="radarCv"></canvas><div id="radarSide"></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
+<div id="gsBanner">⛔ GROUND STOP : interdiction de décoller</div><div id="clrBox"></div>
+<div id="radar"><canvas id="radarCv"></canvas><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
 <div class="modal" id="mMP"><div class="box"><h3>Multijoueur <button data-close>✕</button></h3><div id="mpBody"></div></div></div>
 <div class="modal" id="mRep"><div class="box"><h3>Enquêteurs : rapports d’accidents <button data-close>✕</button></h3><div id="repBody"></div></div></div>
 <div class="modal" id="mATC"><div class="box"><h3>Contrôle aérien <button data-close>✕</button></h3><div id="atcBody"></div></div></div>
@@ -474,6 +479,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'28/12', t:'En ligne réel : seulement les vrais joueurs et un vrai contrôleur (le trafic de l’ordinateur peut se remettre dans 🌍). Le contrôleur donne cap, altitude, vitesse et destination. Bouton ground stop (admin). Zoom sur la carte radar. Les avions écrasés disparaissent du radar.' },
   { date:'2026-12-28', title:'ATC vivant, vrais bruits de crash, alarmes refaites, nouveaux aéroports', body:"• Contrôle aérien complet : le contrôleur et les autres avions parlent en anglais à la radio. Réponds dans le panneau RADIO en haut à droite : réponses toutes faites, chat (Entrée) ou micro (touche ² ou 🎙). Collationne les clairances, sinon il te relance. Altitude non tenue, alerte altitude basse, feu vu par la tour, crash : il réagit. Tous les échanges sont notés dans la transcription du CVR et dans le replay.<br>• Plus de trafic : Capville, Les Pins, Port-Nord, Pointe-Bleue et la Baie des Sables.<br>• ATC en français par défaut (English au choix). Les autres avions peuvent déclarer PAN PAN ou MAYDAY (feu visible derrière l’avion, départs suspendus). Le contrôleur se trompe parfois : mauvais indicatif, mauvais chiffre, et même une autorisation de décoller avec un avion en courte finale… demande « Confirmez ? ». Et ça râle sur la fréquence, comme en vrai.<br>• Multijoueur en ligne (Firebase) : tout le monde est connecté automatiquement au même ciel. Choisis ton indicatif radio (UAL175, AFR1234…) dans 🌍. Carte ATC : un joueur peut devenir contrôleur et parler aux pilotes avec sa vraie voix ou la voix du navigateur (l’ATC automatique se tait alors). Le 727 a maintenant des alarmes Boeing.<br>• Multijoueur (bouton 🌍) : vole avec d’autres joueurs, vois leurs avions, entends leurs messages radio. Après un crash, bouton « 📤 Envoyer la boîte noire » aux enquêteurs (tu ne peux pas la lire toi-même). Bouton 🔔 : les rapports d’enquête publiés, avec le CVR et le FDR de chaque accident.<br>• Nouveaux avions : Airbus A320, Boeing 767, Boeing 727 et DC-10 (trois moteurs, anciennes alarmes), avec leurs vraies alarmes. Annonce « APPROACHING DECISION HEIGHT / MINIMUMS » à l’atterrissage.<br>• Nouvelles pannes : moteur qui se détache au décollage (American 191) et feu en soute et en cabine (ValuJet 592 : fumée, cris, portes bloquées, pompiers).<br>• Pistes en pente (altiport du Pic, La Clairière) et fossés après le bout de piste (Pic, Clairière, Port-Nord).<br>• Lecteur de boîte noire : bureau d’enquête avec dossiers, documents, notes horodatées et rapport.<br>• 94 avions sur la carte : trafic en croisière au-dessus de l'île et parkings pleins. Bouton 👁 du panneau RADIO : la caméra suit un avion en détresse, une épave, un chasseur ou le trafic proche. Un avion en MAYDAY peut s'écraser avant la piste (boule de feu, épave, aéroport fermé).<br>• Si tu ne réponds plus à la tour : contact radio perdu, puis suspicion de détournement… et deux chasseurs viennent t'intercepter (le leader bat des ailes à ta gauche). Réponds à la radio pour que tout rentre dans l'ordre.<br>• Nouveaux sons fabriqués par le jeu : arbres qui craquent et tombent, feuillage, tôle froissée, débris qui retombent, gerbe d'eau, béton, crépitement de la glissade.<br>• Nouveaux aéroports : Pointe-Bleue (piste sur une digue dans la mer), Baie des Sables (la piste finit sur la plage, on arrive au ras de l'eau) et l'altiport du Pic au sommet de l'île. Rampes d'approche et PAPI.<br>• Sons réels : le raclement de la carlingue quand l'avion touche sans train ou glisse, et des bruits d'impact, tirés de vrais enregistrements d'accidents.<br>• Alarmes refaites (enveloppes GPWS réelles, priorités, plus d'alarmes pendant la glissade) et annonces 500, 400, 300, 200, 100… même en urgence.<br>• Crashs plus réalistes : fuselage écrasé, moteurs arrachés, tonneaux, morceaux qui se retournent, feu au sol, champignon de feu, gerbe d'eau. Survivants calculés d'après la vitesse au moment du choc." },
   { date:'2026-12-28', title:'Tes propres touches, axes du joystick et départ libre', body:"• Touches du clavier : ouvre l'aide (H) et clique sur Changer, puis appuie sur la touche voulue (+ pour en ajouter une deuxième). Bouton pour remettre les touches d'origine.<br>• Joystick et manette : dans Options, choisis l'axe du roulis, du tangage, du palonnier et des gaz (ou clique Détecter et bouge l'axe), avec « inverser » pour chacun. Les boutons se règlent comme avant (Évacuation et END CVR ajoutés).<br>• Départ libre : sur la carte de départ, coche « Départ libre », clique où tu veux, choisis l'altitude (500 à 60 000 ft) et le cap.<br>• L'air se raréfie correctement au-dessus de 36 000 ft : très haut, l'avion vole lentement et décroche facilement." },
   { date:'2026-12-28', title:'Manettes Bluetooth et vibreur de décrochage', body:"• Manettes de console (Xbox, PlayStation, Switch Pro, 8BitDo…) en Bluetooth ou USB reconnues toutes seules : stick gauche = manche, stick droit = palonnier, RT/LT = gaz (plus on appuie, plus ça va vite), croix = regarder autour, A freins, B train, X aérofreins, Y caméra, LB/RB volets, Select pilote auto, Start pause.<br>• Chaque manette garde ses propres réglages (le T.Flight et la manette Bluetooth ne se mélangent plus).<br>• La manette vibre quand l'avion décroche (vibreur de manche), et aux chocs et crashs. Réglage et bouton Tester dans Options." },
@@ -2814,12 +2820,16 @@ $('bRep').onclick = () => { repWatch(); renderReports(); openModal('mRep'); };
 $('crashSend').onclick = () => sendBlackBox();
 $('radarX').onclick = () => radarClose();
 { const cv = $('radarCv');
-  cv.addEventListener('wheel', e => { e.preventDefault(); RADAR.zoom = clamp(RADAR.zoom*(e.deltaY < 0 ? 1.2 : 1/1.2), .4, 30); }, { passive:false });
-  cv.addEventListener('pointerdown', e => { RADAR.drag = { x:e.clientX, y:e.clientY, cx:RADAR.cx, cz:RADAR.cz, moved:false }; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); RADAR.zoom = clamp(RADAR.zoom*(e.deltaY < 0 ? 1.2 : 1/1.2), .4, 40); }, { passive:false });
+  cv.style.touchAction = 'none'; const pts = new Map();
+  document.querySelectorAll('#rdZoom [data-z]').forEach(b => b.onclick = () => { const z = b.dataset.z; if (z === 'c'){ RADAR.zoom = 1; RADAR.cx = 0; RADAR.cz = 0; } else RADAR.zoom = clamp(RADAR.zoom*(+z), .4, 40); });
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (pts.size === 2){ const [a, b] = [...pts.values()]; RADAR.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: RADAR.zoom }; RADAR.drag = null; return; } RADAR.drag = { x:e.clientX, y:e.clientY, cx:RADAR.cx, cz:RADAR.cz, moved:false }; });
+  cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (RADAR.pinch && pts.size === 2){ const [a, b] = [...pts.values()]; RADAR.zoom = clamp(RADAR.pinch.z*Math.hypot(a.x - b.x, a.y - b.y)/Math.max(10, RADAR.pinch.d), .4, 40); } });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) RADAR.pinch = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointermove', e => { const d = RADAR.drag; if (!d) return; const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom; if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true; RADAR.cx = d.cx - (e.clientX - d.x)/px; RADAR.cz = d.cz - (e.clientY - d.y)/px; });
   cv.addEventListener('pointerup', e => { const d = RADAR.drag; RADAR.drag = null; if (d && d.moved) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     let best = null, bd = 25; for (const t of Object.values(RADAR.lastT || {})){ const dd = Math.hypot(t.sx - mx, t.sz - my); if (dd < bd){ bd = dd; best = t; } } RADAR.sel = best ? best.id : null; renderRadarSide(); }); }
-setInterval(() => { if (RADAR.on) renderRadarSide(); }, 2500);
+setInterval(() => { if (RADAR.on && !$('radarSide').contains(document.activeElement)) renderRadarSide(); }, 2500);
 setTimeout(() => repWatch(), 4000);
 setTimeout(() => { if (!MP.on) mpJoin(); }, 6000);   // tout le monde est connecté au même ciel automatiquement
 $('hardover').onclick = () => { if (F.crashed) return; F.hardover = !F.hardover; F.hardT = 0; $('hardover').classList.toggle('on', F.hardover); sfx.tone(140,.12,'square',.3); };
@@ -3635,6 +3645,7 @@ function nearestTraffic(){
 }
 async function initTraffic(){
   if (npcReady) return; npcReady = true;
+  if (!AI_ON) return;   // mode en ligne réel : pas d'avions de l'ordinateur
   const t737 = await npcType(PLANES[0]), tdc9 = await npcType(PLANES[1]);
   const R = (code, name) => RUNWAYS.find(r => r.ap.code===code && (r.n1===name || r.n2===name));
   const fromN1 = (r, name) => r.n1 === name;
@@ -3780,7 +3791,7 @@ function frSpeak(t){
 }
 // kind : 'atc' (contrôleur qui nous parle), 'traffic' (autres avions et leurs échanges), 'pilot' (nous)
 function radioTx(who, en, fr, kind = 'atc', then, audio, human){
-  if (MP.humanAtc && kind === 'atc' && !human) return;   // un vrai contrôleur est en ligne : l'ATC automatique se tait
+  if ((MP.humanAtc || !AI_ON) && (kind === 'atc' || kind === 'traffic') && !human) return;   // seulement les vrais joueurs et le vrai contrôleur (sauf si l'ATC de l'ordinateur est activé)
   if (kind === 'traffic' && !RADIO.chain && (RADIO.q.length > 2 || !RADIO.traffic)) return;   // fréquence chargée : on saute le bavardage des autres
   const it = { who, en, fr, kind, then, audio }; if (RADIO.chain) RADIO.q.splice(RADIO.chainAt++, 0, it); else RADIO.q.push(it); radioNext();
 }
@@ -3835,7 +3846,7 @@ function normTx(t){
 function pilotSay(text, viaMic, audio){
   text = String(text || '').trim(); if (!text) return;
   unlockAudio(); if (MP.on) NET.push(`rooms/${MP.room}/radio`, { u: NET.uid, n: MP.name, cs: CALLSIGN, txt: text, audio: audio || null, t: Date.now() });
-  if (MP.humanAtc) { radioTx(CALLSIGN + (viaMic ? ' 🎙' : ''), text, '', 'pilot'); return; }
+  if (MP.humanAtc || !AI_ON) { radioTx(CALLSIGN + (viaMic ? ' 🎙' : ''), text, '', 'pilot'); return; }
   radioTx(CALLSIGN + (viaMic ? ' 🎙' : ''), text, '', 'pilot', () => setTimeout(() => atcHear(text), 900 + Math.random()*1300));
 }
 const has = (s, re) => re.test(s);
@@ -4238,6 +4249,7 @@ async function mpJoin(){
   NET.onAdd(`rooms/${MP.room}/radio`, (k, m) => { if (!MP.on || !m || !m.txt || m.u === NET.uid || m.t < MP.joinT - 2000) return;
     if (RADAR.on){ RADAR.log.push({ who: m.role === 'atc' ? m.n + ' (ATC)' : (m.cs || m.n), txt: m.txt }); renderRadarSide(); }
     if (m.role === 'atc') radioTx(`${m.n} (ATC)`, m.txt, '', 'atc', null, m.audio, true); else radioTx(`${m.cs || m.n}`, m.txt, '', 'traffic', null, m.audio, true); }, 5);
+  NET.on(`rooms/${MP.room}/ctl`, groundStopRecv); NET.onAdd(`rooms/${MP.room}/clr`, clrRecv, 3);
   msg(`🌍 Tu es en ligne dans le salon « ${MP.room} » (${NET.kind === 'firebase' ? 'Firebase' : 'mode local, même navigateur'})`); $('bMP').classList.add('hot'); renderMP();
 }
 function mpLeave(){ if (!MP.on) return; NET.remove(`rooms/${MP.room}/p/${NET.uid}`); MP.on = false; for (const [, r] of MP.remote){ scene.remove(r.obj); } MP.remote.clear(); $('bMP').classList.remove('hot'); renderMP(); msg('Multijoueur : déconnecté'); }
@@ -4267,6 +4279,7 @@ async function mpSync(){
 function updMP(dt){
   if (!MP.on) return;
   MP.sendT -= dt; if (MP.sendT <= 0){ MP.sendT = .2; mpSend(); }
+  groundStopStep();
   const now = Date.now();
   for (const R of MP.remote.values()){ const s = R.s; if (!s) continue; const k = Math.min(2, (now - s.t)/1000);   // on prolonge le mouvement entre deux messages
     const want = new THREE.Vector3(s.x + s.vx*k, s.y + s.vy*k, s.z + s.vz*k); R.obj.position.lerp(want, Math.min(1, dt*8));
@@ -4282,37 +4295,39 @@ function renderMP(){
   B.innerHTML = `<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#cfd8dc">Vole avec les autres joueurs sur la même île : chacun voit les avions des autres (avec leur indicatif), entend leurs messages radio, et peut les percuter… Un joueur peut aussi devenir contrôleur avec la carte ATC. Le serveur est ${FB_CONFIG ? '<b>Firebase</b>' : '<b>pas encore configuré</b> : en attendant, le mode local relie seulement les onglets de ce navigateur'}.</p>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px">Ton nom<input id="mpName" value="${esc(MP.name)}" maxlength="20" style="width:100%"></label><label style="font-size:12px">Ton indicatif radio (ex. UAL175, AFR1234)<input id="mpCall" value="${esc(CALLSIGN)}" maxlength="14" style="width:100%"></label></div>
    <div class="atcBtns" style="margin-top:10px">${MP.on ? '<button id="mpSave">Enregistrer nom et indicatif</button><button id="mpLeave">Se déconnecter</button>' : '<button id="mpJoin">Se connecter</button>'}<button id="mpRadar">🎧 Devenir contrôleur (carte ATC)</button></div>
-   <div style="font-size:11px;opacity:.65;margin-top:6px">Tout le monde est connecté automatiquement au même ciel.</div>
+   <div style="font-size:11px;opacity:.65;margin-top:6px">Tout le monde est connecté automatiquement au même ciel. Par défaut il n’y a que les vrais joueurs et un vrai contrôleur.</div>
+   <label style="font-size:12px;display:block;margin-top:8px"><input type="checkbox" id="mpAi" ${AI_ON ? 'checked' : ''}> Ajouter le trafic et l’ATC de l’ordinateur (pour jouer seul) — recharge la page</label>
    <h4 style="margin:14px 0 6px">En ligne (${L.length})</h4><div style="font-size:12px;line-height:1.6">${L.map(([u, s]) => `${u === (NET && NET.uid) ? '🟢 <b>toi</b>' : '👤'} ${esc(s.n)} · ${esc((PLANES.find(p => p.id === s.pl) || {}).short || s.pl)} · ${s.kt} kt · ${Math.round(s.y/.3048)} ft${s.c ? ' · 💥 crash' : ''}`).join('<br>') || '<i style="opacity:.6">Personne pour l’instant.</i>'}</div>`;
   const j = $('mpJoin'); if (j) j.onclick = () => mpJoin(); const l = $('mpLeave'); if (l) l.onclick = () => mpLeave();
   const sv = $('mpSave'); if (sv) sv.onclick = () => { MP.name = ($('mpName').value || MP.name).trim().slice(0, 20); localStorage.setItem('sl3d_mpName', MP.name); setCallsign($('mpCall').value); mpSend(true); msg('Indicatif : ' + CALLSIGN); renderMP(); };
   $('mpRadar').onclick = () => { closeModals(); radarOpen(); };
+  $('mpAi').onchange = e => { localStorage.setItem('sl3d_ai', e.target.checked ? 'oui' : 'non'); if (confirm('Recharger le jeu maintenant pour appliquer ?')) location.reload(); };
 }
 
 /* ===================== CONTRÔLEUR HUMAIN : écran radar, voix enregistrée ou voix du navigateur ===================== */
 const RADAR = { on:false, zoom:1, cx:0, cz:0, sel:null, img:null, log:[], drag:null };
 function radarMapImg(){
   if (RADAR.img) return RADAR.img;
-  const N = 220, S = 34000, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N);
+  const N = 480, S = 34000, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const x = -S/2 + (i + .5)*S/N, z = -S/2 + (j + .5)*S/N, h = terrainH(x, z), k = (j*N + i)*4;
     const c = h < 0 ? [8, 22, 34] : h < 40 ? [22, 52, 38] : h < 200 ? [34, 66, 44] : h < 500 ? [58, 70, 52] : [96, 94, 84]; im.data.set([...c, 255], k); }
   g.putImageData(im, 0, 0); RADAR.img = { cv, S }; return RADAR.img;
 }
 function radarOpen(){
   RADAR.on = true; $('radar').classList.add('on'); radarMapImg(); RADAR.cx = F.pos.x; RADAR.cz = F.pos.z;
-  if (MP.on) mpSend(true); renderRadarSide(); msg('🎧 Tu es contrôleur : les pilotes en ligne t’entendent. L’ATC automatique se tait pour eux.');
+  if (MP.on) mpSend(true); renderRadarSide(); msg('🎧 Tu es contrôleur : clique sur un avion pour lui donner un cap, une altitude, une vitesse ou une destination.');
 }
 function radarClose(){ RADAR.on = false; $('radar').classList.remove('on'); if (MP.on) mpSend(true); }
 function radarTargets(){
   const T = [];
-  for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc') continue; T.push({ id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true }); }
-  if (!RADAR.hideNpc) for (const n of NPCS) if (n.obj.visible && n.mode !== 'parked') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: Math.round(n.obj.position.y/.3048), kt: Math.round((n.v || 0)*1.944), hdg: hdgOfQ(n.obj.quaternion), human:false, em: n.emerg });
-  if (!MP.on || !RADAR.on) T.push({ id:'me', call: CALLSIGN, x: F.pos.x, z: F.pos.z, alt: altNow(), kt: Math.round(F.ias), hdg: hdgNow(), human:true });
+  for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc' || s.c || !R.obj.visible) continue; T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true }); }
+  if (!RADAR.hideNpc) for (const n of NPCS) if (n.obj.visible && n.mode !== 'parked' && n.state !== 'crashed' && n.state !== 'gone') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: Math.round(n.obj.position.y/.3048), kt: Math.round((n.v || 0)*1.944), hdg: hdgOfQ(n.obj.quaternion), human:false, em: n.emerg });
+  if ((!MP.on || !RADAR.on) && !F.crashed) T.push({ id:'me', call: CALLSIGN, x: F.pos.x, z: F.pos.z, alt: altNow(), kt: Math.round(F.ias), hdg: hdgNow(), human:true });
   return T;
 }
 const hdgOfQ = q => ((Math.round(-new THREE.Euler().setFromQuaternion(q, 'YXZ').y/D2R) % 360) + 360) % 360;
 function drawRadar(){
-  if (!RADAR.on) return; const cv = $('radarCv'), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+  if (!RADAR.on) return; $('rdZl').textContent = '×' + (RADAR.zoom < 10 ? RADAR.zoom.toFixed(1) : Math.round(RADAR.zoom)); const cv = $('radarCv'), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
   const g = cv.getContext('2d'), M = radarMapImg(), px = Math.min(W, H)/34000*RADAR.zoom, sx = x => W/2 + (x - RADAR.cx)*px, sz = z => H/2 + (z - RADAR.cz)*px;
   g.fillStyle = 'rgb(6,16,25)'; g.fillRect(0, 0, W, H); g.globalAlpha = .75; g.imageSmoothingEnabled = true; g.drawImage(M.cv, sx(-M.S/2), sz(-M.S/2), M.S*px, M.S*px); g.globalAlpha = 1;
   // cercles de distance (5 NM) autour de l'aéroport le plus proche du centre
@@ -4339,7 +4354,9 @@ function renderRadarSide(){
     [`Climb FL100`, `${cs}, climb and maintain flight level 100.`], [`Descend 3000`, `${cs}, descend and maintain 3000 feet.`], [`Heading 090`, `${cs}, fly heading 090.`], [`Go around`, `${cs}, go around, go around.`], [`Hold position`, `${cs}, hold position.`], [`Radar contact`, `${cs}, radar contact.`] ]) : [];
   $('radarSide').innerHTML = `<div class="rdH">🎧 CONTRÔLEUR · ${esc(MP.name || 'ATC')} · ${MP.on ? 'en ligne (' + Object.keys(MP.list || {}).length + ')' : 'hors ligne'}</div>
     <div class="rdL">${T.filter(t => t.id !== 'me').map(t => `<div class="rdT ${t.id === RADAR.sel ? 'on' : ''}" data-id="${esc(t.id)}"><b style="color:${t.em ? '#ff5a4f' : t.human ? '#7fe3d6' : '#ffd36a'}">${esc(t.call)}</b> ${t.human ? '👤' : ''} ${String(Math.round(t.alt/100)).padStart(3, '0')} · ${t.kt} kt · ${String(t.hdg).padStart(3, '0')}°</div>`).join('') || '<i style="opacity:.6">Aucun avion.</i>'}</div>
-    <label style="font-size:11px;display:block;margin:6px 0"><input type="checkbox" id="rdNpc" ${RADAR.hideNpc ? '' : 'checked'}> montrer le trafic de l’ordinateur</label>
+    ${AI_ON ? `<label style="font-size:11px;display:block;margin:6px 0"><input type="checkbox" id="rdNpc" ${RADAR.hideNpc ? '' : 'checked'}> montrer le trafic de l’ordinateur</label>` : ''}
+    ${sel && sel.uid ? `<div class="rdClr"><b>Consigne pour ${esc(sel.call)}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="rdH" type="number" min="1" max="360" placeholder="Cap (°)"><input id="rdA" type="number" min="0" max="45000" step="500" placeholder="Altitude (ft)"><input id="rdS" type="number" min="100" max="400" step="10" placeholder="Vitesse (kt)"><select id="rdD"><option value="">Destination…</option>${AIRPORTS.map(a => `<option value="${a.code}">${a.code} · ${esc(apEn(a))}</option>`).join('')}</select></div><button id="rdClrGo" style="width:100%;margin-top:4px">📋 Envoyer la consigne (radio + écran du pilote)</button></div>` : ''}
+    ${IS_ADMIN ? `<button id="rdGs" style="width:100%;margin-top:6px;${MP.groundStop ? 'background:#c62828' : ''}">${MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer tout le monde au sol (ground stop)'}</button>` : ''}
     <div class="rdQ">${Q.map((q, i) => `<button data-q="${i}">${esc(q[0])}</button>`).join('')}</div>
     <div style="display:flex;gap:4px;margin-top:6px"><input id="rdIn" placeholder="${sel ? esc(cs) + ', …' : 'Message à tous'}" style="flex:1;min-width:0"><button id="rdSend">➤</button></div>
     <button id="rdPtt" class="rdPtt">🎙 Maintenir pour parler (ta voix)</button>
@@ -4347,7 +4364,10 @@ function renderRadarSide(){
     <div class="rdLog">${RADAR.log.slice(-12).reverse().map(m => `<div><b>${esc(m.who)}</b> ${esc(m.txt)}</div>`).join('')}</div>`;
   $('radarSide').querySelectorAll('.rdT').forEach(el => el.onclick = () => { RADAR.sel = el.dataset.id; const t = radarTargets().find(t => t.id === RADAR.sel); if (t){ RADAR.cx = t.x; RADAR.cz = t.z; } renderRadarSide(); });
   $('radarSide').querySelectorAll('[data-q]').forEach(b => b.onclick = () => atcSend(Q[+b.dataset.q][1]));
-  $('rdNpc').onchange = e => { RADAR.hideNpc = !e.target.checked; renderRadarSide(); };
+  const rn = $('rdNpc'); if (rn) rn.onchange = e => { RADAR.hideNpc = !e.target.checked; renderRadarSide(); };
+  const cg = $('rdClrGo'); if (cg) cg.onclick = () => clrSend(sel);
+  const gb = $('rdGs'); if (gb) gb.onclick = () => groundStopSet(!MP.groundStop);
+  $('radarSide').querySelectorAll('.rdClr input,.rdClr select').forEach(i => i.onkeydown = e => e.stopPropagation());
   const inp = $('rdIn'); inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('rdSend').click(); };
   $('rdSend').onclick = () => { const t = inp.value.trim(); if (!t) return; atcSend(sel && !t.toLowerCase().startsWith(cs.toLowerCase()) ? `${cs}, ${t}` : t); inp.value = ''; };
   const ptt = $('rdPtt'); ptt.onpointerdown = () => voiceRecStart(); ptt.onpointerup = ptt.onpointerleave = () => voiceRecStop(clip => atcSend('(message vocal)', clip));
@@ -4377,6 +4397,42 @@ function playClip(b64, done){
     if (AC){ try { const src = AC.createMediaElementSource(a), f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .7; src.connect(f).connect(master); } catch(e){} }   // filtre radio, et passage dans le bus du CVR
     a.onended = done; a.onerror = done; a.play().catch(done);
   } catch(e){ done(); }
+}
+
+
+/* ----- mode « en ligne réel » : seulement les vrais joueurs et un contrôleur humain (par défaut) ----- */
+const AI_ON = localStorage.getItem('sl3d_ai') === 'oui';
+/* ----- consignes du contrôleur à un pilote : cap, altitude, vitesse, destination (affichées et applicables au pilote auto) ----- */
+function clrSend(t){
+  const h = +$('rdH').value, a = +$('rdA').value, sp = +$('rdS').value, d = $('rdD').value, fr = RADIO.lang === 'fr', parts = [];
+  if (h) parts.push(fr ? `cap ${String(h).padStart(3, '0')}` : `fly heading ${String(h).padStart(3, '0')}`);
+  if (a) parts.push(fr ? (a >= 18000 ? `montez niveau ${Math.round(a/100)}` : `altitude ${a} pieds`) : (a >= 18000 ? `maintain flight level ${Math.round(a/100)}` : `maintain ${a} feet`));
+  if (sp) parts.push(fr ? `vitesse ${sp} nœuds` : `speed ${sp} knots`);
+  if (d) parts.push(fr ? `direct ${d}, prévoyez l'atterrissage` : `proceed direct ${d}, expect landing`);
+  if (!parts.length) return msg('Choisis au moins un cap, une altitude, une vitesse ou une destination');
+  atcSend(`${t.call}, ${parts.join(', ')}.`);
+  if (MP.on && t.uid) NET.push(`rooms/${MP.room}/clr`, { to: t.uid, hdg: h || null, alt: a || null, spd: sp || null, dest: d || null, by: MP.name || 'ATC', t: Date.now() });
+}
+function clrRecv(k, c){
+  if (!c || c.to !== NET.uid || Date.now() - c.t > 60000) return;
+  MP.clr = c; const box = $('clrBox');
+  box.innerHTML = `<b>📋 CONSIGNE ATC</b> <span style="opacity:.7">(${esc(c.by)})</span><br>${c.hdg ? `CAP <b>${String(c.hdg).padStart(3, '0')}°</b> ` : ''}${c.alt ? `ALT <b>${c.alt} ft</b> ` : ''}${c.spd ? `VIT <b>${c.spd} kt</b> ` : ''}${c.dest ? `→ <b>${esc(c.dest)}</b>` : ''}
+    <div style="margin-top:5px;display:flex;gap:4px"><button id="clrAp">Mettre dans le pilote auto</button><button id="clrX">OK</button></div>`;
+  box.style.display = 'block';
+  $('clrX').onclick = () => box.style.display = 'none';
+  $('clrAp').onclick = () => { if (c.hdg) AP.hdg = c.hdg; if (c.alt) AP.alt = c.alt; if (c.spd) AP.spd = c.spd;
+    if (c.dest){ const ap = AIRPORTS.find(a => a.code === c.dest); if (ap) AP.nav = ap; }
+    if (!AP.on && typeof apEngage === 'function') apEngage(); if (!AP.at){ AP.at = true; } apSync(); box.style.display = 'none'; msg('Consigne ATC mise dans le pilote automatique'); };
+}
+/* ----- interdiction de décoller pour tout le monde (bouton de l'administrateur) ----- */
+const IS_ADMIN = (() => { if (/[?&]admin=1/.test(location.search)) localStorage.setItem('sl3d_admin', '1'); return localStorage.getItem('sl3d_admin') === '1'; })();
+function groundStopSet(on){ if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.set(`rooms/${MP.room}/ctl`, { gs: !!on, by: MP.name || 'Admin', t: Date.now() });
+  atcSend(RADIO.lang === 'fr' ? (on ? 'À toutes les stations : GROUND STOP. Interdiction de décoller. Les avions en vol, posez-vous au plus proche.' : 'À toutes les stations : fin du ground stop, les départs reprennent.') : (on ? 'All stations, ground stop. No departures. Airborne traffic, land at the nearest airport.' : 'All stations, ground stop cancelled, departures resume.')); }
+function groundStopRecv(v){ const on = !!(v && v.gs); if (on === !!MP.groundStop) return; MP.groundStop = on;
+  msg(on ? `⛔ GROUND STOP décidé par ${v.by} : interdiction de décoller${F.onGround ? '' : ', pose-toi au plus proche'}.` : '✅ Fin du ground stop : tu peux décoller.'); $('gsBanner').style.display = on ? 'block' : 'none'; }
+function groundStopStep(){
+  if (!MP.groundStop) return;
+  if (F.onGround && !F.crashed){ for (const e of F.eng) e.lever = Math.min(e.lever, .12); }   // moteurs bloqués au ralenti au sol : personne ne décolle
 }
 
 /* ----- envoyer la boîte noire aux enquêteurs (sans pouvoir la lire soi-même) ----- */
@@ -4512,7 +4568,7 @@ function pttStart(){
   const r = new SRc(); r.lang = RADIO.lang === 'fr' ? 'fr-FR' : 'en-US'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; RADIO.rec = r; RADIO.recTxt = '';
   r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) RADIO.recTxt += ' ' + e.results[i][0].transcript; };
   r.onend = () => { RADIO.rec = null; $('atcMic').classList.remove('hot'); $('pttDot').style.display = 'none'; const t = RADIO.recTxt.trim();
-    voiceRecStop(clip => { if (t){ RADIO.used = true; pilotSay(t, true, MP.on ? clip : null); } else if (clip && MP.on && MP.humanAtc) pilotSay('(message vocal)', true, clip); else msg('Micro radio : je n’ai rien entendu'); });
+    voiceRecStop(clip => { if (t){ RADIO.used = true; pilotSay(t, true, MP.on ? clip : null); } else if (clip && MP.on && (MP.humanAtc || !AI_ON)) pilotSay('(message vocal)', true, clip); else msg('Micro radio : je n’ai rien entendu'); });
     if (hadCvr || CVR.mic) setTimeout(cvrSpeechStart, 400); };
   r.onerror = e => { if (/not-allowed/.test(e.error)) msg('Micro refusé par le navigateur : autorise le micro pour parler à l’ATC'); };
   if (MP.on) voiceRecStart();
