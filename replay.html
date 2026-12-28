@@ -731,8 +731,12 @@ async function renderBB(){
     const arr = Object.values(v || {}).sort((a, b) => b.when - a.when);
     L.innerHTML = arr.length ? arr.map(b => `<div class="case" style="cursor:default"><span class="st" style="background:${b.status === 'rapport rendu' ? '#1d5c3a' : b.status === 'reçue' ? '#5c1d1d' : '#5c4a1d'}">${escH(b.status)}</span><b>${escH(b.plane)} · ${escH(b.pilot)}</b>
       <small>${new Date(b.when).toLocaleString('fr-FR')} · ${escH(b.place || '')}<br>${escH(b.why || '')}<br>${Math.round(b.size/1024)} Ko</small>
-      ${b.dev === DEV_ID ? '<small style="color:#ffb020;margin-top:6px">C’est ton propre vol : tu ne peux pas l’ouvrir, attends le rapport.</small>' : `<button class="btn" data-bb="${b.id}" style="margin-top:8px;padding:6px 10px">Ouvrir l’enquête</button>`}<button class="del" data-bbdel="${b.id}">🗑 Supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune boîte noire reçue.</div>';
+      ${b.req && b.allow == null && b.dev !== DEV_ID ? `<div style="margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(255,211,106,.12);border:1px solid rgba(255,211,106,.4);font-size:12px">🙋 <b>${escH(b.req.by || b.pilot)}</b> demande à lire son CVR et son FDR<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" data-allow="${b.id}" style="padding:5px 9px">✅ Accepter</button><button class="btn2" data-deny="${b.id}" style="padding:5px 9px">❌ Refuser</button></div></div>` : ''}
+      ${b.allow === true ? '<small style="color:#7fe3d6;margin-top:4px">🔓 Le pilote peut lire sa boîte noire</small>' : b.allow === false ? '<small style="color:#ff8a80;margin-top:4px">🔒 Lecture refusée au pilote</small>' : ''}
+      ${b.dev === DEV_ID ? (b.allow === true ? `<a class="btn" href="replay.html?bb=${b.id}" style="margin-top:8px;padding:6px 10px;text-decoration:none">🎧 Lire mon CVR/FDR</a>` : '<small style="color:#ffb020;margin-top:6px">C’est ton propre vol : tu ne peux pas l’ouvrir, attends le rapport.</small>') : `<button class="btn" data-bb="${b.id}" style="margin-top:8px;padding:6px 10px">Ouvrir l’enquête</button>`}<button class="del" data-bbdel="${b.id}">🗑 Supprimer</button></div>`).join('') : '<div style="color:var(--dim)">Aucune boîte noire reçue.</div>';
     L.querySelectorAll('[data-bb]').forEach(btn => btn.onclick = () => openBB(btn.dataset.bb, btn));
+    L.querySelectorAll('[data-allow]').forEach(btn => btn.onclick = () => NET.update(`bbmeta/${btn.dataset.allow}`, { allow: true, allowBy: localStorage.getItem('sl3d_invName') || 'Enquêteur', allowWhen: Date.now() }));
+    L.querySelectorAll('[data-deny]').forEach(btn => btn.onclick = () => { if (confirm('Refuser la lecture à ce pilote ?')) NET.update(`bbmeta/${btn.dataset.deny}`, { allow: false, allowBy: localStorage.getItem('sl3d_invName') || 'Enquêteur', allowWhen: Date.now() }); });
     L.querySelectorAll('[data-bbdel]').forEach(btn => btn.onclick = async () => { const id = btn.dataset.bbdel;
       if (!confirm('Supprimer cette boîte noire du serveur, pour tout le monde ? (le FDR et le CVR seront effacés)')) return;
       btn.disabled = true; btn.textContent = 'Suppression…';
@@ -764,7 +768,7 @@ async function initReplay(){
   if (bb){
     $('cases').style.display = 'none'; $('load').style.display = 'flex'; $('caseHead').style.display = 'block'; $('caseHead').textContent = 'Chargement de la boîte noire partagée…';
     try { await netInit(); const meta = await NET.get(`bbmeta/${bb}`); if (!meta) throw new Error('Boîte noire introuvable');
-      const reps = Object.values((await NET.get('reports')) || {}); if (meta.dev === DEV_ID && !reps.some(r => r.bb === bb)) throw new Error('C’est ton propre vol : attends que les enquêteurs rendent leur rapport.');
+      const reps = Object.values((await NET.get('reports')) || {}); if (meta.dev === DEV_ID && !reps.some(r => r.bb === bb) && meta.allow !== true) throw new Error(meta.req && meta.allow == null ? 'Ta demande de lecture est en attente : un enquêteur doit l’accepter.' : 'C’est ton propre vol : attends que les enquêteurs rendent leur rapport.');
       $('caseHead').innerHTML = `🎧 Boîte noire : ${escH(meta.plane)} de ${escH(meta.pilot)} (lecture seule)`;
       await tryLoad(await netGetBig(`bb/${bb}`, meta.n), true);
     } catch(e){ $('caseHead').innerHTML = '⚠️ ' + escH(e.message) + ' · <a href="replay.html" style="color:var(--acc)">bureau d’enquête</a>'; }
