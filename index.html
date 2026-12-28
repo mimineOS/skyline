@@ -893,11 +893,11 @@ function glowTex(){ if (glowTex.t) return glowTex.t; const cv = document.createE
 {
   const g = new THREE.SphereGeometry(110000, 32, 16);
   const m = new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false, fog:false, vertexShader:`varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-   uniforms:{ uSun:{ value:new THREE.Vector3(0,1,0) }, uDay:{ value:1 }, uOvc:{ value:0 }, uGray:{ value:new THREE.Color(.6,.62,.65) } },
-   fragmentShader:`varying vec3 vP; uniform vec3 uSun; uniform float uDay; uniform float uOvc; uniform vec3 uGray;
+   uniforms:{ uSun:{ value:new THREE.Vector3(0,1,0) }, uDay:{ value:1 }, uOvc:{ value:0 }, uGray:{ value:new THREE.Color(.6,.62,.65) }, uAlt:{ value:0 }, uDip:{ value:0 } },
+   fragmentShader:`varying vec3 vP; uniform vec3 uSun; uniform float uDay; uniform float uOvc; uniform vec3 uGray; uniform float uAlt; uniform float uDip;
     float hs(vec3 q){ return fract(sin(dot(q, vec3(12.9898,78.233,37.719)))*43758.5453); }
-    void main(){ float h = vP.y, sd = dot(vP, uSun), se = uSun.y;
-      vec3 topD = vec3(.20,.45,.80), horD = vec3(.80,.85,.90), topN = vec3(.006,.012,.035), horN = vec3(.03,.05,.09);
+    void main(){ float h = vP.y + uDip, sd = dot(vP, uSun), se = uSun.y;
+      vec3 topD = mix(vec3(.20,.45,.80), vec3(.03,.11,.34), uAlt), horD = mix(vec3(.80,.85,.90), vec3(.72,.82,.95), uAlt), topN = vec3(.006,.012,.035), horN = vec3(.03,.05,.09);
       vec3 top = mix(topN, topD, uDay), hor = mix(horN, horD, uDay);
       float dusk = clamp(1. - abs(se)*5., 0., 1.);                                   // lever / coucher : horizon orangé côté soleil
       hor = mix(hor, vec3(1.,.55,.28), dusk*pow(max(sd, 0.), 2.)*.85); hor = mix(hor, vec3(.55,.35,.45), dusk*.35);
@@ -940,8 +940,12 @@ let terrainMesh;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col,3)); g.setAttribute('aMix', new THREE.BufferAttribute(mix,3)); g.computeVertexNormals();
   terrainMesh = new THREE.Mesh(g, terrainMaterial()); terrainMesh.renderOrder = -.9; scene.add(terrainMesh);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(400000,400000), new THREE.MeshStandardMaterial({color:0x1f5f86, roughness:.3, metalness:.2}));
-  sea.rotation.x=-Math.PI/2; sea.position.y=0; scene.add(sea);
+  const seaG = (() => { const cx = (MAP.X0+MAP.X1)/2, cz = (MAP.Z0+MAP.Z1)/2, R0 = Math.hypot(MAP.X1-MAP.X0, MAP.Z1-MAP.Z0)/2 + 2000, RE = 6.371e6, SEG = 96, radii = [0];
+    for (let r = 2000; r < 700000; r *= 1.12) radii.push(r); radii.push(700000);
+    const P = [], I = []; for (const r of radii) for (let k = 0; k <= SEG; k++){ const a = k/SEG*Math.PI*2, d = Math.max(0, r - R0); P.push(cx + Math.cos(a)*r, -d*d/(2*RE), cz + Math.sin(a)*r); }
+    for (let i = 0; i < radii.length - 1; i++) for (let k = 0; k < SEG; k++){ const a = i*(SEG+1) + k, b = a + SEG + 1; I.push(a, a+1, b, a+1, b+1, b); }
+    const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g2.setIndex(I); g2.computeVertexNormals(); return g2; })();
+  const sea = new THREE.Mesh(seaG, new THREE.MeshStandardMaterial({color:0x1f5f86, roughness:.3, metalness:.2})); sea.position.y = 0; scene.add(sea);
 }
 // ---- pistes ----
 function runwayTex(len, w, n1, n2){
@@ -3809,6 +3813,15 @@ function updRain(dt){
   if (START.scenario !== 'cfit'){ scene.fog.near = WX.rain === 2 || snow ? 500 : 2500; scene.fog.far = WX.rain === 2 ? 9000 : snow ? 7000 : 25000; }
   renderer.toneMappingExposure *= WX.rain === 2 ? .78 : snow ? 1.02 : .9;
 }
+// en altitude on voit beaucoup plus loin : le brouillard s'éloigne avec la hauteur (sauf scénario Yehma)
+function altFog(){
+  if (!F || START.scenario === 'cfit') return;
+  const rain = WX.rain === 2, snow = WX.rain === 3, baseN = WX.rain ? (rain || snow ? 500 : 2500) : FOG_DEF.near, baseF = WX.rain ? (rain ? 9000 : snow ? 7000 : 25000) : FOG_DEF.far;
+  const h = Math.max(0, F.pos.y - Math.max(terrainH(F.pos.x, F.pos.z), 0));
+  scene.fog.near = Math.max(baseN, h*2.5); scene.fog.far = Math.min(600000, Math.max(baseF, h*14));
+  const far = clamp(h*40, 160000, 750000); if (Math.abs(camera.far - far) > 5000){ camera.far = far; camera.updateProjectionMatrix(); }
+  if (NIGHT.sky){ NIGHT.sky.uniforms.uAlt.value = clamp((h - 3000)/14000, 0, 1); NIGHT.sky.uniforms.uDip.value = Math.min(.09, Math.sqrt(2*Math.max(0, h)/6.371e6)); }
+}
 function wxUI(){
   const dirs = ['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'];
   $('wxDirL').textContent = `${String(WX.dir).padStart(3,'0')}° (${dirs[Math.round(WX.dir/45)%8]})`; $('wxKtL').textContent = WX.kt + ' kt';
@@ -4153,7 +4166,7 @@ function loop(now){
   if (modelRoot){ blinkT += dt; const s = modelRoot.userData.strobe; s[2].visible = (blinkT%1.2) < .08; modelRoot.userData.beacon.visible = F.eng.some(e=>e.n1>5) && (blinkT%1) < .15; }
   const gh = Math.max(terrainH(F.pos.x,F.pos.z), 0); shadow.position.set(F.pos.x, gh+0.3, F.pos.z); const hs = (F.pos.y-gh); shadow.visible = !F.crashed;
   shadow.scale.set(dims.span*1.05, dims.len*1.05, 1); shadow.rotation.z = new THREE.Euler().setFromQuaternion(F.q,'YXZ').y; shadow.material.opacity = clamp(1 - hs/300, 0, 1)*.9;
-  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); CVR.paused = paused; qualStep(paused ? 0 : dt);
+  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); altFog(); CVR.paused = paused; qualStep(paused ? 0 : dt);
   if (F.bodyPart){ F.bodyPart.updateMatrixWorld(true); F.bodyPlanes[0].forEach((pl,k)=>F.bodyPlanes[1][k].copy(pl).applyMatrix4(F.bodyPart.matrixWorld)); }
   if (shakeT > 0){ shakeT -= dt; const a = shakeT*shakeT*0.6; camera.position.add(new THREE.Vector3((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a)); }
   renderer.render(scene, camera);
