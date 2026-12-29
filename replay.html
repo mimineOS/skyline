@@ -240,7 +240,7 @@ const AL = {
   //  R = alerte GPWS/décrochage rouge (sans voyant master, comme sur 737)   A = alerte GPWS ambre (sans voyant)
   pullup:['R',1,'PULL UP'], stall:['R',2,'STALL'], pusher:['R',1.95,'STICK PUSHER'], spin:['R',2.1,'SPIN'], flatspin:['R',2.05,'FLAT SPIN'], deepstall:['R',2.2,'DEEP STALL'], rudder:['W',2.3,'RUDDER / FIN LOST'], overspeed:['W',3,'OVERSPEED'], terrain:['R',4,'TERRAIN'],
   gear:['A',5,'TOO LOW GEAR'], flaps:['A',6,'TOO LOW FLAPS'], sinkrate:['A',7,'SINK RATE'], dontsink:['A',8,"DON'T SINK"], bank:['A',9,'BANK ANGLE'],
-  fire:['W',2,'ENG FIRE'], smoke:['W',2.45,'CARGO FIRE / SMOKE'], radalt:['C',7.3,'RADIO ALT · TOO FAST'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'],
+  fire:['W',2,'ENG FIRE'], smoke:['W',2.45,'CARGO FIRE / SMOKE'], radalt:['C',7.3,'RADIO ALT · TOO FAST'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'], rwyshort:['A',6,'RUNWAY TOO SHORT'],
   traffic:['A',8.5,'TRAFFIC'], tahead:['A',3.5,'CAUTION TERRAIN'], taheadpu:['R',.9,'TERRAIN AHEAD PULL UP'], windshear:['W',1.5,'WINDSHEAR'], glideslope:['A',7.5,'GLIDESLOPE'], retard:['A',9.5,'RETARD'], rev:['C',11,'REVERSER'], engout:['C',11,'ENG FAIL'], flapover:['C',11,'FLAP OVERSPEED'], park:['C',11,'PARKING BRAKE'], tail:['C',11,'TAIL STRIKE'], spdbrk:['C',11,'SPEEDBRAKE EXT']
 };
 const isRed = k => AL[k] ? (AL[k][0] === 'W' || AL[k][0] === 'R') : /pull|stall|fire|terrain|over/.test(k);
@@ -310,8 +310,8 @@ function buildWorld(id){
 }
 
 /* ==================== MODÈLES 3D DU JEU (lus dans index.html) ==================== */
-const EMB = { b757:'glbb757', b737:'glb737', dc9:'glbdc9', dc8:'glbdc8', a300:'glba300', e120:'glbe120', md80:'glbmd80', f100:'glbf100', q400:'glbq400', casa:'glbcasa', robin:'glbrobin', jodel:'glbjodel', a320:'glba320', b767:'glbb767', dc10:'glbdc10', b727:'glbb727' };
-const PCFG = { b757:{length:47.3}, b737:{length:39.5}, dc9:{length:36.4}, dc8:{length:45.9}, a300:{length:53.6}, e120:{length:20}, md80:{length:46.5}, f100:{length:35.5}, q400:{length:32.8}, casa:{length:16}, robin:{length:6.96, rot:0}, jodel:{length:6.5, rot:0}, a320:{length:37.6}, b767:{length:54.9}, dc10:{length:55.5}, b727:{length:46.7} };
+const EMB = { l1011:'glbl1011', b757:'glbb757', b737:'glb737', dc9:'glbdc9', dc8:'glbdc8', a300:'glba300', e120:'glbe120', md80:'glbmd80', f100:'glbf100', q400:'glbq400', casa:'glbcasa', robin:'glbrobin', jodel:'glbjodel', a320:'glba320', b767:'glbb767', dc10:'glbdc10', b727:'glbb727' };
+const PCFG = { l1011:{length:54.2}, b757:{length:47.3}, b737:{length:39.5}, dc9:{length:36.4}, dc8:{length:45.9}, a300:{length:53.6}, e120:{length:20}, md80:{length:46.5}, f100:{length:35.5}, q400:{length:32.8}, casa:{length:16}, robin:{length:6.96, rot:0}, jodel:{length:6.5, rot:0}, a320:{length:37.6}, b767:{length:54.9}, dc10:{length:55.5}, b727:{length:46.7} };
 let GAME = null, gameErr = '';
 async function loadGame(){
   if (GAME) return GAME;
@@ -348,7 +348,7 @@ function buildHolder(obj, cfg){
   return holder;
 }
 // maquette simple si le jeu n'a pas pu être lu
-const SIZE = { b757:[47.3,38.1,13.6,'w'], b737:[39.5,35.8,12.5,'w'], dc9:[36.4,28.5,8.5,'t'], dc8:[45.9,43.4,13,'w4'], a300:[53.6,44.8,16.5,'w'], e120:[20,19.8,6.4,'p'], md80:[46.5,32.9,9.5,'t'], f100:[35.5,28.1,8.5,'t'], q400:[32.8,28.4,8.3,'ph'], casa:[16,20.3,6.6,'ph'], robin:[7,8.7,2.2,'s'], jodel:[6.5,8.2,2,'s'] };
+const SIZE = { l1011:[54.2,47.3,16.9,'w'], b757:[47.3,38.1,13.6,'w'], b737:[39.5,35.8,12.5,'w'], dc9:[36.4,28.5,8.5,'t'], dc8:[45.9,43.4,13,'w4'], a300:[53.6,44.8,16.5,'w'], e120:[20,19.8,6.4,'p'], md80:[46.5,32.9,9.5,'t'], f100:[35.5,28.1,8.5,'t'], q400:[32.8,28.4,8.3,'ph'], casa:[16,20.3,6.6,'ph'], robin:[7,8.7,2.2,'s'], jodel:[6.5,8.2,2,'s'] };
 function makeSimplePlane(id){
   const [L, B, Hh, kind] = SIZE[id] || SIZE.b737, g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color:0xeef2f5, roughness:.45, metalness:.3 }), dk = new THREE.MeshStandardMaterial({ color:0x4a5560, roughness:.6 }), red = new THREE.MeshStandardMaterial({ color:0xc0392b });
   const R = Math.max(.6, L*.055), lift = R*1.6, fus = new THREE.Mesh(new THREE.CapsuleGeometry(R, L - 2*R, 6, 16), w); fus.rotation.x = Math.PI/2; fus.position.y = lift; g.add(fus);
@@ -499,7 +499,7 @@ function drawADI(s){
   g.fillStyle = '#9fb0b8'; g.font = `bold ${R*.08}px Arial`; g.textAlign = 'center'; g.fillText('ATTITUDE', cx, cy + R*1.02 + R*.02);
 }
 // anémomètre (kt) : arc blanc (volets), vert (normal), trait rouge (VMO)
-const VMO = { b757:350, b737:340, dc9:340, dc8:376, a300:345, e120:272, md80:340, f100:320, q400:286, casa:240, robin:166, jodel:150 };
+const VMO = { l1011:365, b757:350, b737:340, dc9:340, dc8:376, a300:345, e120:272, md80:340, f100:320, q400:286, casa:240, robin:166, jodel:150 };
 function drawASI(s){
   const cv = $('gASI'), [W, H] = fit(cv), g = cv.getContext('2d'); g.clearRect(0,0,W,H);
   const R = Math.min(W, H)*.43, cx = W/2, cy = H/2, id = M[0]?.avion, vmo = VMO[id] || 340, max = vmo > 250 ? 450 : vmo > 200 ? 300 : 200;
