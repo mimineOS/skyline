@@ -54,9 +54,17 @@ body.tv #tq,body.tv #pfdWrap,body.tv #mcp,body.tv #gear,body.tv #rud,body.tv #br
 #clrBox{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(6,14,20,.94);border:1px solid #7fe3d6;color:#e8f2f4;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5}#clrBox button{border:0;border-radius:8px;padding:5px 9px;background:#7fe3d6;color:#062024;font-weight:800;cursor:pointer}
 .rdClr{margin-top:8px;padding:7px;border:1px solid rgba(127,227,214,.3);border-radius:9px}.rdClr input,.rdClr select{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:7px;color:#fff;padding:5px;min-width:0}
 #radar{position:fixed;inset:0;z-index:60;display:none;background:#040a0e;font-family:system-ui,sans-serif}#radar.on{display:block}
-#radarCv{position:absolute;left:0;top:0;right:330px;bottom:0;width:calc(100% - 330px);height:100%;cursor:crosshair}
-#radarSide{position:absolute;top:0;right:0;bottom:0;width:330px;background:#07131b;border-left:1px solid rgba(127,227,214,.25);padding:10px;overflow:auto;color:#e8f2f4;font-size:12px}
-#radarSide input{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:8px;color:#fff;padding:7px}#radarSide button{border:1px solid rgba(127,227,214,.35);background:#0b1f28;color:#dff;border-radius:8px;padding:5px 8px;cursor:pointer}
+#radarCv{position:absolute;left:0;top:0;width:calc(100% - var(--rlw));height:var(--rmh);cursor:crosshair}#radar{--rlw:340px;--rmh:58vh}
+#radarSide{position:absolute;left:0;bottom:0;width:calc(100% - var(--rlw));height:calc(100% - var(--rmh));box-sizing:border-box;background:#06111a;border-top:2px solid rgba(127,227,214,.35);padding:8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:8px;overflow-x:auto;overflow-y:hidden;color:#e8f2f4;font-size:12px}
+.rdCard{background:#0a1a24;border:1px solid rgba(127,227,214,.18);border-radius:12px;padding:9px;overflow-y:auto;min-height:0}.rdCH{font-weight:900;color:#7fe3d6;letter-spacing:.5px;margin-bottom:6px;font-size:12.5px}.rdCard .rdClr{margin-top:0;margin-bottom:6px}
+#radarList{position:absolute;top:0;right:0;bottom:0;width:var(--rlw);box-sizing:border-box;background:#07131b;border-left:2px solid rgba(127,227,214,.35);padding:10px;overflow-y:auto;color:#e8f2f4;font-size:12px}
+.rdLH{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:14px;margin:8px 0 6px}.rdLH span{font-size:11px;opacity:.65;font-weight:600}
+.rdL2 .rdT{padding:8px 9px;margin-bottom:5px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#0a1922;font-size:12px}.rdL2 .rdT:hover{background:#10283a}.rdL2 .rdT.on{background:#123f4a;border-color:#7fe3d6}
+.rdTy{float:right;font-size:10.5px;opacity:.7;font-family:system-ui,sans-serif}.rdTs{display:flex;gap:10px;margin-top:3px;font-family:ui-monospace,monospace;opacity:.9}.rdSel{background:#06131b;border-radius:9px;padding:7px;margin-bottom:6px}
+#radarList input,#radarSide select,#radarList select{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:8px;color:#fff;padding:6px}
+#radar #rdZoom{bottom:auto;top:calc(var(--rmh) - 60px)}
+@media (max-width:820px){#radar{--rlw:190px;--rmh:52vh}#radarSide{grid-auto-columns:minmax(230px,80%)}.rdTy{float:none;display:block}}
+#radarSide input,#radarList input{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:8px;color:#fff;padding:7px}#radarSide button,#radarList button{border:1px solid rgba(127,227,214,.35);background:#0b1f28;color:#dff;border-radius:8px;padding:5px 8px;cursor:pointer}
 .rdH{font-weight:900;color:#7fe3d6;letter-spacing:1px;margin-bottom:6px}.rdL{max-height:28vh;overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:8px}.rdT{padding:5px 7px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;font-family:ui-monospace,monospace;font-size:11px}.rdT.on{background:#123640}
 .rdQ{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.rdQ button{font-size:10.5px}.rdPtt{width:100%;margin-top:6px;padding:10px!important;font-weight:900;font-size:13px}.rdPtt.hot{background:#c62828!important}
 .rdLog{margin-top:8px;font-size:11px;line-height:1.45;max-height:22vh;overflow:auto}.rdLog div{border-bottom:1px solid rgba(255,255,255,.05);padding:3px 0}
@@ -407,7 +415,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 <div id="wErr"></div><button id="wGo">C'est parti 🛫</button></div></div>
 <div id="towerBar"><button id="twPrev">◀</button><span id="towerTxt">🗼</span><button id="twNext">▶</button><button id="twBack">📡 Retour au radar</button></div>
 <div id="gsBanner">⛔ GROUND STOP : interdiction de décoller</div><div id="clrBox"></div>
-<div id="radar"><canvas id="radarCv"></canvas><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
+<div id="radar"><canvas id="radarCv"></canvas><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><div id="radarList"></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
 <div class="modal" id="mMP"><div class="box"><h3>Multijoueur <button data-close>✕</button></h3><div id="mpBody"></div></div></div>
 <div class="modal" id="mRep"><div class="box"><h3>Enquêteurs : rapports d’accidents <button data-close>✕</button></h3><div id="repBody"></div></div></div>
 <div class="modal" id="mATC"><div class="box"><h3>Contrôle aérien <button data-close>✕</button></h3><div id="atcBody"></div></div></div>
@@ -539,6 +547,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'29/12', t:'ATC refait : carte en haut, tous les réglages en bas, liste des avions à droite sur toute la hauteur. Quand l’ATC change ta vitesse, l’avion la tient sans exploser. Plus tu t’éloignes de l’île, plus le vent de face est fort : il faut au moins 520 kt pour rejoindre l’île secrète (cercles sur le radar).' },
   { d:'29/12', t:'Nouvelle carte : Capville International a 4 pistes (08L/08R et 07L/07R) comme LAX, coincé entre une montagne de 1 100 m et la mer. Plus d’arbres (38 000), villes plus grandes avec beaucoup plus d’immeubles et 4 nouvelles villes (Bellerive, Hautes-Terres, Rochefort, Mariniers). Pilote auto et palonnier plus petits.' },
   { d:'29/12', t:'ADI rond et plus grand, sans bandes de vitesse ni d’altitude : l’anémomètre et l’altimètre ronds sont dans ses coins du bas. Le contrôleur peut regarder n’importe quel avion depuis la tour de contrôle de l’aéroport le plus proche, avec zoom automatique (bouton 🗼 sur le radar).' },
   { d:'29/12', t:'Anémomètre et altimètre ronds à l’ancienne de chaque côté de l’ADI. Nouvelle manette des gaz façon 737 (plus étroite et plus haute), avec poignées feu ENG 1 / ENG 2 FIRE qui s’allument et coupent le moteur en vidant l’extincteur.' },
@@ -1850,7 +1859,9 @@ function phDerive(n){
 function phBody(n, dt, t, out){
   const M = phMat(n), toW = v => [M[0]*v[0]+M[1]*v[1]+M[2]*v[2], M[3]*v[0]+M[4]*v[1]+M[5]*v[2], M[6]*v[0]+M[7]*v[1]+M[8]*v[2]];
   const toB = v => [M[0]*v[0]+M[3]*v[1]+M[6]*v[2], M[1]*v[0]+M[4]*v[1]+M[7]*v[2], M[2]*v[0]+M[5]*v[1]+M[8]*v[2]];
-  const wnd = windAt(n), at = phAtmo(n.h), vb = toB([n.vx - wnd[0], n.vy - wnd[1], n.vz - wnd[2]]), V = Math.hypot(vb[0],vb[1],vb[2]);
+  const wnd = windAt(n), at = phAtmo(n.h), vb = toB([n.vx - wnd[0], n.vy - wnd[1], n.vz - wnd[2]]);
+  if (n.boost){ const V0 = Math.hypot(vb[0],vb[1],vb[2]), c = Math.min(1, J.vmo*.93*EI/Math.sqrt(at.sig)/Math.max(V0, 1)); vb[0] *= c; vb[1] *= c; vb[2] *= c; }   // vitesse imposée par l'ATC : l'air « voit » l'avion à sa vitesse max, il ne se casse pas
+  const V = Math.hypot(vb[0],vb[1],vb[2]);
   const al = V > 1 ? Math.atan2(vb[2], vb[0]) : 0, be = V > 1 ? Math.asin(clamp(vb[1]/V,-1,1)) : 0, qb = .5*at.rho*V*V, mach = V/at.a;
   const thr = phThrust(n, at.rho, mach), k = Math.min(1, dt/.12);
   n.el += (t.el - n.el)*k; n.ai += (t.ai - n.ai)*k;
@@ -1912,7 +1923,9 @@ function phBody(n, dt, t, out){
   const p = n.wp, q = n.wq, r = n.wr;
   const dp = (Mb[0] + MgB[0] - (J.Izz - J.Iyy)*q*r)/J.Ixx, dq = (Mb[1] + MgB[1] - (J.Ixx - J.Izz)*r*p)/J.Iyy, dr = (Mb[2] + MgB[2] - (J.Iyy - J.Ixx)*p*q)/J.Izz;
   n.wp = clamp(p + dp*dt, -5, 5); n.wq = clamp(q + dq*dt, -3, 3); n.wr = clamp(r + dr*dt, -3, 3);
-  n.vx += acc[0]*dt; n.vy += acc[1]*dt; n.vz += acc[2]*dt; n.x += n.vx*dt; n.y += n.vy*dt; n.h += n.vz*dt;
+  n.vx += acc[0]*dt; n.vy += acc[1]*dt; n.vz += acc[2]*dt;
+  if (n.boost){ if (n.touching) n.boost = 0; else { const ax = n.vx - wnd[0], ay = n.vy - wnd[1], az = n.vz - wnd[2], f = n.boost/(Math.hypot(ax, ay, az) || 1); n.vx = wnd[0] + ax*f; n.vy = wnd[1] + ay*f; n.vz = wnd[2] + az*f; } }
+  n.x += n.vx*dt; n.y += n.vy*dt; n.h += n.vz*dt;
   const qw=n.qw, qx=n.qx, qy=n.qy, qz=n.qz;
   n.qw += .5*dt*(-qx*n.wp - qy*n.wq - qz*n.wr); n.qx += .5*dt*(qw*n.wp + qy*n.wr - qz*n.wq); n.qy += .5*dt*(qw*n.wq + qz*n.wp - qx*n.wr); n.qz += .5*dt*(qw*n.wr + qx*n.wq - qy*n.wp);
   phNorm(n);
@@ -2025,10 +2038,10 @@ function phStep(n, dt, t){
   if (n.touching && n.compMax > J.stroke*1.3) return kt < J.maxLand + 40 && Math.abs(n.roll) < 25 ? { type:'slide', reason:`Train d'atterrissage écrasé à ${kt} kt : l'avion glisse sur le ventre` } : { type:'ground', reason:`Train d'atterrissage écrasé à ${kt} kt` };
   n.onGround = n.touching;
   if (n.touching && water) return { type:'water', reason:`Amerrissage à ${kt} kt` };
-  if (n.spd > 720) return { type:'air', reason:`Rupture structurale en vol — ${Math.round(n.spd)} kt` };
+  if (n.spd > 720 && !n.boost) return { type:'air', reason:`Rupture structurale en vol — ${Math.round(n.spd)} kt` };
   // surcharge (facteur de charge) ou survitesse : les pièces cèdent une à une
   n.ovT = Math.max(0, (n.ovT||0) - dt);
-  if (!n.touching && n.ovT <= 0 && !planeCfg.light){
+  if (!n.touching && n.ovT <= 0 && !planeCfg.light && !n.boost){
     const side = n.roll > 0 ? 'R' : 'L';
     if (n.g > 5.6 || n.g < -3.2){ n.ovT = 1.2; const k = !n.lost.has('wingOut'+side) ? 'wingOut'+side : !n.lost.has('wingIn'+side) && (n.g > 6.8 || n.g < -4) ? 'wingIn'+side : null; if (k) return { type:'detach', part:k, reason:`Surcharge ${n.g.toFixed(1)} g : ${PART_FR[k]} arrachée` }; }
     if (n.spd > J.vmo + 110){ n.ovT = 1.5; const k = ['stabL','stabR','fin','wingOutL','wingOutR'].find(x => !n.lost.has(x)); if (k) return { type:'detach', part:k, reason:`Flottement à ${Math.round(n.spd)} kt : ${PART_FR[k]} arraché` }; }
@@ -2287,7 +2300,7 @@ function evalAlarms(now){
   if (S && S.aa587 && air){ on.add('spin'); on.add('stall'); }
   if (S && S.deep){ on.add('deepstall'); on.add('stall'); }
   if (S && S.lost.has('fin') && !S.lost.has('fuseTail')) on.add('rudder');
-  if (ias > (planeCfg.vmo||340) + 3) on.add('overspeed');
+  if (ias > (planeCfg.vmo||340) + 3 && !(S && S.boost)) on.add('overspeed');
   if (ias > FLAPS[Math.round(F.flaps)].vfe + 5 && F.flaps > 0) on.add('flapover');
   if (F.onGround && levers > 0.45 && ias < 150 && !F.eng.some(x=>x.rev) && (F.flaps === 0 || F.flaps > 6 || F.sb >= 2 || F.park) && !F.towsFail) on.add('config');
   if (F.pushT > 0 && air) on.add('pusher');
@@ -2544,7 +2557,7 @@ function apStep(dt){
     if (vsT < -200 && ias > AP.spd + 4 && lv < .03) vsT *= clamp(1 - (ias - AP.spd - 4)/16, .2, 1);
     if (vsT < -200 && ias > AP.spd + 18){ if (F.sb < 2){ F.sb = 2; AP.sbAuto = true; syncTQ(); } } else if (AP.sbAuto && ias < AP.spd + 4){ F.sb = 0; AP.sbAuto = false; syncTQ(); }
   }
-  if (ias > T.vmo - 4) vsT = Math.max(vsT, (ias - T.vmo + 4)*120);   // survitesse : on cabre
+  if (ias > T.vmo - 4 && !S.boost) vsT = Math.max(vsT, (ias - T.vmo + 4)*120);   // survitesse : on cabre
   const vmin = light ? T.vx*.8 : F.flaps >= 5 ? vref*.9 : F.flaps >= 1 ? vref*.97 : vref*1.1;   // vitesse mini selon les volets
   if (ias < vmin && !(AP.app && AP.gs && F.agl < 200)) vsT = Math.min(vsT, -(vmin - ias)*90);   // trop lent : on rend la main
   // protection relief : si le terrain devant est trop proche, le pilote automatique remonte (sauf scénario)
@@ -2965,7 +2978,7 @@ $('radarX').onclick = () => radarClose();
   cv.addEventListener('pointerup', e => { const d = RADAR.drag; RADAR.drag = null; if (d && d.moved) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     if (ATCN.placing){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom, o = ATCN.placing; ATCN.placing = false; cv.style.cursor = ''; atcSpawn(RADAR.cx + (mx - cv.clientWidth/2)/px, RADAR.cz + (my - cv.clientHeight/2)/px, o).then(() => renderRadarSide()).catch(err => msg('Création impossible : ' + err.message)); return; }
     let best = null, bd = 25; for (const t of Object.values(RADAR.lastT || {})){ const dd = Math.hypot(t.sx - mx, t.sz - my); if (dd < bd){ bd = dd; best = t; } } RADAR.sel = best ? best.id : null; renderRadarSide(); }); }
-setInterval(() => { if (RADAR.on && !$('radarSide').contains(document.activeElement)) renderRadarSide(); }, 2500);
+setInterval(() => { if (RADAR.on && !$('radarSide').contains(document.activeElement) && !$('radarList').contains(document.activeElement)) renderRadarSide(); }, 2500);
 setTimeout(() => repWatch(), 4000);
 // accueil : on donne d'abord son nom de pilote et son indicatif de vol, puis on est connecté au ciel commun
 function welcomeShow(){
@@ -4668,9 +4681,9 @@ $('twPrev').onclick = () => towerNext(-1); $('twNext').onclick = () => towerNext
 function radarClose(){ if (TV.on) towerClose(false); RADAR.on = false; $('radar').classList.remove('on'); if (MP.on) mpSend(true); }
 function radarTargets(){
   const T = [];
-  for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc') continue; if (s.c){ T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: s.x, z: s.z, alt: 0, kt: 0, hdg: 0, human:true, crashed:true }); continue; } if (!R.obj.visible) continue; T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true }); }
+  for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc') continue; if (s.c){ T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: s.x, z: s.z, alt: 0, kt: 0, hdg: 0, human:true, crashed:true }); continue; } if (!R.obj.visible) continue; T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true, ty: (PLANES.find(p => p.id === s.pl) || {}).short }); }
   for (const [k, R] of SHARE.remote){ const s = R.s; if (!s) continue; T.push({ id:'s' + k, call: s.c, x: R.obj.position.x, z: R.obj.position.z, alt: s.cr ? 0 : Math.round(s.y/.3048), kt: s.cr ? 0 : s.kt, hdg: hdgOfQ(R.obj.quaternion), human:false, crashed: !!s.cr, em: s.em }); }
-  for (const n of NPCS) if (RADAR.hideNpc && !n.atc) continue; else if (n.state === 'crashed') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: 0, kt: 0, hdg: 0, human:false, crashed:true }); else if (n.obj.visible && n.mode !== 'parked' && n.state !== 'gone') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: Math.round(n.obj.position.y/.3048), kt: Math.round((n.v || 0)*1.944), hdg: hdgOfQ(n.obj.quaternion), human:false, em: n.emerg });
+  for (const n of NPCS) if (RADAR.hideNpc && !n.atc) continue; else if (n.state === 'crashed') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: 0, kt: 0, hdg: 0, human:false, crashed:true }); else if (n.obj.visible && n.mode !== 'parked' && n.state !== 'gone') T.push({ id:'n' + n.call, call: n.call, x: n.obj.position.x, z: n.obj.position.z, alt: Math.round(n.obj.position.y/.3048), kt: Math.round((n.v || 0)*1.944), hdg: hdgOfQ(n.obj.quaternion), human:false, em: n.emerg, ty: n.t && n.t.cfg ? n.t.cfg.short : '' });
   if (!MP.on || !RADAR.on) T.push(F.crashed ? { id:'me', call: CALLSIGN, x: F.pos.x, z: F.pos.z, alt: 0, kt: 0, hdg: 0, human:true, crashed:true } : { id:'me', call: CALLSIGN, x: F.pos.x, z: F.pos.z, alt: altNow(), kt: Math.round(F.ias), hdg: hdgNow(), human:true });
   return T;
 }
@@ -4679,6 +4692,9 @@ function drawRadar(){
   if (!RADAR.on) return; $('rdZl').textContent = '×' + (RADAR.zoom < 10 ? RADAR.zoom.toFixed(1) : Math.round(RADAR.zoom)); const cv = $('radarCv'), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
   const g = cv.getContext('2d'), M = radarMapImg(), px = Math.min(W, H)/34000*RADAR.zoom, sx = x => W/2 + (x - RADAR.cx)*px, sz = z => H/2 + (z - RADAR.cz)*px;
   g.fillStyle = 'rgb(6,16,25)'; g.fillRect(0, 0, W, H);
+  g.save(); g.setLineDash([8, 8]); g.lineWidth = 1.2; g.font = 'bold 11px system-ui'; g.textAlign = 'center';
+  for (const [kt, col] of [[200, 'rgba(255,211,106,.35)'], [400, 'rgba(255,150,80,.4)'], [520, 'rgba(255,80,80,.55)']]){ const r = 18000 + kt/520*62000; g.strokeStyle = col; g.beginPath(); g.arc(sx(0), sz(0), r*px, 0, Math.PI*2); g.stroke(); g.fillStyle = col; g.fillText(`≥ ${kt} kt`, sx(0), sz(-r) + 14); }
+  g.restore();
   if (HM2){ if (!RADAR.isle2){ const c = document.createElement('canvas'); c.width = MAP2.NC; c.height = MAP2.NR; const x = c.getContext('2d'), im = x.createImageData(c.width, c.height);
       for (let i = 0; i < MAP2.NC*MAP2.NR; i++){ const h = HM2[i]/4, o = i*4; if (h > 0){ const k = Math.min(1, h/1600); im.data[o] = 70 + 120*k; im.data[o+1] = 95 + 80*k; im.data[o+2] = 60 + 90*k; im.data[o+3] = 255; } } x.putImageData(im, 0, 0); RADAR.isle2 = c; }
     g.globalAlpha = .75; g.drawImage(RADAR.isle2, W/2 + (MAP2.X0 - RADAR.cx)*Math.min(W, H)/34000*RADAR.zoom, H/2 + (MAP2.Z0 - RADAR.cz)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.X1 - MAP2.X0)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.Z1 - MAP2.Z0)*Math.min(W, H)/34000*RADAR.zoom); g.globalAlpha = 1; } g.globalAlpha = .75; g.imageSmoothingEnabled = true; g.drawImage(M.cv, sx(-M.S/2), sz(-M.S/2), M.S*px, M.S*px); g.globalAlpha = 1;
@@ -4707,9 +4723,19 @@ function renderRadarSide(){
     [`Cap 090`, `${cs}, prenez le cap 090.`], [`Remettez les gaz`, `${cs}, remettez les gaz, remettez les gaz.`], [`Maintenez position`, `${cs}, maintenez position.`], [`Contact radar`, `${cs}, contact radar.`] ] : [
     [`Cleared takeoff ${rw}`, `${cs}, wind 250 at 8, runway ${rw}, cleared for takeoff.`], [`Cleared to land`, `${cs}, runway ${rw}, wind 250 at 8, cleared to land.`], [`Line up and wait`, `${cs}, runway ${rw}, line up and wait.`],
     [`Climb FL100`, `${cs}, climb and maintain flight level 100.`], [`Descend 3000`, `${cs}, descend and maintain 3000 feet.`], [`Heading 090`, `${cs}, fly heading 090.`], [`Go around`, `${cs}, go around, go around.`], [`Hold position`, `${cs}, hold position.`], [`Radar contact`, `${cs}, radar contact.`] ]) : [];
-  $('radarSide').innerHTML = `<div class="rdH">🎧 CONTRÔLEUR · ${esc(MP.name || 'ATC')} · ${MP.on ? 'en ligne (' + Object.keys(MP.list || {}).length + ')' : 'hors ligne'}</div>
-    <div class="rdL">${T.filter(t => t.id !== 'me').map(t => `<div class="rdT ${t.id === RADAR.sel ? 'on' : ''}" data-id="${esc(t.id)}"><b style="color:${t.crashed || t.em ? '#ff3b30' : t.human ? '#7fe3d6' : '#ffd36a'}">${esc(t.call)}${t.crashed ? ' 💥 CRASH' : ''}</b> ${t.human ? '👤' : ''} ${String(Math.round(t.alt/100)).padStart(3, '0')} · ${t.kt} kt · ${String(t.hdg).padStart(3, '0')}°</div>`).join('') || '<i style="opacity:.6">Aucun avion.</i>'}</div>
-    ${AI_ON ? `<label style="font-size:11px;display:block;margin:6px 0"><input type="checkbox" id="rdNpc" ${RADAR.hideNpc ? '' : 'checked'}> montrer le trafic de l’ordinateur</label>` : ''}
+  const nT = T.filter(t => t.id !== 'me');
+  $('radarList').innerHTML = `<div class="rdH">🎧 CONTRÔLEUR · ${esc(MP.name || 'ATC')} · ${MP.on ? 'en ligne (' + Object.keys(MP.list || {}).length + ')' : 'hors ligne'}</div>
+    <div class="rdLH">✈ Avions (${nT.length}) <span>${nT.filter(t => t.human).length} joueur(s) · ${nT.filter(t => t.crashed).length} crash</span></div>
+    <div class="rdL2">${T.filter(t => t.id !== 'me').map(t => `<div class="rdT ${t.id === RADAR.sel ? 'on' : ''}" data-id="${esc(t.id)}"><b style="color:${t.crashed || t.em ? '#ff3b30' : t.human ? '#7fe3d6' : '#ffd36a'}">${esc(t.call)}</b><span class="rdTy">${t.human ? '👤 ' + esc(t.who || '') : '🤖'} ${esc(t.ty || '')}</span>${t.crashed ? '<div class="rdTs" style="color:#ff3b30">💥 CRASH</div>' : `<div class="rdTs"><span>FL${String(Math.round(t.alt/100)).padStart(3, '0')}</span><span>${t.kt} kt</span><span>${String(t.hdg).padStart(3, '0')}°</span>${t.em ? '<span style="color:#ff3b30">MAYDAY</span>' : ''}</div>`}</div>`).join('') || '<i style="opacity:.6">Aucun avion.</i>'}</div>
+    ${AI_ON ? `<label style="font-size:11px;display:block;margin:6px 0"><input type="checkbox" id="rdNpc" ${RADAR.hideNpc ? '' : 'checked'}> montrer le trafic de l’ordinateur</label>` : ''}`;
+  const selInfo = sel ? `<div class="rdSel"><b style="font-size:16px;color:${sel.crashed || sel.em ? '#ff3b30' : '#7fe3d6'}">${esc(sel.call)}</b> <span style="opacity:.75">${sel.human ? '👤 ' + esc(sel.who || '') : '🤖 ordinateur'} · ${esc(sel.ty || '')}</span>${sel.crashed ? '<div style="color:#ff3b30;font-weight:900">💥 CRASHÉ</div>' : `<div class="rdTs" style="font-size:13px"><span>${sel.alt} ft</span><span>${sel.kt} kt</span><span>cap ${String(sel.hdg).padStart(3, '0')}°</span></div>`}</div>` : '<div style="opacity:.65;margin:6px 0">Choisis un avion dans la liste à droite ou clique dessus sur la carte.</div>';
+  $('radarSide').innerHTML = `<div class="rdCard"><div class="rdCH">🎙 Radio</div>${selInfo}
+    ${sel && !sel.crashed ? `<button id="rdTower" style="width:100%;margin-top:6px;background:#2b4b5a;color:#dff">🗼 Voir ${esc(sel.call)} depuis la tour</button>` : ''}
+    <div class="rdQ">${Q.map((q, i) => `<button data-q="${i}">${esc(q[0])}</button>`).join('')}</div>
+    <div style="display:flex;gap:4px;margin-top:6px"><input id="rdIn" placeholder="${sel ? esc(cs) + ', …' : 'Message à tous'}" style="flex:1;min-width:0"><button id="rdSend">➤</button></div>
+    <button id="rdPtt" class="rdPtt">🎙 Maintenir pour parler (ta voix)</button>
+    <div style="font-size:10px;opacity:.6;margin-top:4px">Texte = lu par la voix du navigateur chez les pilotes. Bouton 🎙 = ta vraie voix enregistrée. Molette = zoom, glisser = déplacer, clic = choisir un avion.</div></div>
+    <div class="rdCard"><div class="rdCH">🧭 Commandes de l’avion</div>${sel ? '' : '<div style="opacity:.65">Aucun avion choisi.</div>'}${sel && sel.crashed ? '<div style="opacity:.65">Cet avion s’est écrasé.</div>' : ''}${sel && !sel.uid && !sel.crashed && !NPCS.find(x => 'n' + x.call === sel.id && x.atc) ? '<div style="opacity:.65">Avion de l’ordinateur : seuls les avions que tu as créés se pilotent d’ici.</div>' : ''}
     ${sel && sel.uid && !sel.crashed ? `<div class="rdClr"><b>Consigne pour ${esc(sel.call)}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="rdH" type="number" min="1" max="360" placeholder="Cap (°)"><input id="rdA" type="number" min="0" max="45000" step="500" placeholder="Altitude (ft)"><input id="rdS" type="number" min="100" max="400" step="10" placeholder="Vitesse (kt)"><select id="rdD"><option value="">Destination…</option>${AIRPORTS.map(a => `<option value="${a.code}">${a.code} · ${esc(apEn(a))}</option>`).join('')}</select></div><button id="rdClrGo" style="width:100%;margin-top:4px">📋 Envoyer la consigne (radio + écran du pilote)</button></div>` : ''}
     ${(() => { const n = sel && NPCS.find(x => 'n' + x.call === sel.id && x.atc); if (!n || n.state === 'crashed') return '';
       return `<div class="rdClr" style="border-color:#ffd36a"><b style="color:#ffd36a">🕹 Piloter ${esc(n.call)}</b> <span style="font-size:10px;opacity:.7">(avion de l’ordinateur créé par toi)</span>
@@ -4718,22 +4744,20 @@ function renderRadarSide(){
         <div style="display:flex;gap:4px;margin-top:6px"><select id="nF" style="flex:1;min-width:0">${NPC_FAILS.map(f => `<option value="${f[0]}" ${n.fail === f[0] ? 'selected' : ''}>${esc(f[1])}</option>`).join('')}</select><button id="nFGo">⚠ Panne</button></div>
         <div style="display:flex;gap:4px;margin-top:6px"><select id="nT" style="flex:1;min-width:0"><option value="">Foncer dans…</option>${T.filter(t => t.id !== sel.id && !t.crashed && t.id[0] !== 's').map(t => `<option value="${esc(t.id)}">${esc(t.call)}</option>`).join('')}</select><button id="nTGo" style="background:#c62828;color:#fff">💥</button></div>
         <button id="nDel" style="width:100%;margin-top:6px;opacity:.8">🗑 Retirer cet avion</button></div>`; })()}
+    ${sel && sel.uid && !sel.crashed ? `<div class="rdClr" style="border-color:#ff8a80"><b style="color:#ff8a80">⚠ Panne pour ${esc(sel.call)}</b><div style="display:flex;gap:4px;margin-top:4px"><select id="pF" style="flex:1;min-width:0">${FAILS.map(f => `<option value="${f[0]}">${esc(f[1])}</option>`).join('')}</select><button id="pFGo" style="background:#c62828;color:#fff">⚠</button></div><div style="font-size:10px;opacity:.65;margin-top:3px">La panne se déclenche tout de suite dans le jeu du pilote.</div>
+      <div style="display:flex;gap:4px;margin-top:6px"><input id="pV" type="number" min="60" max="4500" step="10" placeholder="Vitesse (kt)" style="flex:1;min-width:0"><button id="pVGo">⚡ Forcer la vitesse</button></div></div>` : ''}</div>
+    <div class="rdCard">
     <div class="rdClr" style="border-color:#7fe3d6"><b>➕ Créer un avion</b>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><select id="cT">${PLANES.map(p => `<option value="${p.id}">${esc(p.short || p.name)}</option>`).join('')}</select><input id="cC" placeholder="Indicatif (ex. AFR447)" maxlength="10"><input id="cA" type="number" value="5000" step="500" title="Altitude (ft)"><input id="cS" type="number" value="250" min="60" max="4500" step="10" title="Vitesse (kt)"><input id="cH" type="number" value="90" min="0" max="359" title="Cap (°)"><button id="cGo">📍 Placer sur la carte</button></div>
-      ${ATCN.placing ? '<div style="color:#ffd36a;font-size:11px;margin-top:4px">Clique sur la carte à l’endroit où il doit apparaître…</div>' : ''}</div>
-    ${sel && !sel.crashed ? `<button id="rdTower" style="width:100%;margin-top:6px;background:#2b4b5a;color:#dff">🗼 Voir ${esc(sel.call)} depuis la tour</button>` : ''}
-    ${sel && sel.uid && !sel.crashed ? `<div class="rdClr" style="border-color:#ff8a80"><b style="color:#ff8a80">⚠ Panne pour ${esc(sel.call)}</b><div style="display:flex;gap:4px;margin-top:4px"><select id="pF" style="flex:1;min-width:0">${FAILS.map(f => `<option value="${f[0]}">${esc(f[1])}</option>`).join('')}</select><button id="pFGo" style="background:#c62828;color:#fff">⚠</button></div><div style="font-size:10px;opacity:.65;margin-top:3px">La panne se déclenche tout de suite dans le jeu du pilote.</div>
-      <div style="display:flex;gap:4px;margin-top:6px"><input id="pV" type="number" min="60" max="4500" step="10" placeholder="Vitesse (kt)" style="flex:1;min-width:0"><button id="pVGo">⚡ Forcer la vitesse</button></div></div>` : ''}
+      ${ATCN.placing ? '<div style="color:#ffd36a;font-size:11px;margin-top:4px">Clique sur la carte à l’endroit où il doit apparaître…</div>' : ''}</div></div>
+    <div class="rdCard">
     <div class="rdClr" style="border-color:#3ad6ff"><b style="color:#3ad6ff">🌦 Météo pour tout le monde</b>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="wD" type="number" min="0" max="359" step="10" value="${WX.dir}" title="Vent : d’où il vient (°)"><input id="wK" type="number" min="0" max="80" value="${WX.kt}" title="Vent (kt)"><select id="wR">${['Beau temps','Pluie légère','Forte pluie / orage','Neige','Pluie verglaçante'].map((l, i) => `<option value="${i}" ${WX.rain === i ? 'selected' : ''}>${l}</option>`).join('')}</select><label style="font-size:11px"><input type="checkbox" id="wG" ${WX.gust ? 'checked' : ''}> rafales</label></div>
       <button id="wGo" style="width:100%;margin-top:4px">🌦 Envoyer la météo</button></div>
-    ${IS_ADMIN ? `<button id="rdGs\" style="width:100%;margin-top:6px;${MP.groundStop ? 'background:#c62828' : ''}">${MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer tout le monde au sol (ground stop)'}</button>` : ''}
-    <div class="rdQ">${Q.map((q, i) => `<button data-q="${i}">${esc(q[0])}</button>`).join('')}</div>
-    <div style="display:flex;gap:4px;margin-top:6px"><input id="rdIn" placeholder="${sel ? esc(cs) + ', …' : 'Message à tous'}" style="flex:1;min-width:0"><button id="rdSend">➤</button></div>
-    <button id="rdPtt" class="rdPtt">🎙 Maintenir pour parler (ta voix)</button>
-    <div style="font-size:10px;opacity:.6;margin-top:4px">Texte = lu par la voix du navigateur chez les pilotes. Bouton 🎙 = ta vraie voix enregistrée. Molette = zoom, glisser = déplacer, clic = choisir un avion.</div>
-    <div class="rdLog">${RADAR.log.slice(-12).reverse().map(m => `<div><b>${esc(m.who)}</b> ${esc(m.txt)}</div>`).join('')}</div>`;
-  $('radarSide').querySelectorAll('.rdT').forEach(el => el.onclick = () => { RADAR.sel = el.dataset.id; const t = radarTargets().find(t => t.id === RADAR.sel); if (t){ RADAR.cx = t.x; RADAR.cz = t.z; } renderRadarSide(); });
+    ${IS_ADMIN ? `<button id="rdGs\" style="width:100%;margin-top:6px;${MP.groundStop ? 'background:#c62828' : ''}">${MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer tout le monde au sol (ground stop)'}</button>` : ''}</div>
+    <div class="rdCard"><div class="rdCH">📻 Journal radio</div>
+    <div class="rdLog" style="max-height:none">${RADAR.log.slice(-12).reverse().map(m => `<div><b>${esc(m.who)}</b> ${esc(m.txt)}</div>`).join('')}</div>`;
+  $('radarList').querySelectorAll('.rdT').forEach(el => el.onclick = () => { RADAR.sel = el.dataset.id; const t = radarTargets().find(t => t.id === RADAR.sel); if (t){ RADAR.cx = t.x; RADAR.cz = t.z; } renderRadarSide(); });
   $('radarSide').querySelectorAll('[data-q]').forEach(b => b.onclick = () => atcSend(Q[+b.dataset.q][1]));
   const rn = $('rdNpc'); if (rn) rn.onchange = e => { RADAR.hideNpc = !e.target.checked; renderRadarSide(); };
   const cg = $('rdClrGo'); if (cg) cg.onclick = () => clrSend(sel);
@@ -4822,7 +4846,19 @@ function wxRecv(v){ if (!v || !v.t || v.t === MP.wxT) return; const first = MP.w
   WX.dir = v.dir | 0; WX.kt = v.kt | 0; WX.rain = v.rain | 0; WX.gust = !!v.gust; wxSet(); if (!first || Date.now() - v.t < 60e3) msg(`🌦 Météo changée par le contrôleur (${v.by}) : vent ${WX.dir}° ${WX.kt} kt${WX.gust ? ' rafales' : ''}`); }
 // vitesse imposée par le contrôleur (d'un coup)
 function forceSpeed(kt){ if (!S || F.crashed) return; if (F.onGround) return msg('Le contrôleur voulait changer ta vitesse, mais tu es au sol');
-  const v = Math.hypot(S.vx, S.vy, S.vz) || 1, f = (kt/KT)/v; S.vx *= f; S.vy *= f; S.vz *= f; F.vel.multiplyScalar(f); if (typeof AP !== 'undefined'){ AP.spd = kt; apSync(); } }
+  S.boost = kt > (planeCfg.vmo || 340) - 5 ? kt/KT : 0; if (S.boost) msg(`⚡ Le contrôleur t’impose ${kt} kt : l’avion tient cette vitesse sans se casser (jusqu’à l’atterrissage ou une nouvelle consigne)`);
+  const M = phMat(S), w = windAt(S), V = kt/KT; S.vx = w[0] + M[0]*V; S.vy = w[1] + M[3]*V; S.vz = w[2] + M[6]*V;
+  if (typeof AP !== 'undefined'){ AP.spd = kt; apSync(); } }   // vitesse dans l'axe du nez, par rapport à l'air
+// plus on s'éloigne de l'île principale, plus il faut de vitesse (520 kt minimum pour rejoindre l'île secrète)
+const ZONE = { t:0 };
+function zoneReq(x, z){ if (HM2 && Math.hypot(x - 2000, z - 90000) < 15000) return 0; return clamp((Math.hypot(x, z) - 18000)/62000, 0, 1.6)*520; }
+function zoneStep(dt){
+  ZONE.t -= dt; if (!S || !F || F.crashed || F.onGround || S.touching) return;
+  const x = S.x, z = -S.y, d = Math.hypot(x, z), req = zoneReq(x, z); if (req < 1 || d < 1) return;
+  const gs = (S.boost || S.V || Math.hypot(S.vx, S.vy))*KT; if (gs >= req) return;
+  const vr = (S.vx*S.x + S.vy*S.y)/d, hx = Math.sin((S.hdg||0)*D2R)*S.x + Math.cos((S.hdg||0)*D2R)*S.y; if (vr > 30 || hx <= 0) return;   // il ne se plaint que si tu essaies d'aller plus loin
+  if (ZONE.t <= 0){ ZONE.t = 7; msg(`🌬 Vent de face trop fort ici : il faut au moins ${Math.round(req)} kt pour aller plus loin (tu fais ${Math.round(gs)} kt)${req > 450 ? ' — l’île secrète demande 520 kt' : ''}`); }
+}
 function groundStopStep(){
   if (!MP.groundStop) return;
   if (F.onGround && !F.crashed){ for (const e of F.eng) e.lever = Math.min(e.lever, .12); }   // moteurs bloqués au ralenti au sol : personne ne décolle
@@ -4881,7 +4917,7 @@ function renderReports(open){
 
 function updRadio(dt){
   if (!planeCfg || !F) return;
-  RADIO.t += dt; RADIO.quiet += dt; radioNext(); updFighters(dt); updTags(); stepVJ(dt); updMP(dt); drawRadar();
+  RADIO.t += dt; RADIO.quiet += dt; radioNext(); updFighters(dt); updTags(); stepVJ(dt); zoneStep(dt); updMP(dt); drawRadar();
   if ((RADIO.chipT = (RADIO.chipT || 0) + dt) > .5){ RADIO.chipT = 0; radioChips(); const ph = RADIO.phase, f = F.onGround ? (ph === 'landed' ? 'GND' : 'TWR') : /dep|enroute/.test(ph) ? 'DEP' : ph === 'app' || ph === 'appTwr' ? 'APP' : 'TWR'; $('radioFreq').textContent = (nearestAirport()[0]?.code || '') + ' ' + f + ' ' + ({ TWR:FREQ.tower, GND:FREQ.ground, DEP:FREQ.dep, APP:FREQ.app }[f][0]); }
   if (!AI_ON){ RADIO.pending = null; return; }   // pas d'ATC de l'ordinateur : seul un vrai contrôleur parle
   const [ap, dist] = nearestAirport(), cs = CALL_EN, air = !F.onGround;
@@ -5426,7 +5462,10 @@ const SURF = [ { n:'', r:.018, b:.55, l:.9, g:1 }, { n:'PISTE MOUILLÉE', r:.02,
 const wxSurf = () => WX.surf >= 0 ? WX.surf : [0, 1, 2, 3, 4][WX.rain] || 0;
 const saveWx = () => { try { localStorage.setItem('sl3d_wx', JSON.stringify(WX)); } catch(e){} };
 // vent en m/s dans le repère de la physique (x est, y nord, z haut), plus faible près du sol, avec rafales
-function windAt(n){
+function windAt(n){ const w = windAt0(n), d = Math.hypot(n.x, n.y), rq = d > 18000 ? zoneReq(n.x, -n.y) : 0;
+  if (rq > 1){ const k = rq*EI/d; w[0] -= n.x*k; w[1] -= n.y*k; }   // couloir : vent vers l'île principale, il faut voler plus vite que lui
+  return w; }
+function windAt0(n){
   if (!WX.kt && !WX.gust) return [0, 0, 0];
   const agl = J ? Math.max(.5, n.h - J.ZREF - phGround(n.x, n.y)) : 300;
   const prof = clamp(.62 + .17*Math.log10(agl), .55, 1.15), t = n.t || 0;
