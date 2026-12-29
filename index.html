@@ -48,6 +48,8 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #welcome label{display:block;text-align:left;font-size:12px;font-weight:700;margin:10px 0 0;color:#7fe3d6}
 #welcome input{display:block;width:100%;box-sizing:border-box;margin-top:5px;background:#03080c;border:1px solid rgba(127,227,214,.4);border-radius:10px;color:#fff;padding:11px;font-size:16px}
 #wErr{color:#ff8a80;font-size:12px;min-height:16px;margin-top:8px}#wGo{width:100%;margin-top:6px;border:0;border-radius:12px;padding:13px;background:#7fe3d6;color:#062024;font-weight:900;font-size:16px;cursor:pointer}
+body.tv #tq,body.tv #pfdWrap,body.tv #mcp,body.tv #gear,body.tv #rud,body.tv #brake,body.tv #info{display:none!important}
+#towerBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:41;display:none;gap:6px;align-items:center;background:rgba(6,14,20,.9);border:1px solid #7fe3d6;border-radius:12px;padding:6px 10px;color:#e8f2f4;font:800 13px system-ui,sans-serif}#towerBar button{border:0;border-radius:8px;padding:6px 10px;background:#7fe3d6;color:#062024;font-weight:900;cursor:pointer}
 #gsBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:#c62828;color:#fff;font-weight:900;padding:6px 14px;border-radius:10px;letter-spacing:1px;font-size:12px}
 #clrBox{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(6,14,20,.94);border:1px solid #7fe3d6;color:#e8f2f4;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5}#clrBox button{border:0;border-radius:8px;padding:5px 9px;background:#7fe3d6;color:#062024;font-weight:800;cursor:pointer}
 .rdClr{margin-top:8px;padding:7px;border:1px solid rgba(127,227,214,.3);border-radius:9px}.rdClr input,.rdClr select{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:7px;color:#fff;padding:5px;min-width:0}
@@ -144,12 +146,12 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 #alist .a{color:#ffb020;border:1px solid #ffb020}
 
 /* PFD compact : vitesse + altitude */
-#pfdWrap .rg{width:128px;height:128px;display:block}
-#pfdWrap{display:flex;gap:4px;align-items:center;position:absolute;left:max(206px,calc(50% - 286px));bottom:8px;padding:4px;border-radius:10px;background:rgba(6,10,14,.62);border:1px solid rgba(255,255,255,.10)}
-#pfd{display:block;width:300px;height:128px}
+#pfdWrap .rg{width:108px;height:108px;display:block;position:absolute;bottom:-4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}#gAsi{left:-62px}#gAlt{right:-62px}
+#pfdWrap{position:absolute;left:max(266px,calc(50% - 124px));bottom:6px;padding:0;background:none;border:0}
+#pfd{display:block;width:240px;height:250px}
 
 /* Pilote automatique (MCP) */
-#mcp{position:absolute;left:max(206px,calc(50% - 154px));bottom:146px;width:300px;display:flex;align-items:center;gap:3px;padding:3px 4px;border-radius:9px;background:rgba(6,10,14,.66);border:1px solid rgba(255,255,255,.10);font-size:7px;color:#cfd8dc;font-weight:800}
+#mcp{position:absolute;left:max(236px,calc(50% - 154px));bottom:262px;width:300px;display:flex;align-items:center;gap:3px;padding:3px 4px;border-radius:9px;background:rgba(6,10,14,.66);border:1px solid rgba(255,255,255,.10);font-size:7px;color:#cfd8dc;font-weight:800}
 #mcp button{border:1px solid #4a535a;background:#1b2024;color:#cfd8dc;border-radius:4px;font-size:7px;font-weight:900;padding:3px 4px;line-height:1;cursor:pointer}
 #mcp button.on{background:#145c33;border-color:#39e17a;color:#eafff0;box-shadow:0 0 6px rgba(57,225,122,.5)}
 #mcp .ms{display:flex;align-items:center;gap:1px;background:#0c1013;border-radius:4px;padding:1px 2px}
@@ -347,7 +349,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
   <div class="ms"><b>ALT</b><button data-ap="alt,-500">−</button><span id="apA">3000</span><button data-ap="alt,500">+</button></div>
   <button id="apNAV" title="NAV : direction un aéroport, puis approche automatique (Y)">NAV</button><button id="apAPP" title="Approche automatique ILS (K)">APP</button><span id="apMode"></span>
  </div>
- <div id="pfdWrap"><canvas id="gAsi" class="rg" width="256" height="256" title="Anémomètre"></canvas><canvas id="pfd"></canvas><canvas id="gAlt" class="rg" width="256" height="256" title="Altimètre"></canvas></div>
+ <div id="pfdWrap"><canvas id="pfd"></canvas><canvas id="gAsi" class="rg" width="240" height="240" title="Anémomètre"></canvas><canvas id="gAlt" class="rg" width="240" height="240" title="Altimètre"></canvas></div>
  <div id="vjSmoke"></div>
 
  <div id="rud" class="glass"><div class="rt"></div><i id="rudK"></i></div>
@@ -400,6 +402,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 <label>Ton nom de pilote<input id="wName" maxlength="20" placeholder="ex. Mimine" autocomplete="off"></label>
 <label>Ton indicatif de vol<input id="wCall" maxlength="8" placeholder="ex. UAL175" autocomplete="off" style="text-transform:uppercase"></label>
 <div id="wErr"></div><button id="wGo">C'est parti 🛫</button></div></div>
+<div id="towerBar"><button id="twPrev">◀</button><span id="towerTxt">🗼</span><button id="twNext">▶</button><button id="twBack">📡 Retour au radar</button></div>
 <div id="gsBanner">⛔ GROUND STOP : interdiction de décoller</div><div id="clrBox"></div>
 <div id="radar"><canvas id="radarCv"></canvas><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
 <div class="modal" id="mMP"><div class="box"><h3>Multijoueur <button data-close>✕</button></h3><div id="mpBody"></div></div></div>
@@ -533,6 +536,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'29/12', t:'ADI rond et plus grand, sans bandes de vitesse ni d’altitude : l’anémomètre et l’altimètre ronds sont dans ses coins du bas. Le contrôleur peut regarder n’importe quel avion depuis la tour de contrôle de l’aéroport le plus proche, avec zoom automatique (bouton 🗼 sur le radar).' },
   { d:'29/12', t:'Anémomètre et altimètre ronds à l’ancienne de chaque côté de l’ADI. Nouvelle manette des gaz façon 737 (plus étroite et plus haute), avec poignées feu ENG 1 / ENG 2 FIRE qui s’allument et coupent le moteur en vidant l’extincteur.' },
   { d:'29/12', t:'Feu en cabine comme sur la photo d’Air Canada 797 : flammes qui percent le toit à l’avant, énorme colonne de fumée noire. On le voit en vol et à l’atterrissage, sur son avion, sur les avions de l’ordinateur (ils se posent en feu et s’arrêtent sur la piste) et sur les avions des autres joueurs.' },
   { d:'29/12', t:'On voit maintenant l’explosion quand un autre joueur s’écrase. Le contrôleur peut déclencher des pannes chez les joueurs, forcer leur vitesse (jusqu’à 4 500 kt) et changer la météo pour tout le monde. L’île secrète est partie à 80 km au sud : presque invisible, mais le contrôleur la voit sur son radar.' },
@@ -3628,7 +3632,7 @@ const pfd = $('pfd'), pg = pfd.getContext('2d'), eic = $('eicasC'), eg = eic.get
 let hudScale = 1;
 function sizeCanvases(){
   const k = Math.min(3, devicePixelRatio*hudScale);
-  pfd.width = 300*k; pfd.height = 128*k; pg.setTransform(k,0,0,k,0,0);
+  pfd.width = 240*k; pfd.height = 250*k; pg.setTransform(k,0,0,k,0,0);
   eic.width = 152*k; eic.height = 36*k; eg.setTransform(k,0,0,k,0,0);
 }
 function tape(x, y, w, h, val, step, labelEvery, side, bugs){
@@ -3648,15 +3652,16 @@ function tape(x, y, w, h, val, step, labelEvery, side, bugs){
   g.closePath(); g.fill(); g.stroke();
   g.fillStyle='#fff'; g.font='bold 14px Arial'; g.textAlign='center'; g.fillText(String(Math.round(val)), x+w/2, cy+5);
 }
-function drawADI(x, y, w, h){
-  const g = pg, e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), pitch = e.x/D2R, bank = -e.z/D2R, ppd = 2.6;
+function drawADI(x, y, w, h, round){
+  const g = pg, e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), pitch = e.x/D2R, bank = -e.z/D2R, ppd = h/38;
   const cx = x+w/2, cy = y+h/2;
-  g.save(); g.beginPath(); g.roundRect ? g.roundRect(x,y,w,h,6) : g.rect(x,y,w,h); g.clip();
+  g.save(); g.beginPath(); if (round) g.arc(cx, cy, w/2, 0, 7); else if (g.roundRect) g.roundRect(x,y,w,h,6); else g.rect(x,y,w,h); g.clip();
   g.translate(cx, cy); g.rotate(-bank*D2R); g.translate(0, pitch*ppd);
   g.fillStyle='#2f7fd0'; g.fillRect(-w*1.5,-h*3,w*3,h*3); g.fillStyle='#8a5a2b'; g.fillRect(-w*1.5,0,w*3,h*3);
   g.strokeStyle='#fff'; g.lineWidth=1.2; g.beginPath(); g.moveTo(-w*1.5,0); g.lineTo(w*1.5,0); g.stroke();
   g.fillStyle='#fff'; g.font='bold 7px Arial'; g.textAlign='right';
-  for (let a=-30; a<=30; a+=2.5){ if (!a) continue; const yy=-a*ppd, major = a%10===0, mid = a%5===0, L = major?34:mid?20:8;
+  const sk = h/100; g.font = `bold ${Math.round(7*sk)}px Arial`;
+  for (let a=-30; a<=30; a+=2.5){ if (!a) continue; const yy=-a*ppd, major = a%10===0, mid = a%5===0, L = (major?34:mid?20:8)*sk;
     if (Math.abs(a-pitch) > 22) continue;
     g.beginPath(); g.moveTo(-L/2,yy); g.lineTo(L/2,yy); g.stroke();
     if (major){ g.textAlign='right'; g.fillText(Math.abs(a), -L/2-2, yy+2.5); g.textAlign='left'; g.fillText(Math.abs(a), L/2+2, yy+2.5); } }
@@ -3665,18 +3670,18 @@ function drawADI(x, y, w, h){
   g.save(); g.translate(cx, cy); g.strokeStyle='#fff'; g.lineWidth=1; const R = h*0.46;
   g.beginPath(); g.arc(0,0,R,-Math.PI/2-60*D2R,-Math.PI/2+60*D2R); g.stroke();
   for (const a of [-60,-45,-30,-20,-10,0,10,20,30,45,60]){ const t=(a-90)*D2R, l = a%30===0?7:4; g.beginPath(); g.moveTo(Math.cos(t)*R, Math.sin(t)*R); g.lineTo(Math.cos(t)*(R+l), Math.sin(t)*(R+l)); g.stroke(); }
-  g.rotate(-bank*D2R); g.fillStyle = Math.abs(bank)>35 ? '#ffb020' : '#fff'; g.beginPath(); g.moveTo(0,-R+1); g.lineTo(-4,-R+8); g.lineTo(4,-R+8); g.closePath(); g.fill();
+  g.rotate(-bank*D2R); g.fillStyle = Math.abs(bank)>35 ? '#ffb020' : '#fff'; g.beginPath(); g.moveTo(0,-R+1); g.lineTo(-5,-R+10); g.lineTo(5,-R+10); g.closePath(); g.fill();
   g.restore();
   // maquette avion
   g.save(); g.translate(cx, cy); g.fillStyle='#000'; g.strokeStyle='#ffd23a'; g.lineWidth=2.4;
-  g.beginPath(); g.moveTo(-40,0); g.lineTo(-14,0); g.lineTo(-14,5); g.moveTo(40,0); g.lineTo(14,0); g.lineTo(14,5); g.stroke();
+  const ms = h/100; g.lineWidth = 2.4*ms; g.beginPath(); g.moveTo(-40*ms,0); g.lineTo(-14*ms,0); g.lineTo(-14*ms,5*ms); g.moveTo(40*ms,0); g.lineTo(14*ms,0); g.lineTo(14*ms,5*ms); g.stroke();
   g.fillStyle='#ffd23a'; g.fillRect(-2,-2,4,4); g.restore();
   // vitesse verticale (barre à droite de l'ADI)
-  const vsShow = F.f603 && F.f603.on ? F.f603.vs : F.vs, vsr = clamp(vsShow/6000,-1,1); g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(x+w-7, y+6, 5, h-12);
+  const vsShow = F.f603 && F.f603.on ? F.f603.vs : F.vs, vsr = clamp(vsShow/6000,-1,1); const vx0 = round ? x + w - 22 : x + w, vh = round ? h*.5 : h; if (round){ y += (h - vh)/2; h = vh; w = vx0 - x; } g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(x+w-7, y+6, 5, h-12);
   g.strokeStyle = vsShow < -1500 ? '#ffb020' : '#39e17a'; g.lineWidth=3; g.beginPath(); g.moveTo(x+w-4.5, cy); g.lineTo(x+w-4.5, cy - vsr*(h/2-8)); g.stroke();
   g.font='bold 8px Arial'; g.textAlign='right'; g.fillStyle = vsShow < -1500 ? '#ffb020' : '#fff'; g.fillText((vsShow>0?'+':'')+Math.round(vsShow/10)*10, x+w-10, y+11);
   // hauteur radio
-  if (!F.onGround && F.agl < 2500){ g.textAlign='center'; g.font='bold 11px Arial'; g.fillStyle = F.agl < 500 ? '#ffb020' : '#fff'; g.fillText(Math.round(F.agl), cx, y+h-6); }
+  if (!F.onGround && F.agl < 2500){ g.textAlign='center'; g.font='bold 12px Arial'; g.fillStyle = F.agl < 500 ? '#ffb020' : '#fff'; g.fillText(Math.round(F.agl), cx, round ? cy + 46 : y+h-6); }
 }
 /* ----- anémomètre et altimètre ronds « à l'ancienne », de chaque côté de l'ADI (style des vieux postes de pilotage) ----- */
 function gaugeFace(g, R){
@@ -3723,34 +3728,29 @@ function drawAsiGauge(cv, ias, vmo){
   gaugeGlass(g, R);
 }
 function drawPFD(){
-  const g = pg; g.clearRect(0,0,300,128);
-  const f6 = F.f603 && F.f603.on ? F.f603 : null, ias = Math.max(0, f6 ? f6.ias : F.f301 && F.f301.fake ? F.f301.fake : F.ias), altFt = f6 ? f6.alt : F.pos.y*FT, sw = pfdSwap, xs = sw ? 244 : 4, xa = sw ? 4 : 244;
+  const g = pg, W = 240, H = 250, cx = 120, cy = 118, Rr = 112; g.clearRect(0, 0, W, H);
+  const f6 = F.f603 && F.f603.on ? F.f603 : null, ias = Math.max(0, f6 ? f6.ias : F.f301 && F.f301.fake ? F.f301.fake : F.ias), altFt = f6 ? f6.alt : F.pos.y*FT;
   try { drawAsiGauge($('gAsi'), ias, planeCfg.vmo || 350); drawAltGauge($('gAlt'), altFt); } catch(e){}
   drawPFD.n = (drawPFD.n || 0) + 1; if (!(drawPFD.n % 10)) syncTQ();
-  g.fillStyle='rgba(220,230,235,.8)'; g.font='bold 7px Arial'; g.textAlign = sw ? 'right' : 'left'; g.fillText('IAS KT', sw ? 296 : 4, 8); g.textAlign = sw ? 'left' : 'right'; g.fillText('ALT FT', sw ? 4 : 296, 8);
-  const vsp = VSPD[planeCfg.id] || VSPD.b737;
-  tape(xs, 12, 52, 96, ias, 10, 2, sw ? 'R' : 'L', (g,cy,pp)=>{
-    const ex = sw ? xs : xs + 47;
-    const vs = F.stallA !== undefined ? Math.sqrt(Math.max(0, (planeCfg.mass*1000*9.81)/(0.5*1.225*(planeCfg.wing||125)*(0.22+0.092*F.stallA+FLAPS[F.flaps].cl))))*KT : 0;
-    g.fillStyle='rgba(230,40,30,.85)'; g.fillRect(ex, cy-(vs-ias)*pp, 5, 300);
-    const yo = cy - (Math.min(planeCfg.vmo||340, FLAPS[F.flaps].vfe)-ias)*pp; for (let yy=yo-300; yy<yo; yy+=6){ g.fillStyle=(Math.floor(yy/6)%2)?'#e22':'#000'; g.fillRect(ex,yy,5,6); }
-    if (F.onGround || F.agl < 1500){ g.font='bold 8px Arial'; g.textAlign = sw ? 'left' : 'right';
-      [['1', vsp[0]], ['R', vsp[1]], ['2', vsp[2]]].forEach(([l, v]) => { const yy = cy - (v - ias)*pp; g.fillStyle = '#3ad6ff'; g.fillRect(sw ? xs : xs + 42, yy - .7, 10, 1.4); g.fillText(l, sw ? xs + 12 : xs + 40, yy + 3); }); } });
-  tape(xa, 12, 52, 96, altFt, 20, 5, sw ? 'L' : 'R', (g,cy,pp)=>{ const gy = cy + (altFt - Math.max(0,terrainH(F.pos.x,F.pos.z))*FT)*pp; if (gy < 150){ g.fillStyle='rgba(200,120,40,.6)'; g.fillRect(xa, gy, 52, 150); } });
-  drawADI(66, 10, 168, 100);
-  if (vFlash.t > 0){ g.save(); g.globalAlpha = Math.min(1, vFlash.t); g.fillStyle = '#3ad6ff'; g.font = 'bold 15px Arial'; g.textAlign = 'center'; g.fillText(vFlash.txt, 150, 34); g.restore(); }
-  if (WX.kt > 0){ const e2 = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hd = ((-e2.y/D2R)%360+360)%360, rel = (WX.dir - hd)*D2R;
-    g.save(); g.translate(sw ? 260 : 80, 24); g.rotate(rel + Math.PI); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0,-6); g.lineTo(0,6); g.moveTo(-3,2); g.lineTo(0,6); g.lineTo(3,2); g.stroke(); g.restore();
-    g.fillStyle = '#fff'; g.font = 'bold 7px Arial'; g.textAlign = 'left'; g.fillText(String(Math.round(WX.dir)).padStart(3,'0') + '/' + Math.round(WX.kt) + (WX.gust ? 'G' : ''), sw ? 266 : 86, 27); }
-  const su = wxSurf(); if (su && (F.onGround || F.agl < 1000)){ g.fillStyle = su >= 3 ? '#ff7a6b' : '#ffb020'; g.font = 'bold 7px Arial'; g.textAlign = 'center'; g.fillText(SURF[su].n, 150, 106); }
+  // boîtier rond
+  const bz = g.createRadialGradient(cx, cy, Rr*.85, cx, cy, Rr + 6); bz.addColorStop(0, '#2a3036'); bz.addColorStop(1, '#07090b');
+  g.fillStyle = bz; g.beginPath(); g.arc(cx, cy, Rr + 5, 0, 7); g.fill();
+  drawADI(cx - Rr + 6, cy - Rr + 6, 2*Rr - 12, 2*Rr - 12, true);
+  g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, Rr - 6, 0, 7); g.stroke();
+  const gl = g.createLinearGradient(cx - Rr, cy - Rr, cx + Rr*.3, cy + Rr*.3); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, Rr - 6, 0, 7); g.fill();
+  if (vFlash.t > 0){ g.save(); g.globalAlpha = Math.min(1, vFlash.t); g.fillStyle = '#3ad6ff'; g.font = 'bold 15px Arial'; g.textAlign = 'center'; g.fillText(vFlash.txt, cx, cy - 50); g.restore(); }
   const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'), hdg = ((-e.y/D2R)%360+360)%360;
+  if (WX.kt > 0){ const rel = (WX.dir - hdg)*D2R;
+    g.save(); g.translate(W - 26, 34); g.rotate(rel + Math.PI); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0,-6); g.lineTo(0,6); g.moveTo(-3,2); g.lineTo(0,6); g.lineTo(3,2); g.stroke(); g.restore();
+    g.fillStyle = '#fff'; g.font = 'bold 7px Arial'; g.textAlign = 'right'; g.fillText(String(Math.round(WX.dir)).padStart(3,'0') + '/' + Math.round(WX.kt) + (WX.gust ? 'G' : ''), W - 2, 50); }
+  const su = wxSurf(); if (su && (F.onGround || F.agl < 1000)){ g.fillStyle = su >= 3 ? '#ff7a6b' : '#ffb020'; g.font = 'bold 7px Arial'; g.textAlign = 'center'; g.fillText(SURF[su].n, cx, cy + 62); }
   const lev = F.eng.reduce((a,x)=>a+x.lever,0)/F.eng.length, rev = F.eng.some(x=>x.rev);
-  g.font='bold 8px Arial'; g.textAlign='left';
-  g.fillStyle='#fff'; g.fillText('VOLETS '+FLAPS[Math.round(F.flapsAct)].d, 4, 123);
-  g.fillStyle = F.gearPos>=1 ? '#39e17a' : F.gearPos<=0 ? '#93a7b0' : '#ffb020'; g.fillText(F.gearPos>=1?'TRAIN ▼':F.gearPos<=0?'TRAIN ▲':'TRAIN ⇅', 64, 123);
-  g.fillStyle='#fff'; g.textAlign='center'; g.font='bold 9px Arial'; g.fillText('CAP '+String(Math.round(hdg)).padStart(3,'0')+'°', 150, 123);
-  g.textAlign='left'; g.font='bold 8px Arial'; g.fillStyle = rev ? '#ffb020' : '#39e17a'; g.fillText((rev?'REV ':'GAZ ')+Math.round(lev*100)+'%', 196, 123);
-  if (F.sbAct > .05){ g.fillStyle='#ffb020'; g.fillText('SPD BRK', 250, 123); }
+  // coins du haut : volets, train, gaz ; en bas, entre les deux cadrans : le cap
+  g.font = 'bold 8px Arial'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('VOLETS ' + FLAPS[Math.round(F.flapsAct)].d, 2, 10);
+  g.fillStyle = rev ? '#ffb020' : '#39e17a'; g.fillText((rev ? 'REV ' : 'GAZ ') + Math.round(lev*100) + '%', 2, 21);
+  g.textAlign = 'right'; g.fillStyle = F.gearPos >= 1 ? '#39e17a' : F.gearPos <= 0 ? '#93a7b0' : '#ffb020'; g.fillText(F.gearPos >= 1 ? 'TRAIN ▼' : F.gearPos <= 0 ? 'TRAIN ▲' : 'TRAIN ⇅', W - 2, 10);
+  if (F.sbAct > .05){ g.fillStyle = '#ffb020'; g.fillText('SPD BRK', W - 2, 21); }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 10px Arial'; g.fillText('CAP ' + String(Math.round(hdg)).padStart(3, '0') + '°', cx, H - 3);
 }
 function drawEICAS(){
   const g = eg, W = 152; g.clearRect(0,0,W,36); const n = F.eng.length, w = W/n;
@@ -3895,7 +3895,7 @@ async function shareRecv(all){
 }
 function updShared(dt){
   for (const R of SHARE.remote.values()){ const s = R.s; if (!s) continue; R.obj.position.lerp(_explV.set(s.x, s.y, s.z), Math.min(1, dt*3)); R.obj.quaternion.slerp(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw), Math.min(1, dt*4));
-    const d = camera.position.distanceTo(R.obj.position); R.near.visible = d < 2500; R.far.visible = d >= 2500;
+    const d = lodDist(R.obj.position); R.near.visible = d < 2500; R.far.visible = d >= 2500;
     if (s.fi > 0 && !s.cr && d < 20000) burnFx(R.obj, R.dims, s.fi, (s.kt || 0) < 8, dt, null);
     if (!s.cr && !F.crashed && !F.slide && R.obj.position.distanceTo(F.pos) < (dims.span + R.dims.span)*.38) crash(`Collision en vol avec ${s.c} !`, { collision:true }); }
 }
@@ -3903,26 +3903,26 @@ function updShared(dt){
 function updNpcs(dt){
   incStep(dt);
   for (const n of NPCS){
-    if (n.state === 'crashed'){ const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
+    if (n.state === 'crashed'){ const d = lodDist(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
     if (n.fail === 'cabine' && n.mode !== 'atc'){ npcCabinFire(n, dt); if (n.state === 'roll' && n.v < 14) n.state = 'burning'; }
-    if (n.state === 'burning'){ n.v = 0; const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
-    if (n.mode === 'atc'){ atcStep(n, dt); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
-    if (n.mode === 'cruise'){ cruiseStep(n, dt); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
-    if (n.doom){ npcDoomStep(n, dt); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
+    if (n.state === 'burning'){ n.v = 0; const d = lodDist(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
+    if (n.mode === 'atc'){ atcStep(n, dt); const d = lodDist(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
+    if (n.mode === 'cruise'){ cruiseStep(n, dt); const d = lodDist(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
+    if (n.doom){ npcDoomStep(n, dt); const d = lodDist(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
     if (n.mode === 'parked'){ }
     else if (n.mode === 'incursion'){
       if (n.state === 'gone'){ if (n.obj.parent === scene) n.obj.visible = false; continue; }
       n.timer -= dt; n.lat += n.vl*dt; if (Math.abs(n.lat) > n.rwy.w/2 + 60 && n.vl) n.vl = 0;
       const r = n.rwy; n.obj.position.set(r.x1 + r.ux*n.a - r.uz*n.lat, r.elev + .2, r.z1 + r.uz*n.a + r.ux*n.lat);
       n.obj.rotation.set(0, n.yaw, 0); if (n.timer <= 0){ n.state = 'gone'; n.obj.visible = false; }
-      const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue;
+      const d = lodDist(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue;
     }
     else if (n.state === 'gone' && n.atc){ scene.remove(n.obj); n.dead = true; continue; }
     else if (n.state === 'gone'){ n.timer -= dt; if (n.timer <= 0 && !(n.mode==='arrive' && atcEmergency)) resetNpc(n); continue; }
     else if (n.mode === 'arrive'){
       if (n.state === 'final'){
         if (atcEmergency && n.s < -2500){ n.state='gone'; n.obj.visible=false; n.timer=40; continue; } // dégagés pour l'urgence
-        if (n.goAround){ n.v = Math.min(88, n.v + 2*dt); n.s += n.v*dt; n.h += 10*dt; n.pitch = Math.min(.14, n.pitch + dt*.05); npcPose(n); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500;
+        if (n.goAround){ n.v = Math.min(88, n.v + 2*dt); n.s += n.v*dt; n.h += 10*dt; n.pitch = Math.min(.14, n.pitch + dt*.05); npcPose(n); const d = lodDist(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500;
           if (n.s > n.rwy.len + 9000){ n.goAround = false; n.state = 'gone'; n.obj.visible = false; n.timer = 60; } continue; }
         n.s += n.v*dt; n.h = Math.max(0, -n.s*Math.tan(3*D2R)) + 15*clamp(-n.s/600,0,1);
         if (n.s > 350){ n.state = 'roll'; n.h = 0; n.pitch = 0.02; }
@@ -3935,7 +3935,7 @@ function updNpcs(dt){
         if (n.s > n.rwy.len + 12000){ n.state='gone'; n.obj.visible=false; n.timer = 40 + Math.random()*50; } }
     }
     if (n.mode !== 'parked') npcPose(n);
-    const d = camera.position.distanceTo(n.obj.position), lod = n.mode === 'parked' ? 1300 : 2500; n.near.visible = d < lod; n.far.visible = d >= lod;
+    const d = lodDist(n.obj.position), lod = n.mode === 'parked' ? 1300 : 2500; n.near.visible = d < lod; n.far.visible = d >= lod;
   }
   for (let i = NPCS.length - 1; i >= 0; i--) if (NPCS[i].dead) NPCS.splice(i, 1);
   shareNpcs(dt); updShared(dt);
@@ -4622,7 +4622,7 @@ function updMP(dt){
   for (const R of MP.remote.values()){ const s = R.s; if (!s) continue; const k = Math.min(2, (now - s.t)/1000);   // on prolonge le mouvement entre deux messages
     const want = new THREE.Vector3(s.x + s.vx*k, s.y + s.vy*k, s.z + s.vz*k); R.obj.position.lerp(want, Math.min(1, dt*8));
     R.obj.quaternion.slerp(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw), Math.min(1, dt*8));
-    const d = camera.position.distanceTo(R.obj.position); R.near.visible = d < 3000; R.far.visible = d >= 3000;
+    const d = lodDist(R.obj.position); R.near.visible = d < 3000; R.far.visible = d >= 3000;
     if (s.fi > 0 && d < 20000) burnFx(R.obj, R.dims, s.fi, (s.kt || 0) < 8, dt, _bw.set(s.vx || 0, s.vy || 0, s.vz || 0).clone());
     // collision avec un autre joueur
     if (!F.crashed && !s.c && R.obj.position.distanceTo(F.pos) < (dims.span + R.dims.span)*.35 && !F.onGround) crash(`Collision en vol avec ${s.n} !`, { collision:true });
@@ -4656,7 +4656,8 @@ function radarOpen(){
   RADAR.on = true; $('radar').classList.add('on'); radarMapImg(); RADAR.cx = F.pos.x; RADAR.cz = F.pos.z;
   if (MP.on) mpSend(true); renderRadarSide(); msg('🎧 Tu es contrôleur : clique sur un avion pour lui donner un cap, une altitude, une vitesse ou une destination.');
 }
-function radarClose(){ RADAR.on = false; $('radar').classList.remove('on'); if (MP.on) mpSend(true); }
+$('twPrev').onclick = () => towerNext(-1); $('twNext').onclick = () => towerNext(1); $('twBack').onclick = () => towerClose(true);
+function radarClose(){ if (TV.on) towerClose(false); RADAR.on = false; $('radar').classList.remove('on'); if (MP.on) mpSend(true); }
 function radarTargets(){
   const T = [];
   for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc') continue; if (s.c){ T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: s.x, z: s.z, alt: 0, kt: 0, hdg: 0, human:true, crashed:true }); continue; } if (!R.obj.visible) continue; T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true }); }
@@ -4712,6 +4713,7 @@ function renderRadarSide(){
     <div class="rdClr" style="border-color:#7fe3d6"><b>➕ Créer un avion</b>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><select id="cT">${PLANES.map(p => `<option value="${p.id}">${esc(p.short || p.name)}</option>`).join('')}</select><input id="cC" placeholder="Indicatif (ex. AFR447)" maxlength="10"><input id="cA" type="number" value="5000" step="500" title="Altitude (ft)"><input id="cS" type="number" value="250" min="60" max="4500" step="10" title="Vitesse (kt)"><input id="cH" type="number" value="90" min="0" max="359" title="Cap (°)"><button id="cGo">📍 Placer sur la carte</button></div>
       ${ATCN.placing ? '<div style="color:#ffd36a;font-size:11px;margin-top:4px">Clique sur la carte à l’endroit où il doit apparaître…</div>' : ''}</div>
+    ${sel && !sel.crashed ? `<button id="rdTower" style="width:100%;margin-top:6px;background:#2b4b5a;color:#dff">🗼 Voir ${esc(sel.call)} depuis la tour</button>` : ''}
     ${sel && sel.uid && !sel.crashed ? `<div class="rdClr" style="border-color:#ff8a80"><b style="color:#ff8a80">⚠ Panne pour ${esc(sel.call)}</b><div style="display:flex;gap:4px;margin-top:4px"><select id="pF" style="flex:1;min-width:0">${FAILS.map(f => `<option value="${f[0]}">${esc(f[1])}</option>`).join('')}</select><button id="pFGo" style="background:#c62828;color:#fff">⚠</button></div><div style="font-size:10px;opacity:.65;margin-top:3px">La panne se déclenche tout de suite dans le jeu du pilote.</div>
       <div style="display:flex;gap:4px;margin-top:6px"><input id="pV" type="number" min="60" max="4500" step="10" placeholder="Vitesse (kt)" style="flex:1;min-width:0"><button id="pVGo">⚡ Forcer la vitesse</button></div></div>` : ''}
     <div class="rdClr" style="border-color:#3ad6ff"><b style="color:#3ad6ff">🌦 Météo pour tout le monde</b>
@@ -4728,6 +4730,7 @@ function renderRadarSide(){
   const rn = $('rdNpc'); if (rn) rn.onchange = e => { RADAR.hideNpc = !e.target.checked; renderRadarSide(); };
   const cg = $('rdClrGo'); if (cg) cg.onclick = () => clrSend(sel);
   const gb = $('rdGs'); if (gb) gb.onclick = () => groundStopSet(!MP.groundStop);
+  const tw = $('rdTower'); if (tw) tw.onclick = () => towerOpen(sel.id);
   const pv = $('pVGo'); if (pv) pv.onclick = () => { const v = clamp(+$('pV').value, 0, 4500); if (!v) return; if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, spd2: v, by: MP.name || 'ATC', t: Date.now() }); msg(`⚡ ${sel.call} mis à ${v} kt`); };
   $('wGo').onclick = () => { const o = { dir: (+$('wD').value || 0) % 360, kt: +$('wK').value || 0, rain: +$('wR').value || 0, gust: $('wG').checked }; wxSend(o); Object.assign(WX, o); wxSet(); };
   const pf = $('pFGo'); if (pf) pf.onclick = () => { const k = $('pF').value, f = FAILS.find(x => x[0] === k); if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, fail: k, by: MP.name || 'ATC', t: Date.now() }); msg(`⚠ Panne envoyée à ${sel.call} : ${f ? f[1] : k}`); };
@@ -5090,7 +5093,7 @@ function genCockpit(on){
     box(.42,.3,.75, 0,-.72,-.45, dark);                    // pupitre central
     for (const xs of [-.55,.55]){ box(.06,.32,.06, xs,-.62,-.6, dark); const w = new THREE.Mesh(new THREE.TorusGeometry(.13,.02,8,20,Math.PI), dark); w.position.set(xs,-.44,-.6); w.rotation.z = Math.PI; ckGroup.add(w); }
     ckTex = new THREE.CanvasTexture($('pfd')); ckTex.colorSpace = THREE.SRGBColorSpace;
-    for (const xs of [-.62, .62]){ const sc = new THREE.Mesh(new THREE.PlaneGeometry(.5,.22), new THREE.MeshBasicMaterial({ map:ckTex })); sc.position.set(xs,-.4,-1.035); sc.rotation.x = -.25; ckGroup.add(sc); }
+    for (const xs of [-.62, .62]){ const sc = new THREE.Mesh(new THREE.PlaneGeometry(.27,.28), new THREE.MeshBasicMaterial({ map:ckTex })); sc.position.set(xs,-.4,-1.035); sc.rotation.x = -.25; ckGroup.add(sc); }
     const eic = new THREE.Mesh(new THREE.PlaneGeometry(.34,.18), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture($('eicasC')) })); eic.position.set(0,-.43,-1.04); eic.rotation.x = -.25; ckGroup.add(eic); ckGroup.userData.eic = eic.material.map;
     plane.add(ckGroup);
   }
@@ -5098,7 +5101,31 @@ function genCockpit(on){
   ckTex.needsUpdate = true; ckGroup.userData.eic.needsUpdate = true;
 }
 let orbitA = 0;
+/* ----- vue depuis la tour de contrôle : le contrôleur regarde un avion aux jumelles depuis la tour de l'aéroport le plus proche ----- */
+const TV = { on:false, id:null, ap:null, fov0:null, t:0 };
+const lodDist = p => camera.position.distanceTo(p)*(TV.on ? camera.fov/55 : 1);   // en zoom, on garde les modèles détaillés
+function towerPos(ap){ const r = RUNWAYS.find(x => x.ap === ap); if (!r) return null; const mx = (r.x1 + r.x2)/2, mz = (r.z1 + r.z2)/2, nx = -r.uz, nz = r.ux, off = (ap.size === 'big' ? 700 : 420);
+  for (const s of [1, -1]){ const x = mx + nx*off*s, z = mz + nz*off*s, h = terrainH(x, z); if (h > -1) return new THREE.Vector3(x, Math.max(h, 0) + (ap.size === 'big' ? 55 : 32), z); }
+  return new THREE.Vector3(mx + nx*off, r.elev + 40, mz + nz*off); }
+function towerFind(id){ if (id && id[0] === 's'){ const R = SHARE.remote.get(id.slice(1)); return R ? { pos:R.obj.position, span:R.dims.span, call:R.s && R.s.c } : null; }
+  const T = atcFind(id); if (!T) return null; return { pos:T.pos, span: T.npc ? T.npc.dims.span : T.me ? dims.span : (MP.remote.get((id || '').slice(1)) || {}).dims?.span || 30, call: T.npc ? T.npc.call : T.me ? CALLSIGN : (MP.list[(id || '').slice(1)] || {}).cs }; }
+function towerOpen(id){ const T = towerFind(id); if (!T) return msg('Avion introuvable');
+  TV.on = true; document.body.classList.add('tv'); TV.id = id; TV.fov0 = TV.fov0 || camera.fov; TV.ap = null; $('radar').classList.remove('on'); $('towerBar').style.display = 'flex'; towerPick(T.pos); towerLabel(); }
+function towerPick(p){ let best = null, bd = 1e12; for (const a of AIRPORTS){ const r = RUNWAYS.find(x => x.ap === a); if (!r) continue; const d = Math.hypot((r.x1 + r.x2)/2 - p.x, (r.z1 + r.z2)/2 - p.z); if (d < bd){ bd = d; best = a; } } if (best !== TV.ap){ TV.ap = best; TV.pos = towerPos(best); towerLabel(); } }
+function towerLabel(){ const T = towerFind(TV.id); $('towerTxt').textContent = `🗼 Tour de ${TV.ap ? TV.ap.code : '?'} · ${T && T.call || TV.id}`; }
+function towerClose(back){ TV.on = false; document.body.classList.remove('tv'); if (TV.fov0){ camera.fov = TV.fov0; camera.updateProjectionMatrix(); } $('towerBar').style.display = 'none'; if (back && RADAR.on) $('radar').classList.add('on'); }
+function towerNext(d){ const L = radarTargets().filter(t => !t.crashed), i = L.findIndex(t => t.id === TV.id); const n = L[(i + d + L.length) % L.length]; if (n){ TV.id = n.id; RADAR.sel = n.id; const T = towerFind(n.id); if (T) towerPick(T.pos); towerLabel(); } }
+function towerCam(dt){
+  if (!TV.on) return false; const T = towerFind(TV.id); if (!T){ towerNext(1); if (!towerFind(TV.id)){ towerClose(true); return false; } return true; }
+  TV.t -= dt; if (TV.t <= 0){ TV.t = 4; towerPick(T.pos); }
+  camera.position.copy(TV.pos); camera.up.set(0, 1, 0); camera.lookAt(T.pos);
+  const d = TV.pos.distanceTo(T.pos), want = clamp(2*Math.atan(Math.max(45, T.span*2.6)/(2*Math.max(d, 1)))/D2R, 1.2, 62);
+  camera.fov += (want - camera.fov)*Math.min(1, dt*3); camera.updateProjectionMatrix();
+  if (modelRoot) modelRoot.visible = !F.crashed || F.stopped && !F.fragmented;
+  return true;
+}
 function updCamera(dt){
+  if (towerCam(dt)) return;
   if (watchCam(dt)) return;
   if (TRUCKS.length) updTrucks(dt);
   const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ');
