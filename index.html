@@ -149,11 +149,12 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 #pfdWrap .rg{width:80px;height:80px;display:block;position:absolute;bottom:-4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}#gAsi{left:-46px}#gAlt{right:-46px}
 #pfdWrap{position:absolute;right:56px;bottom:6px;padding:0;background:none;border:0}
 #stick{display:none!important}
-#rud{right:auto!important;left:max(196px,calc(50% - 230px))!important;bottom:44px!important;width:300px!important;height:18px!important}
+#rud{right:auto!important;left:max(196px,calc(50% - 180px))!important;bottom:36px!important;width:236px!important;height:14px!important}
+#rud i{height:10px!important;top:2px!important}
 #pfd{display:block;width:172px;height:179px}
 
 /* Pilote automatique (MCP) */
-#mcp{position:absolute;left:max(196px,calc(50% - 230px));bottom:8px;width:300px;display:flex;align-items:center;gap:3px;padding:3px 4px;border-radius:9px;background:rgba(6,10,14,.66);border:1px solid rgba(255,255,255,.10);font-size:7px;color:#cfd8dc;font-weight:800}
+#mcp{position:absolute;left:max(196px,calc(50% - 180px));bottom:6px;width:300px;transform:scale(.8);transform-origin:left bottom;display:flex;align-items:center;gap:3px;padding:3px 4px;border-radius:9px;background:rgba(6,10,14,.66);border:1px solid rgba(255,255,255,.10);font-size:7px;color:#cfd8dc;font-weight:800}
 #mcp button{border:1px solid #4a535a;background:#1b2024;color:#cfd8dc;border-radius:4px;font-size:7px;font-weight:900;padding:3px 4px;line-height:1;cursor:pointer}
 #mcp button.on{background:#145c33;border-color:#39e17a;color:#eafff0;box-shadow:0 0 6px rgba(57,225,122,.5)}
 #mcp .ms{display:flex;align-items:center;gap:1px;background:#0c1013;border-radius:4px;padding:1px 2px}
@@ -538,6 +539,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'29/12', t:'Nouvelle carte : Capville International a 4 pistes (08L/08R et 07L/07R) comme LAX, coincé entre une montagne de 1 100 m et la mer. Plus d’arbres (38 000), villes plus grandes avec beaucoup plus d’immeubles et 4 nouvelles villes (Bellerive, Hautes-Terres, Rochefort, Mariniers). Pilote auto et palonnier plus petits.' },
   { d:'29/12', t:'ADI rond et plus grand, sans bandes de vitesse ni d’altitude : l’anémomètre et l’altimètre ronds sont dans ses coins du bas. Le contrôleur peut regarder n’importe quel avion depuis la tour de contrôle de l’aéroport le plus proche, avec zoom automatique (bouton 🗼 sur le radar).' },
   { d:'29/12', t:'Anémomètre et altimètre ronds à l’ancienne de chaque côté de l’ADI. Nouvelle manette des gaz façon 737 (plus étroite et plus haute), avec poignées feu ENG 1 / ENG 2 FIRE qui s’allument et coupent le moteur en vidant l’extincteur.' },
   { d:'29/12', t:'Feu en cabine comme sur la photo d’Air Canada 797 : flammes qui percent le toit à l’avant, énorme colonne de fumée noire. On le voit en vol et à l’atterrissage, sur son avion, sur les avions de l’ordinateur (ils se posent en feu et s’arrêtent sur la piste) et sur les avions des autres joueurs.' },
@@ -856,6 +858,10 @@ function archH(x, z){
   for (const R of RIDGES){ let dd = 1e9; for (let k = 0; k < R.pts.length-1; k++) dd = Math.min(dd, segDist(x, z, R.pts[k], R.pts[k+1])[0]);
     if (dd < R.w*2.5){ const ridged = 1 - Math.abs(2*fbm(x*6e-4 + 5, z*6e-4 - 3) - 1); h = Math.max(h, 20 + R.peak*Math.exp(-Math.pow(dd/R.w, 2)*(1.5 - .7*ridged))*(.65 + .45*ridged)*sstep(.02, .2, e)); } }
   const flat = sstep(3200, 6500, Math.hypot(x - 5200, z - 3000)); h = lerp(Math.min(h, 14 + 14*nR), h, flat);   // plaine de Capville
+  const flat2 = sstep(2700, 4600, Math.hypot(x - 1900, z - 4100)); h = lerp(Math.min(h, 10 + 12*nR), h, flat2);  // plaine de l'aéroport aux 4 pistes
+  // la montagne juste au nord de l'aéroport (comme les Santa Monica derrière LAX) : l'aéroport est coincé entre elle et la mer
+  { const M = [[700,-500],[2600,-900],[4600,-500],[6800,-150]]; let dd = 1e9; for (let k = 0; k < M.length-1; k++) dd = Math.min(dd, segDist(x, z, M[k], M[k+1])[0]);
+    if (dd < 3600){ const rg = 1 - Math.abs(2*fbm(x*7e-4 - 8, z*7e-4 + 4) - 1); h = Math.max(h, 30 + 1150*Math.exp(-Math.pow(dd/1350, 2)*(1.4 - .6*rg))*(.6 + .5*rg)*sstep(.03, .2, e)); } }
   return h;
 }
 const HM = MAPID === 'la' ? (() => { const b = atob($('lamap').textContent.trim()), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new Int16Array(u.buffer); })()
@@ -889,7 +895,7 @@ const LA_AIRPORTS = [
 ];
 // Archipel : [x1, z1, x2, z2, largeur, suffixe (L/R/C pour le sens 1→2)] en mètres ; les numéros de piste sont calculés d'après le cap
 const ARCH_AIRPORTS = [
-  { code:'CAP', name:'Capville International', size:'big', town:'Capville', loc:[ [300, 3600, 3500, 3000, 60, 'L'], [400, 5050, 3400, 4480, 45, 'R'] ] },
+  { code:'CAP', name:'Capville International (4 pistes, entre la montagne et la mer)', size:'big', town:'Capville', loc:[ [258, 3374, 3458, 2774, 60, 'L'], [300, 3600, 3500, 3000, 45, 'R'], [400, 5050, 3270, 4006, 45, 'L'], [479, 5266, 3349, 4222, 60, 'R'] ] },
   { code:'PIN', name:'Les Pins', size:'mid', town:'Boisvert', loc:[ [-3200, -5600, -1300, -5000, 40, ''] ] },
   { code:'CLR', name:'La Clairière', size:'strip', town:'Valfeuille', slope:.03, ditch:{ ends:[2], depth:14 }, loc:[ [-7800, 1200, -7100, 1650, 23, ''] ] },
   { code:'PTN', name:'Port-Nord', size:'mid', town:'Port-Nord', ditch:{ ends:[1,2], depth:16 }, loc:[ [4300, -4700, 6300, -4150, 40, ''] ] },
@@ -1102,7 +1108,7 @@ function glowTex(){ if (glowTex.t) return glowTex.t; const cv = document.createE
 }
 // ---- terrain ----
 // villes de l'Archipel : [nom, x, z, rayon, immeubles, h min, h max]
-const TOWNS = [ ['Capville', 6600, 2700, 2300, 230, 15, 150], ['Boisvert', -900, -6500, 600, 28, 5, 12], ['Valfeuille', -8500, 2800, 550, 24, 5, 11], ['Port-Nord', 6900, -5600, 650, 30, 5, 14], ['Sablon', -300, 6700, 450, 18, 4, 9] ];
+const TOWNS = [ ['Capville', 6600, 2700, 2300, 520, 12, 190], ['Boisvert', -900, -6500, 700, 90, 5, 22], ['Valfeuille', -8500, 2800, 650, 70, 5, 18], ['Port-Nord', 6900, -5600, 800, 120, 6, 40], ['Sablon', -300, 6700, 550, 60, 4, 14], ['Bellerive', 1300, 6600, 800, 130, 6, 45], ['Hautes-Terres', -5600, 4700, 650, 70, 5, 20], ['Rochefort', 1800, -3600, 750, 95, 6, 35], ['Mariniers', 8300, -3600, 600, 70, 5, 24] ];
 const URB = MAPID !== 'la' ? TOWNS.map(([n,x,z,r]) => ({ x, z, r: r*1.6 })) : [ // [lat, lon, rayon m] : zones très urbanisées
   [34.051,-118.252,6000],[34.062,-118.33,7000],[33.96,-118.33,9000],[33.86,-118.25,9000],[33.78,-118.19,6000],[34.18,-118.40,10000],[34.15,-118.18,6000],[34.02,-118.45,4000],[33.95,-118.12,9000],[34.06,-118.10,7000],[34.22,-118.55,6000]
 ].map(([la,lo,r]) => { const [x,z]=ll(la,lo); return {x,z,r}; });
@@ -1367,7 +1373,7 @@ function hitBuilding(x, y, z, pad){ const l = BGRID.get(Math.floor(x/250)+','+Ma
 // ---- forêts : beaucoup d'arbres autour des pistes, on peut les toucher ----
 const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:null, felled:[], nRing:0 };
 {
-  const MAXT = MAPID === 'la' ? 3500 : 16000, X = new Float32Array(MAXT), Z = new Float32Array(MAXT), Y = new Float32Array(MAXT), Hh = new Float32Array(MAXT), Rr = new Float32Array(MAXT);
+  const MAXT = MAPID === 'la' ? 3500 : 38000, X = new Float32Array(MAXT), Z = new Float32Array(MAXT), Y = new Float32Array(MAXT), Hh = new Float32Array(MAXT), Rr = new Float32Array(MAXT);
   let n = 0;
   // zone dégagée autour de chaque piste (latérale selon la taille du terrain), et dans l'axe au-delà des seuils
   const clearOf = (x, z) => { for (const r of RUNWAYS){ const [a, l] = rwyLocal(r, x, z), big = r.ap.size === 'big', side = r.w/2 + (big ? 110 : r.ap.size === 'mid' ? 55 : 22), ext = big ? 240 : 120;
@@ -1387,8 +1393,8 @@ const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:
         add(r.x1 + r.ux*a + nx*l, r.z1 + r.uz*a + nz*l); } }
     TREES.nRing = n;
     // 2) forêts de l'île (taches de bruit), plus denses sur les collines
-    for (let t = 0; t < 140000 && n < MAXT; t++){ const x = MAP.X0 + Math.random()*(MAP.X1 - MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1 - MAP.Z0);
-      if (fbm(x*6e-4 + 3, z*6e-4 + 11) < .5) continue; add(x, z); }
+    for (let t = 0; t < 420000 && n < MAXT; t++){ const x = MAP.X0 + Math.random()*(MAP.X1 - MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1 - MAP.Z0);
+      if (fbm(x*6e-4 + 3, z*6e-4 + 11) < .4) continue; add(x, z); }
   } else {
     for (let i = 0; i < MAXT*6 && n < MAXT; i++){ const x = MAP.X0 + Math.random()*(MAP.X1 - MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1 - MAP.Z0), h = baseH(x, z);
       if (h < 60 || h > 1700 || urban(x, z) > .5 || airportMask(x, z)[0] > 0) continue; add(x, z); }
