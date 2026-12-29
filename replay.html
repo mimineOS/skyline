@@ -188,14 +188,14 @@ const ARCH_AIRPORTS = [
   { code:'BAI', name:'Baie des Sables (plage)', size:'mid', town:'', beach:true, loc:[ [3500, 5900, 3500, 8020, 45, ''] ] },
   // altiport sur la crête, au sommet de l'île, à près de 900 m (comme Courchevel) : ravins des deux côtés
   // ---- l'île secrète (au sud) ----
-  { code:'VOL', name:'Volcan International (île secrète)', size:'big', town:'', loc:[ [9000, 33250, 8375, 36795, 60, 'R'], [9886, 33406, 9261, 36951, 60, 'L'] ] },
-  { code:'ANS', name:'Anse du Nord (île secrète)', size:'mid', town:'', loc:[ [-3250, 23000, -932, 22379, 45, ''] ] },
-  { code:'FLA', name:'Flanc Ouest (île secrète, piste de montagne)', size:'strip', town:'', loc:[ [-5750, 27750, -5750, 29350, 25, ''] ] },
+  { code:'VOL', name:'Volcan International (île secrète)', size:'big', town:'', loc:[ [9000, 93250, 8375, 96795, 60, 'R'], [9886, 93406, 9261, 96951, 60, 'L'] ] },
+  { code:'ANS', name:'Anse du Nord (île secrète)', size:'mid', town:'', loc:[ [-3250, 83000, -932, 82379, 45, ''] ] },
+  { code:'FLA', name:'Flanc Ouest (île secrète, piste de montagne)', size:'strip', town:'', loc:[ [-5750, 87750, -5750, 89350, 25, ''] ] },
   { code:'PIC', name:'Altiport du Pic (sommet, piste en pente)', size:'strip', town:'', slope:-.09, ditch:{ ends:[1], depth:28 }, loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
 ];
 const TOWNS = [ ['Capville', 6600, 2700, 2300, 230, 15, 150], ['Boisvert', -900, -6500, 600, 28, 5, 12], ['Valfeuille', -8500, 2800, 550, 24, 5, 11], ['Port-Nord', 6900, -5600, 650, 30, 5, 14], ['Sablon', -300, 6700, 450, 18, 4, 9] ];
 let MAP = null, HM = null, AIRPORTS = [], RUNWAYS = [], APRONS = [], MAPID = 'arch', HM2 = null;
-const MAP2 = { X0:-9319, Z0:19836, CELL:77, NC:294, NR:264 }; MAP2.X1 = MAP2.X0 + (MAP2.NC - 1)*MAP2.CELL; MAP2.Z1 = MAP2.Z0 + (MAP2.NR - 1)*MAP2.CELL;   // l'île secrète du sud
+const MAP2 = { X0:-9319, Z0:79836, CELL:77, NC:294, NR:264 }; MAP2.X1 = MAP2.X0 + (MAP2.NC - 1)*MAP2.CELL; MAP2.Z1 = MAP2.Z0 + (MAP2.NR - 1)*MAP2.CELL;   // l'île secrète du sud
 function baseH(x, z){
   if (HM2 && x > MAP2.X0 && x < MAP2.X1 && z > MAP2.Z0 && z < MAP2.Z1){ const fx = Math.min((x - MAP2.X0)/MAP2.CELL, MAP2.NC - 1.001), fz = Math.min((z - MAP2.Z0)/MAP2.CELL, MAP2.NR - 1.001), i = fx|0, j = fz|0, u = fx - i, v = fz - j, k = j*MAP2.NC + i, N = MAP2.NC;
     return (HM2[k]*(1-u)*(1-v) + HM2[k+1]*u*(1-v) + HM2[k+N]*(1-u)*v + HM2[k+N+1]*u*v)/4; }
