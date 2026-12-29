@@ -522,6 +522,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'29/12', t:'On voit maintenant l’explosion quand un autre joueur s’écrase. Le contrôleur peut déclencher des pannes chez les joueurs, forcer leur vitesse (jusqu’à 4 500 kt) et changer la météo pour tout le monde. L’île secrète est partie à 80 km au sud : presque invisible, mais le contrôleur la voit sur son radar.' },
   { d:'29/12', t:'Le contrôleur peut créer des avions sur le radar (type, indicatif, altitude, vitesse, cap), les piloter à distance (cap, altitude, vitesse, aéroport d’arrivée), leur mettre des pannes (moteurs, feu, feu en cabine, commandes, décrochage, explosion) et les envoyer percuter un autre avion. Les autres joueurs les voient. Feu en cabine : du feu partout sur l’avion comme Air Canada 797.' },
   { d:'29/12', t:'Nouvelles explosions réalistes quand un avion s’écrase : éclair, grosse boule de feu bosselée qui se change en fumée noire qui monte, poussière au sol et éclats. Faites à partir de « Stylized Explosion FX » (Binbun3D, CC0) et « Animated Explosion FX » (adarose, CC-BY-NC-SA 4.0).' },
   { d:'29/12', t:'Nouveaux avions : Yakovlev Yak-40 et Concorde, chacun avec ses vraies alarmes (décrochage = la première de chaque vidéo). L-1011 : nouveaux PULL UP et GLIDESLOPE (les deux premières alarmes de la vidéo).' },
@@ -840,8 +841,8 @@ function archH(x, z){
 }
 const HM = MAPID === 'la' ? (() => { const b = atob($('lamap').textContent.trim()), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new Int16Array(u.buffer); })()
   : (() => { const N = MAP.N, a = new Int16Array(N*N); for (let j=0;j<N;j++) for (let i=0;i<N;i++){ const x = MAP.X0 + (MAP.X1-MAP.X0)*i/(N-1), z = MAP.Z0 + (MAP.Z1-MAP.Z0)*j/(N-1); a[j*N+i] = Math.round(clamp(archH(x,z), -2000, 8000)*4); } return a; })();
-// ---- l'île secrète, au sud : relief réel d'une île volcanique (fichier donné), ≈ 18 × 16 km, volcan à 2 050 m ----
-const MAP2 = { X0:-9319, Z0:19836, CELL:77, NC:294, NR:264 }; MAP2.X1 = MAP2.X0 + (MAP2.NC - 1)*MAP2.CELL; MAP2.Z1 = MAP2.Z0 + (MAP2.NR - 1)*MAP2.CELL;
+// ---- l'île secrète, au sud : relief réel d'une île volcanique (fichier donné), ≈ 18 × 16 km, volcan à 2 050 m, à 80 km au sud : on ne la voit presque pas, mais le contrôleur l'a sur son radar ----
+const MAP2 = { X0:-9319, Z0:79836, CELL:77, NC:294, NR:264 }; MAP2.X1 = MAP2.X0 + (MAP2.NC - 1)*MAP2.CELL; MAP2.Z1 = MAP2.Z0 + (MAP2.NR - 1)*MAP2.CELL;
 const HM2 = MAPID === 'la' ? null : (() => { const b = atob($('isle2map').textContent.trim()), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new Int16Array(u.buffer); })();
 function baseH(x, z){
   if (HM2 && x > MAP2.X0 && x < MAP2.X1 && z > MAP2.Z0 && z < MAP2.Z1){ const fx = Math.min((x - MAP2.X0)/MAP2.CELL, MAP2.NC - 1.001), fz = Math.min((z - MAP2.Z0)/MAP2.CELL, MAP2.NR - 1.001), i = fx|0, j = fz|0, u = fx - i, v = fz - j, k = j*MAP2.NC + i, N = MAP2.NC;
@@ -881,9 +882,9 @@ const ARCH_AIRPORTS = [
   { code:'BAI', name:'Baie des Sables (plage)', size:'mid', town:'', beach:true, loc:[ [3500, 5900, 3500, 8020, 45, ''] ] },
   // altiport sur la crête, au sommet de l'île, à près de 900 m (comme Courchevel) : ravins des deux côtés
   // ---- l'île secrète (au sud) ----
-  { code:'VOL', name:'Volcan International (île secrète)', size:'big', town:'', loc:[ [9000, 33250, 8375, 36795, 60, 'R'], [9886, 33406, 9261, 36951, 60, 'L'] ] },
-  { code:'ANS', name:'Anse du Nord (île secrète)', size:'mid', town:'', loc:[ [-3250, 23000, -932, 22379, 45, ''] ] },
-  { code:'FLA', name:'Flanc Ouest (île secrète, piste de montagne)', size:'strip', town:'', loc:[ [-5750, 27750, -5750, 29350, 25, ''] ] },
+  { code:'VOL', name:'Volcan International (île secrète)', size:'big', town:'', loc:[ [9000, 93250, 8375, 96795, 60, 'R'], [9886, 93406, 9261, 96951, 60, 'L'] ] },
+  { code:'ANS', name:'Anse du Nord (île secrète)', size:'mid', town:'', loc:[ [-3250, 83000, -932, 82379, 45, ''] ] },
+  { code:'FLA', name:'Flanc Ouest (île secrète, piste de montagne)', size:'strip', town:'', loc:[ [-5750, 87750, -5750, 89350, 25, ''] ] },
   { code:'PIC', name:'Altiport du Pic (sommet, piste en pente)', size:'strip', town:'', slope:-.09, ditch:{ ends:[1], depth:28 }, loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
 ];
 if (MAPID !== 'la'){
@@ -1115,7 +1116,7 @@ function buildTerrain(M, NS){
 terrainMesh = buildTerrain(MAP, MAPID === 'la' ? 330 : 280);
 const terrainMesh2 = HM2 ? buildTerrain(MAP2, 260) : null;
 {
-  const seaG = (() => { const cx = (MAP.X0+MAP.X1)/2, cz = (MAP.Z0+MAP.Z1)/2, R0 = Math.hypot(MAP.X1-MAP.X0, MAP.Z1-MAP.Z0)/2 + (HM2 ? 32000 : 2000), RE = 6.371e6, SEG = 96, radii = [0];
+  const seaG = (() => { const cx = (MAP.X0+MAP.X1)/2, cz = (MAP.Z0+MAP.Z1)/2, R0 = Math.hypot(MAP.X1-MAP.X0, MAP.Z1-MAP.Z0)/2 + (HM2 ? 95000 : 2000), RE = 6.371e6, SEG = 96, radii = [0];
     for (let r = 2000; r < 700000; r *= 1.12) radii.push(r); radii.push(700000);
     const P = [], I = []; for (const r of radii) for (let k = 0; k <= SEG; k++){ const a = k/SEG*Math.PI*2, d = Math.max(0, r - R0); P.push(cx + Math.cos(a)*r, -d*d/(2*RE), cz + Math.sin(a)*r); }
     for (let i = 0; i < radii.length - 1; i++) for (let k = 0; k < SEG; k++){ const a = i*(SEG+1) + k, b = a + SEG + 1; I.push(a, a+1, b, a+1, b+1, b); }
@@ -1615,7 +1616,7 @@ function startCfit(){
 function resetFlight(){
   try { vjCleanup(); } catch(e){} clearVJ(); padThrLast = null; scrapeSet(0); crackleSet(0); scrapeT = 0; radioReset(); if (START && START.free) setTimeout(() => msg(`Départ libre : ${Math.round(START.y/.3048)} ft, cap ${String(Math.round(((-START.psi/D2R)%360+360)%360)).padStart(3,'0')}°`), 300); restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
-  if (F.crashed) return; scrapeSet(0); crackleSet(0); bbReset();
+  if (F.crashed) return; F.crashWall = Date.now(); scrapeSet(0); crackleSet(0); bbReset();
   if (opts.stopped){   // glissade finie sans obstacle : pas d'explosion, l'avion s'arrête, le CVR continue jusqu'à END CVR
     const sv = survivability(opts); F.crashed = true; F.stopped = true; F.crashedWhy = why; F.surv = sv; rumble(.6, 300);
     F.eng.forEach(e => { e.run = false; }); AP.on = AP.at = AP.app = false; apSync();
@@ -3384,7 +3385,7 @@ function spawnCrash(kind, sev='heavy', opts={}){
   if (opts.building){ addFire(crush ? crush.nose : F.pos, 120, clamp(dims.len/30, .6, 2)); for (let i=0;i<40;i++){ const d = new THREE.Vector3(Math.random()-.5, Math.random()*.6, Math.random()-.5).normalize(); const sp = particle(smokeTex, (crush ? crush.nose : p).clone().add(new THREE.Vector3(0, 6, 0)), d.multiplyScalar(6 + Math.random()*14), 6 + Math.random()*5, 6, 30, false, .8, .6, .5); if (sp) sp.material.color.setHex(0xb0a89a); } }
   if (!water){ const sp = F.vel.length(), ip = crush ? crush.nose : F.pos; if (sp > 14) addCrater(ip.x, ip.z, sp*(light ? .45 : medium ? .7 : 1), clamp(dims.len/16, .6, 2.8)*(light ? .6 : 1)); }
   const eKt = F.vel.length()*KT, vImp = -F.vel.y;
-  const boom = (opts.building && eKt > 45) || (opts.collision && !opts.npc && eKt > 60) || (!light && !medium && (eKt > 260 || vImp > 45 || ((eKt > 170 || vImp > 24) && Math.random() < .6)));   // la boule de feu n'est pas systématique
+  const boom = F.crashBoom = (opts.building && eKt > 45) || (opts.collision && !opts.npc && eKt > 60) || (!light && !medium && (eKt > 260 || vImp > 45 || ((eKt > 170 || vImp > 24) && Math.random() < .6)));   // la boule de feu n'est pas systématique
   if ((light || medium || !boom) && !water){ // accident « survivable » : dislocation, fumée, feux, pas de boule de feu
     for (let i=0;i<25;i++){ const d=new THREE.Vector3(Math.random()-.5, .4+Math.random()*.6, Math.random()-.5).normalize(); particle(smokeTex, p.clone().add(new THREE.Vector3(0,3,0)), d.multiplyScalar(4+Math.random()*6), 5+Math.random()*4, 10, 45, false, .6, .5, 1.5); }
     for (let i=0;i<10;i++) particle(fireTex, p.clone().add(new THREE.Vector3((Math.random()-.5)*dims.span*.5, 2, (Math.random()-.5)*dims.len*.4)), new THREE.Vector3(0,5,0), 1+Math.random(), 4, 12, true, .7, .5, 2);
@@ -4511,7 +4512,7 @@ async function mpJoin(){
   NET.onAdd(`rooms/${MP.room}/radio`, (k, m) => { if (!MP.on || !m || !m.txt || m.u === NET.uid || m.t < MP.joinT - 2000) return;
     if (RADAR.on){ RADAR.log.push({ who: m.role === 'atc' ? m.n + ' (ATC)' : (m.cs || m.n), txt: m.txt }); renderRadarSide(); }
     if (m.role === 'atc') radioTx(`${m.n} (ATC)`, m.txt, '', 'atc', null, m.audio, true); else radioTx(`${m.cs || m.n}`, m.txt, '', 'traffic', null, m.audio, true); }, 5);
-  NET.on(`rooms/${MP.room}/ctl`, groundStopRecv); NET.on(`rooms/${MP.room}/npc`, shareRecv); NET.onAdd(`rooms/${MP.room}/clr`, clrRecv, 3);
+  NET.on(`rooms/${MP.room}/ctl/gs`, groundStopRecv); NET.on(`rooms/${MP.room}/ctl/wx`, wxRecv); NET.on(`rooms/${MP.room}/npc`, shareRecv); NET.onAdd(`rooms/${MP.room}/clr`, clrRecv, 3);
   msg(`🌍 Tu es en ligne dans le salon « ${MP.room} » (${NET.kind === 'firebase' ? 'Firebase' : 'mode local, même navigateur'})`); $('bMP').classList.add('hot'); renderMP();
 }
 function mpLeave(){ if (!MP.on) return; NET.remove(`rooms/${MP.room}/p/${NET.uid}`); MP.on = false; for (const [, r] of MP.remote){ scene.remove(r.obj); } MP.remote.clear(); $('bMP').classList.remove('hot'); renderMP(); msg('Multijoueur : déconnecté'); }
@@ -4519,7 +4520,7 @@ function mpSend(force){
   if (!MP.on || !F) return;
   const q = F.q, p = F.pos, v = F.vel, r = n => Math.round(n*100)/100;
   NET.set(`rooms/${MP.room}/p/${NET.uid}`, { n: MP.name, pl: planeCfg.id, x:r(p.x), y:r(p.y), z:r(p.z), qx:r(q.x*1e4)/1e4, qy:r(q.y*1e4)/1e4, qz:r(q.z*1e4)/1e4, qw:r(q.w*1e4)/1e4, vx:r(v.x), vy:r(v.y), vz:r(v.z),
-    g: F.gearDown ? 1 : 0, c: F.crashed ? 1 : 0, kt: Math.round(F.ias || 0), cs: CALLSIGN, role: RADAR.on ? 'atc' : 'pilot', t: Date.now() });
+    g: F.gearDown ? 1 : 0, c: F.crashed ? 1 : 0, cb: F.crashed && F.crashBoom ? 1 : 0, ct: F.crashed ? (F.crashWall || (F.crashWall = Date.now())) : 0, cw: F.crashed && F.pos.y < 1 ? 1 : 0, kt: Math.round(F.ias || 0), cs: CALLSIGN, role: RADAR.on ? 'atc' : 'pilot', t: Date.now() });
 }
 async function mpSync(){
   const now = Date.now();
@@ -4532,6 +4533,13 @@ async function mpSync(){
       const obj = new THREE.Group(), near = t.holder.clone(true), far = t.far.clone(true); obj.add(near, far); scene.add(obj);
       R = { obj, near, far, pl: s.pl, dims: t.dims, cs: s.n }; MP.remote.set(uid, R); setTag(obj, '👤 ' + (s.cs || s.n), '#7fe3d6');
     }
+    // l'avion d'un autre joueur s'écrase : on voit l'explosion (ou la fumée s'il s'est arrêté sans exploser)
+    if (s.c && s.ct && s.ct !== R.ctSeen){ R.ctSeen = s.ct;
+      if (Date.now() - s.ct < 20000){ const g = Math.max(terrainH(s.x, s.z), s.cw ? -3 : 0), p = new THREE.Vector3(s.x, g + 2, s.z), k = clamp(R.dims.len/35, .5, 1.8);
+        if (s.cb) { spawnBlast(p, clamp(R.dims.len*.75, 14, 50)); mushroom(p, k, true); addFire(p, 300, k); explosionSound(false); }
+        else { addFire(p, 200, k*.7); }
+        const d = camera.position.distanceTo(p); if (d < 4000) shakeT = Math.max(shakeT, .5*(1 - d/4000));
+        msg(`💥 ${s.cs || s.n} s’est écrasé !`); } }
     R.s = s; R.recv = now;
   }
   for (const [uid, R] of MP.remote) if (!MP.list[uid] || now - (MP.list[uid].t || 0) > 15000){ scene.remove(R.obj); MP.remote.delete(uid); }
@@ -4592,7 +4600,10 @@ const hdgOfQ = q => ((Math.round(-new THREE.Euler().setFromQuaternion(q, 'YXZ').
 function drawRadar(){
   if (!RADAR.on) return; $('rdZl').textContent = '×' + (RADAR.zoom < 10 ? RADAR.zoom.toFixed(1) : Math.round(RADAR.zoom)); const cv = $('radarCv'), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
   const g = cv.getContext('2d'), M = radarMapImg(), px = Math.min(W, H)/34000*RADAR.zoom, sx = x => W/2 + (x - RADAR.cx)*px, sz = z => H/2 + (z - RADAR.cz)*px;
-  g.fillStyle = 'rgb(6,16,25)'; g.fillRect(0, 0, W, H); g.globalAlpha = .75; g.imageSmoothingEnabled = true; g.drawImage(M.cv, sx(-M.S/2), sz(-M.S/2), M.S*px, M.S*px); g.globalAlpha = 1;
+  g.fillStyle = 'rgb(6,16,25)'; g.fillRect(0, 0, W, H);
+  if (HM2){ if (!RADAR.isle2){ const c = document.createElement('canvas'); c.width = MAP2.NC; c.height = MAP2.NR; const x = c.getContext('2d'), im = x.createImageData(c.width, c.height);
+      for (let i = 0; i < MAP2.NC*MAP2.NR; i++){ const h = HM2[i]/4, o = i*4; if (h > 0){ const k = Math.min(1, h/1600); im.data[o] = 70 + 120*k; im.data[o+1] = 95 + 80*k; im.data[o+2] = 60 + 90*k; im.data[o+3] = 255; } } x.putImageData(im, 0, 0); RADAR.isle2 = c; }
+    g.globalAlpha = .75; g.drawImage(RADAR.isle2, W/2 + (MAP2.X0 - RADAR.cx)*Math.min(W, H)/34000*RADAR.zoom, H/2 + (MAP2.Z0 - RADAR.cz)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.X1 - MAP2.X0)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.Z1 - MAP2.Z0)*Math.min(W, H)/34000*RADAR.zoom); g.globalAlpha = 1; } g.globalAlpha = .75; g.imageSmoothingEnabled = true; g.drawImage(M.cv, sx(-M.S/2), sz(-M.S/2), M.S*px, M.S*px); g.globalAlpha = 1;
   // cercles de distance (5 NM) autour de l'aéroport le plus proche du centre
   const [ap] = nearestAirport(RADAR.cx, RADAR.cz); const ar = RUNWAYS.find(r => r.ap === ap);
   if (ar){ const ax = (ar.x1 + ar.x2)/2, az = (ar.z1 + ar.z2)/2; g.strokeStyle = 'rgba(127,227,214,.18)'; for (let k = 1; k <= 6; k++){ g.beginPath(); g.arc(sx(ax), sz(az), k*9260*px, 0, 6.283); g.stroke(); } }
@@ -4624,14 +4635,19 @@ function renderRadarSide(){
     ${sel && sel.uid && !sel.crashed ? `<div class="rdClr"><b>Consigne pour ${esc(sel.call)}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="rdH" type="number" min="1" max="360" placeholder="Cap (°)"><input id="rdA" type="number" min="0" max="45000" step="500" placeholder="Altitude (ft)"><input id="rdS" type="number" min="100" max="400" step="10" placeholder="Vitesse (kt)"><select id="rdD"><option value="">Destination…</option>${AIRPORTS.map(a => `<option value="${a.code}">${a.code} · ${esc(apEn(a))}</option>`).join('')}</select></div><button id="rdClrGo" style="width:100%;margin-top:4px">📋 Envoyer la consigne (radio + écran du pilote)</button></div>` : ''}
     ${(() => { const n = sel && NPCS.find(x => 'n' + x.call === sel.id && x.atc); if (!n || n.state === 'crashed') return '';
       return `<div class="rdClr" style="border-color:#ffd36a"><b style="color:#ffd36a">🕹 Piloter ${esc(n.call)}</b> <span style="font-size:10px;opacity:.7">(avion de l’ordinateur créé par toi)</span>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="nH" type="number" min="1" max="360" placeholder="Cap (°) ${Math.round(n.tH)}"><input id="nA" type="number" min="0" max="45000" step="500" placeholder="Alt (ft) ${Math.round(n.tA/.3048)}"><input id="nS" type="number" min="100" max="600" step="10" placeholder="Vit (kt) ${Math.round(n.tS*KT)}"><select id="nD"><option value="">Atterrir à…</option>${AIRPORTS.map(a => `<option value="${a.code}">${a.code} · ${esc(apEn(a))}</option>`).join('')}</select></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="nH" type="number" min="1" max="360" placeholder="Cap (°) ${Math.round(n.tH)}"><input id="nA" type="number" min="0" max="45000" step="500" placeholder="Alt (ft) ${Math.round(n.tA/.3048)}"><input id="nS" type="number" min="60" max="4500" step="10" placeholder="Vit (kt) ${Math.round(n.tS*KT)}"><select id="nD"><option value="">Atterrir à…</option>${AIRPORTS.map(a => `<option value="${a.code}">${a.code} · ${esc(apEn(a))}</option>`).join('')}</select></div>
         <button id="nGo" style="width:100%;margin-top:4px">➤ Appliquer</button>
         <div style="display:flex;gap:4px;margin-top:6px"><select id="nF" style="flex:1;min-width:0">${NPC_FAILS.map(f => `<option value="${f[0]}" ${n.fail === f[0] ? 'selected' : ''}>${esc(f[1])}</option>`).join('')}</select><button id="nFGo">⚠ Panne</button></div>
         <div style="display:flex;gap:4px;margin-top:6px"><select id="nT" style="flex:1;min-width:0"><option value="">Foncer dans…</option>${T.filter(t => t.id !== sel.id && !t.crashed && t.id[0] !== 's').map(t => `<option value="${esc(t.id)}">${esc(t.call)}</option>`).join('')}</select><button id="nTGo" style="background:#c62828;color:#fff">💥</button></div>
         <button id="nDel" style="width:100%;margin-top:6px;opacity:.8">🗑 Retirer cet avion</button></div>`; })()}
     <div class="rdClr" style="border-color:#7fe3d6"><b>➕ Créer un avion</b>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><select id="cT">${PLANES.map(p => `<option value="${p.id}">${esc(p.short || p.name)}</option>`).join('')}</select><input id="cC" placeholder="Indicatif (ex. AFR447)" maxlength="10"><input id="cA" type="number" value="5000" step="500" title="Altitude (ft)"><input id="cS" type="number" value="250" step="10" title="Vitesse (kt)"><input id="cH" type="number" value="90" min="0" max="359" title="Cap (°)"><button id="cGo">📍 Placer sur la carte</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><select id="cT">${PLANES.map(p => `<option value="${p.id}">${esc(p.short || p.name)}</option>`).join('')}</select><input id="cC" placeholder="Indicatif (ex. AFR447)" maxlength="10"><input id="cA" type="number" value="5000" step="500" title="Altitude (ft)"><input id="cS" type="number" value="250" min="60" max="4500" step="10" title="Vitesse (kt)"><input id="cH" type="number" value="90" min="0" max="359" title="Cap (°)"><button id="cGo">📍 Placer sur la carte</button></div>
       ${ATCN.placing ? '<div style="color:#ffd36a;font-size:11px;margin-top:4px">Clique sur la carte à l’endroit où il doit apparaître…</div>' : ''}</div>
+    ${sel && sel.uid && !sel.crashed ? `<div class="rdClr" style="border-color:#ff8a80"><b style="color:#ff8a80">⚠ Panne pour ${esc(sel.call)}</b><div style="display:flex;gap:4px;margin-top:4px"><select id="pF" style="flex:1;min-width:0">${FAILS.map(f => `<option value="${f[0]}">${esc(f[1])}</option>`).join('')}</select><button id="pFGo" style="background:#c62828;color:#fff">⚠</button></div><div style="font-size:10px;opacity:.65;margin-top:3px">La panne se déclenche tout de suite dans le jeu du pilote.</div>
+      <div style="display:flex;gap:4px;margin-top:6px"><input id="pV" type="number" min="60" max="4500" step="10" placeholder="Vitesse (kt)" style="flex:1;min-width:0"><button id="pVGo">⚡ Forcer la vitesse</button></div></div>` : ''}
+    <div class="rdClr" style="border-color:#3ad6ff"><b style="color:#3ad6ff">🌦 Météo pour tout le monde</b>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="wD" type="number" min="0" max="359" step="10" value="${WX.dir}" title="Vent : d’où il vient (°)"><input id="wK" type="number" min="0" max="80" value="${WX.kt}" title="Vent (kt)"><select id="wR">${['Beau temps','Pluie légère','Forte pluie / orage','Neige','Pluie verglaçante'].map((l, i) => `<option value="${i}" ${WX.rain === i ? 'selected' : ''}>${l}</option>`).join('')}</select><label style="font-size:11px"><input type="checkbox" id="wG" ${WX.gust ? 'checked' : ''}> rafales</label></div>
+      <button id="wGo" style="width:100%;margin-top:4px">🌦 Envoyer la météo</button></div>
     ${IS_ADMIN ? `<button id="rdGs\" style="width:100%;margin-top:6px;${MP.groundStop ? 'background:#c62828' : ''}">${MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer tout le monde au sol (ground stop)'}</button>` : ''}
     <div class="rdQ">${Q.map((q, i) => `<button data-q="${i}">${esc(q[0])}</button>`).join('')}</div>
     <div style="display:flex;gap:4px;margin-top:6px"><input id="rdIn" placeholder="${sel ? esc(cs) + ', …' : 'Message à tous'}" style="flex:1;min-width:0"><button id="rdSend">➤</button></div>
@@ -4643,10 +4659,13 @@ function renderRadarSide(){
   const rn = $('rdNpc'); if (rn) rn.onchange = e => { RADAR.hideNpc = !e.target.checked; renderRadarSide(); };
   const cg = $('rdClrGo'); if (cg) cg.onclick = () => clrSend(sel);
   const gb = $('rdGs'); if (gb) gb.onclick = () => groundStopSet(!MP.groundStop);
-  $('cGo').onclick = () => { ATCN.placing = { type:$('cT').value, call:$('cC').value, alt:+$('cA').value || 5000, kt:+$('cS').value || 250, hdg:(+$('cH').value || 0) % 360 }; $('radarCv').style.cursor = 'crosshair'; renderRadarSide(); };
+  const pv = $('pVGo'); if (pv) pv.onclick = () => { const v = clamp(+$('pV').value, 0, 4500); if (!v) return; if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, spd2: v, by: MP.name || 'ATC', t: Date.now() }); msg(`⚡ ${sel.call} mis à ${v} kt`); };
+  $('wGo').onclick = () => { const o = { dir: (+$('wD').value || 0) % 360, kt: +$('wK').value || 0, rain: +$('wR').value || 0, gust: $('wG').checked }; wxSend(o); Object.assign(WX, o); wxSet(); };
+  const pf = $('pFGo'); if (pf) pf.onclick = () => { const k = $('pF').value, f = FAILS.find(x => x[0] === k); if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, fail: k, by: MP.name || 'ATC', t: Date.now() }); msg(`⚠ Panne envoyée à ${sel.call} : ${f ? f[1] : k}`); };
+  $('cGo').onclick = () => { ATCN.placing = { type:$('cT').value, call:$('cC').value, alt:+$('cA').value || 5000, kt:clamp(+$('cS').value || 250, 60, 4500), hdg:(+$('cH').value || 0) % 360 }; $('radarCv').style.cursor = 'crosshair'; renderRadarSide(); };
   const nn = sel && NPCS.find(x => 'n' + x.call === sel.id && x.atc);
   if (nn && $('nGo')){
-    $('nGo').onclick = () => { const h = $('nH').value, a = $('nA').value, sp = $('nS').value, d = $('nD').value; if (h !== '') nn.tH = (+h) % 360; if (a !== '') nn.tA = Math.max(+a*.3048, 60); if (sp !== '') nn.tS = +sp/KT; if (d) atcNpcDirect(nn, d); else if (h !== '') { nn.dest = null; nn.target = null; } msg(`${nn.call} : consigne appliquée`); renderRadarSide(); };
+    $('nGo').onclick = () => { const h = $('nH').value, a = $('nA').value, sp = $('nS').value, d = $('nD').value; if (h !== '') nn.tH = (+h) % 360; if (a !== '') nn.tA = Math.max(+a*.3048, 60); if (sp !== '') nn.tS = nn.v = clamp(+sp, 60, 4500)/KT; if (d) atcNpcDirect(nn, d); else if (h !== '') { nn.dest = null; nn.target = null; } msg(`${nn.call} : consigne appliquée`); renderRadarSide(); };
     $('nFGo').onclick = () => { nn.fail = $('nF').value; nn.ft = 0; nn.emSaid = false; if (!nn.fail) nn.emerg = null; msg(nn.fail ? `⚠ Panne sur ${nn.call}` : `${nn.call} réparé`); };
     $('nTGo').onclick = () => { const t = $('nT').value; if (!t) return; nn.target = t; nn.dest = null; msg(`💥 ${nn.call} fonce sur ${$('nT').selectedOptions[0].text}`); };
     $('nDel').onclick = () => { scene.remove(nn.obj); nn.dead = true; nn.state = 'gone'; RADAR.sel = null; renderRadarSide(); };
@@ -4699,6 +4718,8 @@ function clrSend(t){
 }
 function clrRecv(k, c){
   if (!c || c.to !== NET.uid || Date.now() - c.t > 60000) return;
+  if (c.spd2){ if (MP.doneFail && MP.doneFail[k]) return; (MP.doneFail = MP.doneFail || {})[k] = 1; if (Date.now() - c.t > 20000) return; forceSpeed(c.spd2); msg(`⚡ Le contrôleur (${c.by}) a mis ta vitesse à ${c.spd2} kt`); return; }
+  if (c.fail){ if (MP.doneFail && MP.doneFail[k]) return; (MP.doneFail = MP.doneFail || {})[k] = 1; if (Date.now() - c.t > 20000 || F.crashed) return; const f = FAILS.find(x => x[0] === c.fail); if (f){ f[2](); $('bFail').classList.add('on'); msg(`⚠ Panne déclenchée par le contrôleur (${c.by}) : ${f[1]}`); } return; }
   MP.clr = c; const box = $('clrBox');
   box.innerHTML = `<b>📋 CONSIGNE ATC</b> <span style="opacity:.7">(${esc(c.by)})</span><br>${c.hdg ? `CAP <b>${String(c.hdg).padStart(3, '0')}°</b> ` : ''}${c.alt ? `ALT <b>${c.alt} ft</b> ` : ''}${c.spd ? `VIT <b>${c.spd} kt</b> ` : ''}${c.dest ? `→ <b>${esc(c.dest)}</b>` : ''}
     <div style="margin-top:5px;display:flex;gap:4px"><button id="clrAp">Mettre dans le pilote auto</button><button id="clrX">OK</button></div>`;
@@ -4710,10 +4731,18 @@ function clrRecv(k, c){
 }
 /* ----- interdiction de décoller pour tout le monde (bouton de l'administrateur) ----- */
 const IS_ADMIN = (() => { if (/[?&]admin=1/.test(location.search)) localStorage.setItem('sl3d_admin', '1'); return localStorage.getItem('sl3d_admin') === '1'; })();
-function groundStopSet(on){ if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.set(`rooms/${MP.room}/ctl`, { gs: !!on, by: MP.name || 'Admin', t: Date.now() });
+function groundStopSet(on){ if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.set(`rooms/${MP.room}/ctl/gs`, { gs: !!on, by: MP.name || 'Admin', t: Date.now() });
   atcSend(RADIO.lang === 'fr' ? (on ? 'À toutes les stations : GROUND STOP. Interdiction de décoller. Les avions en vol, posez-vous au plus proche.' : 'À toutes les stations : fin du ground stop, les départs reprennent.') : (on ? 'All stations, ground stop. No departures. Airborne traffic, land at the nearest airport.' : 'All stations, ground stop cancelled, departures resume.')); }
 function groundStopRecv(v){ const on = !!(v && v.gs); if (on === !!MP.groundStop) return; MP.groundStop = on;
   msg(on ? `⛔ GROUND STOP décidé par ${v.by} : interdiction de décoller${F.onGround ? '' : ', pose-toi au plus proche'}.` : '✅ Fin du ground stop : tu peux décoller.'); $('gsBanner').style.display = on ? 'block' : 'none'; }
+// météo décidée par le contrôleur pour tout le monde
+function wxSend(o){ if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.set(`rooms/${MP.room}/ctl/wx`, Object.assign({}, o, { by: MP.name || 'ATC', t: Date.now() }));
+  const R = ['beau temps', 'pluie légère', 'forte pluie / orage', 'neige', 'pluie verglaçante'][o.rain] || ''; atcSend(RADIO.lang === 'fr' ? `À toutes les stations : nouvelle météo, vent ${String(o.dir).padStart(3, '0')} degrés ${o.kt} nœuds${o.gust ? ' en rafales' : ''}, ${R}.` : `All stations, new weather: wind ${String(o.dir).padStart(3, '0')} at ${o.kt}${o.gust ? ' gusting' : ''}.`); }
+function wxRecv(v){ if (!v || !v.t || v.t === MP.wxT) return; const first = MP.wxT === undefined; MP.wxT = v.t; if (first && Date.now() - v.t > 3600e3) return;
+  WX.dir = v.dir | 0; WX.kt = v.kt | 0; WX.rain = v.rain | 0; WX.gust = !!v.gust; wxSet(); if (!first || Date.now() - v.t < 60e3) msg(`🌦 Météo changée par le contrôleur (${v.by}) : vent ${WX.dir}° ${WX.kt} kt${WX.gust ? ' rafales' : ''}`); }
+// vitesse imposée par le contrôleur (d'un coup)
+function forceSpeed(kt){ if (!S || F.crashed) return; if (F.onGround) return msg('Le contrôleur voulait changer ta vitesse, mais tu es au sol');
+  const v = Math.hypot(S.vx, S.vy, S.vz) || 1, f = (kt/KT)/v; S.vx *= f; S.vy *= f; S.vz *= f; F.vel.multiplyScalar(f); if (typeof AP !== 'undefined'){ AP.spd = kt; apSync(); } }
 function groundStopStep(){
   if (!MP.groundStop) return;
   if (F.onGround && !F.crashed){ for (const e of F.eng) e.lever = Math.min(e.lever, .12); }   // moteurs bloqués au ralenti au sol : personne ne décolle
