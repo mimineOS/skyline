@@ -158,6 +158,10 @@ function archH(x, z){
   for (const R of RIDGES){ let dd = 1e9; for (let k = 0; k < R.pts.length-1; k++) dd = Math.min(dd, segDist(x, z, R.pts[k], R.pts[k+1])[0]);
     if (dd < R.w*2.5){ const ridged = 1 - Math.abs(2*fbm(x*6e-4 + 5, z*6e-4 - 3) - 1); h = Math.max(h, 20 + R.peak*Math.exp(-Math.pow(dd/R.w, 2)*(1.5 - .7*ridged))*(.65 + .45*ridged)*sstep(.02, .2, e)); } }
   const flat = sstep(3200, 6500, Math.hypot(x - 5200, z - 3000)); h = lerp(Math.min(h, 14 + 14*nR), h, flat);   // plaine de Capville
+  const flat2 = sstep(2700, 4600, Math.hypot(x - 1900, z - 4100)); h = lerp(Math.min(h, 10 + 12*nR), h, flat2);  // plaine de l'aéroport aux 4 pistes
+  // la montagne juste au nord de l'aéroport (comme les Santa Monica derrière LAX) : l'aéroport est coincé entre elle et la mer
+  { const M = [[700,-500],[2600,-900],[4600,-500],[6800,-150]]; let dd = 1e9; for (let k = 0; k < M.length-1; k++) dd = Math.min(dd, segDist(x, z, M[k], M[k+1])[0]);
+    if (dd < 3600){ const rg = 1 - Math.abs(2*fbm(x*7e-4 - 8, z*7e-4 + 4) - 1); h = Math.max(h, 30 + 1150*Math.exp(-Math.pow(dd/1350, 2)*(1.4 - .6*rg))*(.6 + .5*rg)*sstep(.03, .2, e)); } }
   return h;
 }
 const LA_AIRPORTS = [
@@ -176,7 +180,7 @@ const LA_AIRPORTS = [
   { code:'FUL', name:'Fullerton Municipal', elev:29, rwys:[ ['06','24',33.8707,-117.9847,33.8733,-117.9749,23] ] },
 ];
 const ARCH_AIRPORTS = [
-  { code:'CAP', name:'Capville International', size:'big', town:'Capville', loc:[ [300, 3600, 3500, 3000, 60, 'L'], [400, 5050, 3400, 4480, 45, 'R'] ] },
+  { code:'CAP', name:'Capville International (4 pistes, entre la montagne et la mer)', size:'big', town:'Capville', loc:[ [258, 3374, 3458, 2774, 60, 'L'], [300, 3600, 3500, 3000, 45, 'R'], [400, 5050, 3270, 4006, 45, 'L'], [479, 5266, 3349, 4222, 60, 'R'] ] },
   { code:'PIN', name:'Les Pins', size:'mid', town:'Boisvert', loc:[ [-3200, -5600, -1300, -5000, 40, ''] ] },
   { code:'CLR', name:'La Clairière', size:'strip', town:'Valfeuille', slope:.03, ditch:{ ends:[2], depth:14 }, loc:[ [-7800, 1200, -7100, 1650, 23, ''] ] },
   { code:'PTN', name:'Port-Nord', size:'mid', town:'Port-Nord', ditch:{ ends:[1,2], depth:16 }, loc:[ [4300, -4700, 6300, -4150, 40, ''] ] },
@@ -193,7 +197,7 @@ const ARCH_AIRPORTS = [
   { code:'FLA', name:'Flanc Ouest (île secrète, piste de montagne)', size:'strip', town:'', loc:[ [-5750, 87750, -5750, 89350, 25, ''] ] },
   { code:'PIC', name:'Altiport du Pic (sommet, piste en pente)', size:'strip', town:'', slope:-.09, ditch:{ ends:[1], depth:28 }, loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
 ];
-const TOWNS = [ ['Capville', 6600, 2700, 2300, 230, 15, 150], ['Boisvert', -900, -6500, 600, 28, 5, 12], ['Valfeuille', -8500, 2800, 550, 24, 5, 11], ['Port-Nord', 6900, -5600, 650, 30, 5, 14], ['Sablon', -300, 6700, 450, 18, 4, 9] ];
+const TOWNS = [ ['Capville', 6600, 2700, 2300, 520, 12, 190], ['Boisvert', -900, -6500, 700, 90, 5, 22], ['Valfeuille', -8500, 2800, 650, 70, 5, 18], ['Port-Nord', 6900, -5600, 800, 120, 6, 40], ['Sablon', -300, 6700, 550, 60, 4, 14], ['Bellerive', 1300, 6600, 800, 130, 6, 45], ['Hautes-Terres', -5600, 4700, 650, 70, 5, 20], ['Rochefort', 1800, -3600, 750, 95, 6, 35], ['Mariniers', 8300, -3600, 600, 70, 5, 24] ];
 let MAP = null, HM = null, AIRPORTS = [], RUNWAYS = [], APRONS = [], MAPID = 'arch', HM2 = null;
 const MAP2 = { X0:-9319, Z0:79836, CELL:77, NC:294, NR:264 }; MAP2.X1 = MAP2.X0 + (MAP2.NC - 1)*MAP2.CELL; MAP2.Z1 = MAP2.Z0 + (MAP2.NR - 1)*MAP2.CELL;   // l'île secrète du sud
 function baseH(x, z){
