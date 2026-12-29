@@ -144,7 +144,8 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 #alist .a{color:#ffb020;border:1px solid #ffb020}
 
 /* PFD compact : vitesse + altitude */
-#pfdWrap{position:absolute;left:max(206px,calc(50% - 154px));bottom:8px;padding:4px;border-radius:10px;background:rgba(6,10,14,.62);border:1px solid rgba(255,255,255,.10)}
+#pfdWrap .rg{width:128px;height:128px;display:block}
+#pfdWrap{display:flex;gap:4px;align-items:center;position:absolute;left:max(206px,calc(50% - 286px));bottom:8px;padding:4px;border-radius:10px;background:rgba(6,10,14,.62);border:1px solid rgba(255,255,255,.10)}
 #pfd{display:block;width:300px;height:128px}
 
 /* Pilote automatique (MCP) */
@@ -167,31 +168,39 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 #keys h4{margin:10px 0 4px;color:var(--acc)}
 
 /* Manette des gaz compacte */
-#tq{position:absolute;left:8px;bottom:8px;width:134px;height:206px;border-radius:12px;background:linear-gradient(180deg,rgba(46,52,58,.78),rgba(20,23,26,.82));border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#eicasC{position:absolute;left:4px;top:3px;width:126px;height:30px}
-.col{position:absolute;top:38px;height:130px}
-.track{position:absolute;transform:translateX(-50%);top:10px;bottom:10px;width:3px;border-radius:3px;background:#06080a;box-shadow:inset 0 1px 3px #000}
-.scale{position:absolute;top:10px;bottom:10px;font-size:6.5px;color:#dfe6ea;font-weight:700}
+#tq{position:absolute;left:8px;bottom:8px;width:112px;height:318px;border-radius:14px;background:linear-gradient(180deg,#1c1e21,#0b0c0e 40%,#060708);border:1px solid #2c3035;box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+#eicasC{position:absolute;left:4px;top:4px;width:104px;height:30px}
+.col{position:absolute;top:42px;height:200px}
+.col::before{content:"";position:absolute;left:0;right:0;top:4px;bottom:4px;border-radius:9px;background:linear-gradient(90deg,#030304,#141518 50%,#030304);box-shadow:inset 0 2px 6px #000}
+.track{position:absolute;transform:translateX(-50%);top:10px;bottom:10px;width:4px;border-radius:3px;background:#000;box-shadow:inset 0 1px 3px #000,0 0 0 1px #24272b}
+.scale{position:absolute;top:10px;bottom:10px;font-size:6px;color:#f1f3f4;font-weight:800;font-family:Arial,sans-serif}
 .scale div{position:absolute;transform:translateY(-50%);white-space:nowrap}
-.scale div::before{content:"";display:inline-block;width:4px;height:1px;background:#cfd6da;vertical-align:middle;margin-right:2px}
-.col .lab{position:absolute;bottom:-11px;left:0;right:0;text-align:center;font-size:6.5px;letter-spacing:1px;color:#b9c3c9;font-weight:800}
-.knob{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab}
-.knob.thr{width:17px;height:12px;border-radius:4px;background:linear-gradient(180deg,#4a4f55,#121416 60%,#050607);border:1px solid #6b737a;box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:8px;display:flex;align-items:center;justify-content:center}
-.knob.sb{width:16px;height:8px;border-radius:6px;background:linear-gradient(180deg,#eee,#999);border:1px solid #fff;box-shadow:0 2px 4px #000}
-.knob.fl{width:18px;height:11px;border-radius:3px;background:linear-gradient(180deg,#f2f2f2,#a7a7a7);border:1px solid #fff;box-shadow:0 2px 4px #000;clip-path:polygon(0 30%,15% 0,85% 0,100% 30%,100% 100%,0 100%)}
-#bridge{position:absolute;height:4px;border-radius:4px;background:linear-gradient(180deg,#9aa2a8,#4b5257);border:1px solid #c5ccd0;transform:translateY(-50%);touch-action:none;cursor:grab}
-.rev{position:absolute;top:133px;width:19px;height:11px;border-radius:3px;border:1px solid #777;background:#1b1e21;color:#9aa;font-size:6px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:translateX(-50%)}
+.scale div::before{content:"";display:inline-block;width:5px;height:1px;background:#f1f3f4;vertical-align:middle;margin-right:2px}
+.col .lab{position:absolute;bottom:-12px;left:-4px;right:-4px;text-align:center;font-size:6px;letter-spacing:.5px;color:#d7dcdf;font-weight:800}
+.knob{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}
+.knob.thr{width:24px;height:15px;border-radius:8px/6px;background:linear-gradient(180deg,#fdfdfd,#d9dadb 45%,#a9abad);border:1px solid #f5f5f5;box-shadow:0 4px 7px rgba(0,0,0,.7);color:#1c1d1f;font-weight:900;font-size:4.2px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:.2px}
+.knob.thr::after{content:"";position:absolute;left:50%;top:13px;transform:translateX(-50%);width:7px;height:30px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#3f444b,#6d737b 50%,#3f444b);z-index:-1}
+.knob.thr b{font-size:7px}
+.knob.sb{width:13px;height:16px;border-radius:2px 2px 1px 1px;background:linear-gradient(180deg,#e4e6e8,#9c9fa2);border:1px solid #eee;box-shadow:0 2px 4px #000;font-size:3.5px;color:#222;font-weight:900;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center}
+.knob.fl{width:20px;height:9px;border-radius:2px;background:linear-gradient(180deg,#fafafa,#c9c6bd);border:1px solid #fff;box-shadow:0 2px 4px #000}
+.knob.fl::after{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);width:5px;height:16px;background:linear-gradient(90deg,#3f444b,#6d737b 50%,#3f444b);z-index:-1}
+#bridge{position:absolute;height:4px;border-radius:4px;background:linear-gradient(180deg,#9aa2a8,#4b5257);border:1px solid #c5ccd0;transform:translateY(-50%);touch-action:none;cursor:grab;z-index:3}
+.rev{position:absolute;top:203px;width:20px;height:11px;border-radius:3px;border:1px solid #555;background:#111315;color:#9aa;font-size:5.5px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:translateX(-50%)}
 .rev.on{background:#f0a21a;color:#201000;border-color:#ffd27a}
-#fuel{position:absolute;left:4px;right:4px;bottom:5px;height:22px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.1);padding-top:3px}
-.fsw{display:flex;align-items:center;gap:2px;font-size:6px;font-weight:800;color:#c8d1d6}
-.fsw .sw{width:21px;height:12px;border-radius:7px;background:#3a1210;position:relative;border:1px solid #844;cursor:pointer;transition:background .15s}
-.fsw .sw i{position:absolute;top:1px;width:9px;height:9px;border-radius:50%;background:#ddd;transition:left .15s}
-.fsw .sw.run{background:#145c33;border-color:#39e17a}.fsw .sw.run i{left:10px}.fsw .sw:not(.run) i{left:1px}
-.fsw .st{font-size:5px;color:#ffb020;width:20px}.fsw .st.on{color:var(--grn)}
-#pbrake{border:1px solid #666;background:#1b1e21;border-radius:4px;padding:2px 3px;font-size:6px;font-weight:900;color:#c8d1d6}
+#fuel{position:absolute;left:4px;right:4px;bottom:5px;height:56px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:22px 26px;gap:3px 6px;border-top:1px solid #23262a;padding-top:4px}
+#fuel .fh{border:1px solid #6b1a14;background:linear-gradient(180deg,#5a1410,#2a0806);color:#ff9b8f;border-radius:5px;font-size:5.5px;font-weight:900;cursor:pointer;letter-spacing:.3px}
+#fuel .fh.on{background:linear-gradient(180deg,#ff3b2f,#b3160d);color:#fff;border-color:#ffb3aa;box-shadow:0 0 10px #ff3b2f;animation:fhb .5s steps(2) infinite}
+#fuel .fh.pulled{background:#222;color:#aaa;border-color:#555}
+@keyframes fhb{50%{filter:brightness(1.5)}}
+.fsw{display:flex;align-items:center;justify-content:center;gap:3px;font-size:5.5px;font-weight:800;color:#e4e8ea}
+.fsw .sw{width:12px;height:22px;border-radius:3px;background:#000;position:relative;border:1px solid #3a3e42;cursor:pointer}
+.fsw .sw i{position:absolute;left:1px;width:8px;height:9px;border-radius:2px;background:linear-gradient(180deg,#ddd,#888);transition:top .15s;box-shadow:0 1px 2px #000}
+.fsw .sw.run i{top:1px}.fsw .sw:not(.run) i{top:11px}
+.fsw .st{font-size:5px;color:#ffb020;width:22px}.fsw .st.on{color:var(--grn)}
+#pbrake{position:absolute;left:50%;transform:translateX(-50%);bottom:-1px;border:1px solid #666;background:#1b1e21;border-radius:4px;padding:1px 4px;font-size:5.5px;font-weight:900;color:#c8d1d6;z-index:2}
 #pbrake.on{background:#c0261d;color:#fff;border-color:#ff8a80}
 
-#gear{position:absolute;left:150px;bottom:8px;width:48px;height:122px;padding:5px 0;display:flex;flex-direction:column;align-items:center}
+#gear{position:absolute;left:128px;bottom:8px;width:48px;height:122px;padding:5px 0;display:flex;flex-direction:column;align-items:center}
 #gear .t{font-size:6.5px;font-weight:900;letter-spacing:1px;color:#c8d1d6}
 #gearLev{width:16px;height:62px;border-radius:8px;background:#07090b;margin:5px 0 3px;position:relative;cursor:pointer}
 #gearLev i{position:absolute;left:-6px;width:28px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#bbb 60%,#777);transition:top .25s;box-shadow:0 2px 5px #000}
@@ -293,31 +302,33 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 
  <div id="tq">
   <canvas id="eicasC"></canvas>
-  <div class="col" id="cSB" style="left:2px;width:30px">
-   <div class="track" style="left:9px"></div>
-   <div class="scale" style="left:14px;font-size:5px"><div style="top:0%">DOWN</div><div style="top:20%">ARM</div><div style="top:60%">FLT</div><div style="top:100%">UP</div></div>
-   <div class="knob sb" id="kSB" style="left:9px"></div>
+  <div class="col" id="cSB" style="left:3px;width:24px">
+   <div class="track" style="left:8px"></div>
+   <div class="scale" style="left:13px;font-size:4.5px"><div style="top:0%">DN</div><div style="top:20%">ARM</div><div style="top:60%">FLT</div><div style="top:100%">UP</div></div>
+   <div class="knob sb" id="kSB" style="left:8px">SPD BRK</div>
    <div class="lab">SPD BRK</div>
   </div>
-  <div class="col" id="cTH" style="left:33px;width:62px">
-   <div class="track" style="left:13px"></div><div class="track" style="left:49px"></div>
-   <div class="scale" style="left:22px;font-size:4.6px"><div style="top:0%">TO/GA</div><div style="top:25%">CLB</div><div style="top:55%">CRZ</div><div style="top:100%">IDLE</div></div>
+  <div class="col" id="cTH" style="left:29px;width:52px">
+   <div class="track" style="left:12px"></div><div class="track" style="left:40px"></div>
+   <div class="scale" style="left:20px;font-size:4.4px"><div style="top:0%">TO/GA</div><div style="top:25%">CLB</div><div style="top:55%">CRZ</div><div style="top:100%">IDLE</div></div>
    <div id="bridge"></div>
-   <div class="knob thr" id="kT1" style="left:13px">1</div>
-   <div class="knob thr" id="kT2" style="left:49px">2</div>
-   <div class="rev" id="rev1" style="left:13px">REV</div>
-   <div class="rev" id="rev2" style="left:49px">REV</div>
+   <div class="knob thr" id="kT1" style="left:12px"><span>A/T</span><b>1</b></div>
+   <div class="knob thr" id="kT2" style="left:40px"><span>A/T</span><b>2</b></div>
+   <div class="rev" id="rev1" style="left:12px">REV</div>
+   <div class="rev" id="rev2" style="left:40px">REV</div>
   </div>
-  <div class="col" id="cFL" style="left:96px;width:36px">
-   <div class="track" style="left:10px"></div>
-   <div class="scale" id="flScale" style="left:16px;font-size:5.5px"></div>
-   <div class="knob fl" id="kFL" style="left:10px"></div>
+  <div class="col" id="cFL" style="left:83px;width:26px">
+   <div class="track" style="left:8px"></div>
+   <div class="scale" id="flScale" style="left:13px;font-size:5px"></div>
+   <div class="knob fl" id="kFL" style="left:8px"></div>
    <div class="lab">FLAPS</div>
   </div>
   <div id="fuel">
-   <div class="fsw"><span>E1</span><div class="sw run" id="fs1"><i></i></div><span class="st on" id="fst1">RUN</span></div>
+   <button class="fh" id="fh1" title="Poignée feu moteur 1 : coupe le moteur et vide l’extincteur">ENG 1 FIRE</button>
+   <button class="fh" id="fh2" title="Poignée feu moteur 2 : coupe le moteur et vide l’extincteur">ENG 2 FIRE</button>
+   <div class="fsw"><div class="sw run" id="fs1"><i></i></div><span class="st on" id="fst1">RUN</span></div>
+   <div class="fsw"><span class="st on" id="fst2" style="text-align:right">RUN</span><div class="sw run" id="fs2"><i></i></div></div>
    <button id="pbrake" class="on">PARK</button>
-   <div class="fsw"><span class="st on" id="fst2" style="text-align:right">RUN</span><div class="sw run" id="fs2"><i></i></div><span>E2</span></div>
   </div>
  </div>
 
@@ -336,7 +347,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
   <div class="ms"><b>ALT</b><button data-ap="alt,-500">−</button><span id="apA">3000</span><button data-ap="alt,500">+</button></div>
   <button id="apNAV" title="NAV : direction un aéroport, puis approche automatique (Y)">NAV</button><button id="apAPP" title="Approche automatique ILS (K)">APP</button><span id="apMode"></span>
  </div>
- <div id="pfdWrap"><canvas id="pfd"></canvas></div>
+ <div id="pfdWrap"><canvas id="gAsi" class="rg" width="256" height="256" title="Anémomètre"></canvas><canvas id="pfd"></canvas><canvas id="gAlt" class="rg" width="256" height="256" title="Altimètre"></canvas></div>
  <div id="vjSmoke"></div>
 
  <div id="rud" class="glass"><div class="rt"></div><i id="rudK"></i></div>
@@ -522,6 +533,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'29/12', t:'Anémomètre et altimètre ronds à l’ancienne de chaque côté de l’ADI. Nouvelle manette des gaz façon 737 (plus étroite et plus haute), avec poignées feu ENG 1 / ENG 2 FIRE qui s’allument et coupent le moteur en vidant l’extincteur.' },
   { d:'29/12', t:'Feu en cabine comme sur la photo d’Air Canada 797 : flammes qui percent le toit à l’avant, énorme colonne de fumée noire. On le voit en vol et à l’atterrissage, sur son avion, sur les avions de l’ordinateur (ils se posent en feu et s’arrêtent sur la piste) et sur les avions des autres joueurs.' },
   { d:'29/12', t:'On voit maintenant l’explosion quand un autre joueur s’écrase. Le contrôleur peut déclencher des pannes chez les joueurs, forcer leur vitesse (jusqu’à 4 500 kt) et changer la météo pour tout le monde. L’île secrète est partie à 80 km au sud : presque invisible, mais le contrôleur la voit sur son radar.' },
   { d:'29/12', t:'Le contrôleur peut créer des avions sur le radar (type, indicatif, altitude, vitesse, cap), les piloter à distance (cap, altitude, vitesse, aéroport d’arrivée), leur mettre des pannes (moteurs, feu, feu en cabine, commandes, décrochage, explosion) et les envoyer percuter un autre avion. Les autres joueurs les voient. Feu en cabine : du feu partout sur l’avion comme Air Canada 797.' },
@@ -2567,7 +2579,7 @@ const TRACK_TOP = 36, TRACK_BOT = 186; // px dans .col (track top:14 + marge du 
 function bindLever(el, colEl, get, set, opt={}){
   el.addEventListener('pointerdown', ev => {
     ev.preventDefault(); ev.stopPropagation(); el.setPointerCapture(ev.pointerId); el.style.cursor='grabbing';
-    const move = e => { const r = colEl.getBoundingClientRect(), k = r.height/130; const y = (e.clientY - r.top)/k; set(clamp((y - 10)/110, 0, 1)); syncTQ(); };
+    const move = e => { const r = colEl.getBoundingClientRect(), k = r.height/200; const y = (e.clientY - r.top)/k; set(clamp((y - 10)/180, 0, 1)); syncTQ(); };
     const upf = e => { el.releasePointerCapture(ev.pointerId); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', upf); el.removeEventListener('pointercancel', upf); el.style.cursor=''; opt.end && opt.end(); syncTQ(); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', upf); el.addEventListener('pointercancel', upf);
   });
@@ -2589,16 +2601,21 @@ function toggleRev(ids){
 $('fs1').onclick = () => toggleEng([0,2]); $('fs2').onclick = () => toggleEng([1,3]);
 function toggleEng(ids){ ids.forEach(i => { const e=F.eng[i]; if(!e) return; e.run = !e.run; if (e.run) e.fire = false; }); sfx.tone(180,.06,'square',.25); syncTQ(); }
 $('pbrake').onclick = () => { F.park = !F.park; syncTQ(); };
+// poignées feu : on tire = moteur coupé, extincteur vidé ; le feu s'éteint en quelques secondes (sauf une fois sur cinq)
+function fireHandle(ix){ const es = ix.map(i => F.eng[i]).filter(Boolean); if (!es.length) return; sfx.tone(140, .12, 'square', .3);
+  es.forEach(e => { e.run = false; e.ext = true; e.lever = 0; if (e.fire) setTimeout(() => { if (Math.random() < .8){ e.fire = false; msg('🧯 Extincteur : feu éteint'); } else msg('🧯 Extincteur vidé… le feu continue !'); syncTQ(); }, 2500 + Math.random()*2500); }); msg('🧯 Poignée feu tirée : moteur coupé, extincteur percuté'); syncTQ(); }
+$('fh1').onclick = () => fireHandle([0, 2]); $('fh2').onclick = () => fireHandle([1, 3]);
 $('gearLev').onclick = () => { if (F.onGround && F.gearDown) { sfx.tone(200,.08,'square',.2); return; } F.gearDown = !F.gearDown; syncTQ(); };
 function syncTQ(){
-  const y = v => 10 + v*110;
+  const y = v => 10 + v*180;
   const l1 = F.eng[0]?.lever||0, l2 = F.eng[1]?.lever||0;
   $('kT1').style.top = y(1-l1)+'px'; $('kT2').style.top = y(1-l2)+'px';
   const one = F.eng.length < 2; ['kT2','rev2','bridge'].forEach(id => $(id).style.display = one ? 'none' : ''); $('fs2').parentElement.style.visibility = one ? 'hidden' : '';
-  const b = $('bridge'); b.style.left='13px'; b.style.width='36px'; b.style.top = ((y(1-l1)+y(1-l2))/2)+'px';
+  const b = $('bridge'); b.style.left='12px'; b.style.width='28px'; b.style.top = ((y(1-l1)+y(1-l2))/2)+'px';
   $('kSB').style.top = y(SB_POS[F.sb])+'px'; $('kFL').style.top = y(F.flaps/8)+'px';
   $('rev1').classList.toggle('on', !!F.eng[0]?.rev); $('rev2').classList.toggle('on', !!F.eng[1]?.rev);
   [['fs1','fst1',0],['fs2','fst2',1]].forEach(([s,t,i]) => { const r = !!F.eng[i]?.run; $(s).classList.toggle('run', r); $(t).textContent = r ? 'RUN' : 'CUTOFF'; $(t).classList.toggle('on', r); });
+  [['fh1', [0,2]], ['fh2', [1,3]]].forEach(([id, ix]) => { const es = ix.map(i => F.eng[i]).filter(Boolean); $(id).classList.toggle('on', es.some(e => e.fire)); $(id).classList.toggle('pulled', es.length > 0 && es.every(e => e.ext)); $(id).style.visibility = es.length ? '' : 'hidden'; });
   $('pbrake').classList.toggle('on', F.park); $('gearLev').classList.toggle('dn', F.gearDown);
 }
 
@@ -3661,9 +3678,55 @@ function drawADI(x, y, w, h){
   // hauteur radio
   if (!F.onGround && F.agl < 2500){ g.textAlign='center'; g.font='bold 11px Arial'; g.fillStyle = F.agl < 500 ? '#ffb020' : '#fff'; g.fillText(Math.round(F.agl), cx, y+h-6); }
 }
+/* ----- anémomètre et altimètre ronds « à l'ancienne », de chaque côté de l'ADI (style des vieux postes de pilotage) ----- */
+function gaugeFace(g, R){
+  g.clearRect(0, 0, 2*R, 2*R); g.save(); g.translate(R, R);
+  const bz = g.createRadialGradient(0, 0, R*.7, 0, 0, R); bz.addColorStop(0, '#20262b'); bz.addColorStop(1, '#0b0e11');
+  g.fillStyle = bz; g.beginPath(); g.arc(0, 0, R - 1, 0, 7); g.fill();
+  g.fillStyle = '#0d0f10'; g.beginPath(); g.arc(0, 0, R*.9, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, R*.9, 0, 7); g.stroke();
+}
+function gaugeGlass(g, R){ const gl = g.createLinearGradient(-R, -R, R*.4, R*.4); gl.addColorStop(0, 'rgba(255,255,255,.13)'); gl.addColorStop(.5, 'rgba(255,255,255,.02)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R*.9, 0, 7); g.fill(); g.restore(); }
+function needle(g, a, len, w, col){ g.save(); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(-w*.6, len*.18); g.lineTo(-w, -len*.62); g.lineTo(0, -len); g.lineTo(w, -len*.62); g.lineTo(w*.6, len*.18); g.closePath(); g.fill(); g.restore(); }
+function drawAltGauge(cv, altFt){
+  const g = cv.getContext('2d'), R = cv.width/2; gaugeFace(g, R);
+  for (let i = 0; i < 50; i++){ const a = i/50*Math.PI*2, big = i % 5 === 0; g.save(); g.rotate(a); g.strokeStyle = '#eef'; g.lineWidth = big ? 2.2 : 1.1; g.beginPath(); g.moveTo(0, -R*.88); g.lineTo(0, -R*(big ? .74 : .8)); g.stroke(); g.restore(); }
+  g.fillStyle = '#f4f6f8'; g.font = `bold ${R*.2}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 10; i++){ const a = i/10*Math.PI*2; g.fillText(i, Math.sin(a)*R*.6, -Math.cos(a)*R*.6); }
+  g.fillStyle = '#4fd1c5'; g.font = `bold ${R*.085}px Arial`; g.fillText('100', -R*.26, -R*.62); g.fillText('FEET', R*.28, -R*.62); g.fillText('MB', -R*.4, R*.4); g.fillText('IN HG', R*.42, R*.4);
+  g.fillStyle = '#f4f6f8'; g.font = `bold ${R*.13}px Arial`; g.fillText('ALT', 0, R*.52);
+  // compteur à tambour (milliers) et fenêtre des centaines
+  const a = Math.max(0, altFt), th = Math.floor(a/1000), frac = (a % 1000)/1000, roll = frac > .9 ? (frac - .9)/.1 : 0;
+  g.fillStyle = '#000'; g.fillRect(-R*.62, -R*.13, R*.56, R*.26); g.strokeStyle = '#ccc'; g.lineWidth = 1; g.strokeRect(-R*.62, -R*.13, R*.56, R*.26);
+  g.save(); g.beginPath(); g.rect(-R*.62, -R*.13, R*.56, R*.26); g.clip(); g.fillStyle = '#e8e8e8'; g.font = `bold ${R*.2}px Courier New, monospace`;
+  const s0 = String(th).padStart(2, '0'), s1 = String(th + 1).padStart(2, '0');
+  g.fillText(s0, -R*.34, -roll*R*.26); g.fillText(s1, -R*.34, R*.26 - roll*R*.26); g.restore();
+  g.fillStyle = '#000'; g.fillRect(R*.06, -R*.13, R*.5, R*.26); g.strokeStyle = '#ddd'; g.strokeRect(R*.06, -R*.13, R*.5, R*.26);
+  g.fillStyle = '#e8e8e8'; g.font = `bold ${R*.2}px Courier New, monospace`; g.fillText(String(Math.floor(frac*10)) + '00', R*.31, 0);
+  // fenêtre de calage
+  g.fillStyle = '#000'; g.fillRect(-R*.2, R*.6, R*.4, R*.15); g.fillStyle = '#f4f6f8'; g.font = `${R*.1}px Arial`; g.fillText('1013', 0, R*.68);
+  needle(g, frac*Math.PI*2, R*.8, R*.06, '#f4f6f8'); g.fillStyle = '#222'; g.beginPath(); g.arc(0, 0, R*.07, 0, 7); g.fill(); g.strokeStyle = '#999'; g.stroke();
+  gaugeGlass(g, R);
+}
+function asiAngle(kt){ const k = clamp(kt, 0, 500); return (k <= 60 ? k/60*30 : 30 + (Math.sqrt(k - 60)/Math.sqrt(440))*300)*D2R; }
+function drawAsiGauge(cv, ias, vmo){
+  const g = cv.getContext('2d'), R = cv.width/2; gaugeFace(g, R);
+  for (let k = 40; k <= 500; k += 10){ const a = asiAngle(k), big = k % 50 === 0; g.save(); g.rotate(a); g.strokeStyle = '#eef'; g.lineWidth = big ? 2.2 : 1; g.beginPath(); g.moveTo(0, -R*.88); g.lineTo(0, -R*(big ? .74 : .81)); g.stroke(); g.restore(); }
+  g.fillStyle = '#f4f6f8'; g.font = `bold ${R*.13}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const k of [60, 100, 150, 200, 250, 300, 350, 400, 450]){ const a = asiAngle(k); g.fillText(k, Math.sin(a)*R*.6, -Math.cos(a)*R*.6); }
+  g.fillStyle = '#4fd1c5'; g.font = `bold ${R*.1}px Arial`; g.fillText('KNOTS', 0, -R*.14); g.fillStyle = '#f4f6f8'; g.font = `bold ${R*.1}px Arial`; g.fillText('AIRSPEED', 0, -R*.3);
+  g.fillStyle = '#000'; g.fillRect(-R*.24, R*.08, R*.48, R*.22); g.strokeStyle = '#ddd'; g.lineWidth = 1; g.strokeRect(-R*.24, R*.08, R*.48, R*.22);
+  g.fillStyle = '#e8e8e8'; g.font = `bold ${R*.17}px Courier New, monospace`; g.fillText(String(Math.round(ias)).padStart(3, '0'), 0, R*.19);
+  // aiguille rouge et blanche de la vitesse maximale
+  g.save(); g.rotate(asiAngle(vmo)); for (let i = 0; i < 6; i++){ g.fillStyle = i % 2 ? '#fff' : '#e53935'; g.fillRect(-R*.025, -R*.86 + i*R*.1, R*.05, R*.1); } g.restore();
+  needle(g, asiAngle(ias), R*.82, R*.06, '#f4f6f8'); g.fillStyle = '#222'; g.beginPath(); g.arc(0, 0, R*.07, 0, 7); g.fill(); g.strokeStyle = '#999'; g.stroke();
+  gaugeGlass(g, R);
+}
 function drawPFD(){
   const g = pg; g.clearRect(0,0,300,128);
   const f6 = F.f603 && F.f603.on ? F.f603 : null, ias = Math.max(0, f6 ? f6.ias : F.f301 && F.f301.fake ? F.f301.fake : F.ias), altFt = f6 ? f6.alt : F.pos.y*FT, sw = pfdSwap, xs = sw ? 244 : 4, xa = sw ? 4 : 244;
+  try { drawAsiGauge($('gAsi'), ias, planeCfg.vmo || 350); drawAltGauge($('gAlt'), altFt); } catch(e){}
+  drawPFD.n = (drawPFD.n || 0) + 1; if (!(drawPFD.n % 10)) syncTQ();
   g.fillStyle='rgba(220,230,235,.8)'; g.font='bold 7px Arial'; g.textAlign = sw ? 'right' : 'left'; g.fillText('IAS KT', sw ? 296 : 4, 8); g.textAlign = sw ? 'left' : 'right'; g.fillText('ALT FT', sw ? 4 : 296, 8);
   const vsp = VSPD[planeCfg.id] || VSPD.b737;
   tape(xs, 12, 52, 96, ias, 10, 2, sw ? 'R' : 'L', (g,cy,pp)=>{
