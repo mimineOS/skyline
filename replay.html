@@ -197,7 +197,7 @@ const ARCH_AIRPORTS = [
   { code:'FLA', name:'Flanc Ouest (île secrète, piste de montagne)', size:'strip', town:'', loc:[ [-5750, 87750, -5750, 89350, 25, ''] ] },
   { code:'PIC', name:'Altiport du Pic (sommet, piste en pente)', size:'strip', town:'', slope:-.09, ditch:{ ends:[1], depth:28 }, loc:[ [-5350, -2990, -4760, -2590, 25, ''] ] },
 ];
-const TOWNS = [ ['Capville', 6600, 2700, 2300, 520, 12, 190], ['Boisvert', -900, -6500, 700, 90, 5, 22], ['Valfeuille', -8500, 2800, 650, 70, 5, 18], ['Port-Nord', 6900, -5600, 800, 120, 6, 40], ['Sablon', -300, 6700, 550, 60, 4, 14], ['Bellerive', 1300, 6600, 800, 130, 6, 45], ['Hautes-Terres', -5600, 4700, 650, 70, 5, 20], ['Rochefort', 1800, -3600, 750, 95, 6, 35], ['Mariniers', 8300, -3600, 600, 70, 5, 24] ];
+const TOWNS = [ ['Capville', 6600, 2700, 2300, 520, 12, 190], ['Boisvert', -900, -6500, 700, 90, 5, 22], ['Valfeuille', -8500, 2800, 650, 70, 5, 18], ['Port-Nord', 6900, -5600, 800, 120, 6, 40], ['Sablon', -300, 6700, 550, 60, 4, 14], ['Bellerive', 1300, 6600, 800, 130, 6, 45], ['Hautes-Terres', -5600, 4700, 650, 70, 5, 20], ['Rochefort', 1800, -3600, 750, 95, 6, 35], ['Mariniers', 8300, -3600, 600, 70, 5, 24], ['Grand-Lac', -2100, 1700, 1250, 460, 10, 160], ['Ouestville', -7600, -800, 1050, 340, 8, 120], ['Saint-Roc', 2500, -6400, 800, 220, 8, 85], ['Belvue', 5600, 5600, 700, 170, 6, 70] ];
 let MAP = null, HM = null, AIRPORTS = [], RUNWAYS = [], APRONS = [], MAPID = 'arch', HM2 = null;
 const MAP2 = { X0:-9319, Z0:79836, CELL:77, NC:294, NR:264 }; MAP2.X1 = MAP2.X0 + (MAP2.NC - 1)*MAP2.CELL; MAP2.Z1 = MAP2.Z0 + (MAP2.NR - 1)*MAP2.CELL;   // l'île secrète du sud
 function baseH(x, z){
