@@ -522,6 +522,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'29/12', t:'Feu en cabine comme sur la photo d’Air Canada 797 : flammes qui percent le toit à l’avant, énorme colonne de fumée noire. On le voit en vol et à l’atterrissage, sur son avion, sur les avions de l’ordinateur (ils se posent en feu et s’arrêtent sur la piste) et sur les avions des autres joueurs.' },
   { d:'29/12', t:'On voit maintenant l’explosion quand un autre joueur s’écrase. Le contrôleur peut déclencher des pannes chez les joueurs, forcer leur vitesse (jusqu’à 4 500 kt) et changer la météo pour tout le monde. L’île secrète est partie à 80 km au sud : presque invisible, mais le contrôleur la voit sur son radar.' },
   { d:'29/12', t:'Le contrôleur peut créer des avions sur le radar (type, indicatif, altitude, vitesse, cap), les piloter à distance (cap, altitude, vitesse, aéroport d’arrivée), leur mettre des pannes (moteurs, feu, feu en cabine, commandes, décrochage, explosion) et les envoyer percuter un autre avion. Les autres joueurs les voient. Feu en cabine : du feu partout sur l’avion comme Air Canada 797.' },
   { d:'29/12', t:'Nouvelles explosions réalistes quand un avion s’écrase : éclair, grosse boule de feu bosselée qui se change en fumée noire qui monte, poussière au sol et éclats. Faites à partir de « Stylized Explosion FX » (Binbun3D, CC0) et « Animated Explosion FX » (adarose, CC-BY-NC-SA 4.0).' },
@@ -3784,7 +3785,7 @@ function atcStep(n, dt){
   let maxClimb = 12, turnRate = 3*D2R, sink = 0;
   if (f === 'moteurs'){ n.tS = Math.min(n.tS, 78); sink = 5 + Math.max(0, n.v - 80)*.05; maxClimb = 0; }
   if (f === 'feu'){ maxClimb = 4; if (Math.random() < dt*10) particle(Math.random() < .5 ? fireTex : smokeTex, new THREE.Vector3(n.ax, n.ay, n.az).add(new THREE.Vector3(0, 0, n.dims.len*.25).applyQuaternion(n.obj.quaternion)), new THREE.Vector3(0, 1, 0), 3, 3, 12, Math.random() < .5, .8, .6, 1); if (n.ft > 150) n.fail = 'commandes'; }
-  if (f === 'cabine'){ npcCabinFire(n, dt); maxClimb = 3; if (n.ft > 200){ n.fail = 'commandes'; } }
+  if (f === 'cabine'){ npcCabinFire(n, dt); maxClimb = 3; }
   if (f === 'commandes'){ n.yaw += .35*dt; n.roll = Math.min(1.1, n.roll + dt*.2); sink = 20 + n.ft*.3; n.tS = 140; }
   if (f === 'decro'){ sink = Math.min(60, 10 + n.ft*6); n.roll += Math.sin(n.ft*1.7)*dt*.8; n.pitch = Math.max(-.6, n.pitch - dt*.1); n.v = Math.max(50, n.v - 6*dt); }
   if (f === 'bombe' && !n.boomed){ n.boomed = true; spawnBlast(new THREE.Vector3(n.ax, n.ay, n.az), 20, { air:true }); explosionSound(false); n.fail = 'decro'; n.ft = 0; }
@@ -3797,7 +3798,8 @@ function atcStep(n, dt){
   const g = terrainH(n.ax, n.az); if (n.ay < Math.max(g, 0) + (n.target ? .5 : 4)){ n.ay = Math.max(g, 0); atcPose(n); npcCrash(n, g < 0); atcSend(`${n.call} a disparu du radar.`); return; }
   if (!n.emSaid && f && f !== 'bombe'){ n.emSaid = true; radioTx(n.call, `MAYDAY MAYDAY MAYDAY, ${n.call}, ${f === 'moteurs' ? 'all engines failed' : f === 'cabine' ? 'smoke and fire in the cabin' : f === 'feu' ? 'engine fire' : 'we have lost control'}.`, `MAYDAY MAYDAY MAYDAY, ${n.call}, ${f === 'moteurs' ? 'panne de tous les moteurs' : f === 'cabine' ? 'fumée et feu en cabine' : f === 'feu' ? 'feu moteur' : 'on a perdu le contrôle'}.`, 'traffic', null, null, true); n.emerg = 'mayday'; }
 }
-function npcCabinFire(n, dt){   // feu en cabine d'un avion de l'ordinateur : fumée par les hublots, flammes qui sortent
+function npcCabinFire(n, dt){ n.fk = Math.min(1, (n.fk || .15) + dt/(n.state === 'burning' ? 40 : 120)); burnFx(n.obj, n.dims, n.fk, n.mode !== 'atc' && n.v < 30, dt, n.mode === 'atc' ? new THREE.Vector3(-Math.sin(n.yaw)*n.v, 0, -Math.cos(n.yaw)*n.v) : null); }
+function npcCabinFireOld(n, dt){   // feu en cabine d'un avion de l'ordinateur : fumée par les hublots, flammes qui sortent
   const q = n.obj.quaternion, p = n.obj.position, k = clamp(n.ft/90, .15, 1), L = n.dims.len;
   for (let i = 0; i < 3; i++) if (Math.random() < dt*12*k){ const a = (Math.random() - .5)*L*.7, s = Math.random() < .5 ? -1 : 1;
     const at = new THREE.Vector3(s*n.dims.span*.05, n.dims.h*.25, a).applyQuaternion(q).add(p);
@@ -3815,7 +3817,7 @@ function shareNpcs(dt){
   if (!MP.on) return; SHARE.t -= dt; if (SHARE.t > 0) return; SHARE.t = .5;
   const o = {}, r1 = v => Math.round(v*10)/10; let any = false;
   for (const n of NPCS){ if (!n.atc || n.dead) continue; any = true; const p = n.obj.position, q = n.obj.quaternion;
-    o[n.call.replace(/[.#$\[\]\/ ]/g, '_')] = { c:n.call, ty:n.t.cfg.id, x:r1(p.x), y:r1(p.y), z:r1(p.z), qx:+q.x.toFixed(4), qy:+q.y.toFixed(4), qz:+q.z.toFixed(4), qw:+q.w.toFixed(4), cr: n.state === 'crashed' ? 1 : 0, em: n.emerg || null, kt: Math.round((n.v || 0)*KT) }; }
+    o[n.call.replace(/[.#$\[\]\/ ]/g, '_')] = { c:n.call, ty:n.t.cfg.id, x:r1(p.x), y:r1(p.y), z:r1(p.z), qx:+q.x.toFixed(4), qy:+q.y.toFixed(4), qz:+q.z.toFixed(4), qw:+q.w.toFixed(4), cr: n.state === 'crashed' ? 1 : 0, fi: n.fail === 'cabine' ? +(n.fk || .15).toFixed(2) : 0, em: n.emerg || null, kt: Math.round((n.v || 0)*KT) }; }
   if (any || SHARE.had){ SHARE.had = any; NET.set(`rooms/${MP.room}/npc/${NET.uid}`, { t:Date.now(), a:o }); }
 }
 async function shareRecv(all){
@@ -3831,6 +3833,7 @@ async function shareRecv(all){
 function updShared(dt){
   for (const R of SHARE.remote.values()){ const s = R.s; if (!s) continue; R.obj.position.lerp(_explV.set(s.x, s.y, s.z), Math.min(1, dt*3)); R.obj.quaternion.slerp(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw), Math.min(1, dt*4));
     const d = camera.position.distanceTo(R.obj.position); R.near.visible = d < 2500; R.far.visible = d >= 2500;
+    if (s.fi > 0 && !s.cr && d < 20000) burnFx(R.obj, R.dims, s.fi, (s.kt || 0) < 8, dt, null);
     if (!s.cr && !F.crashed && !F.slide && R.obj.position.distanceTo(F.pos) < (dims.span + R.dims.span)*.38) crash(`Collision en vol avec ${s.c} !`, { collision:true }); }
 }
 
@@ -3838,6 +3841,8 @@ function updNpcs(dt){
   incStep(dt);
   for (const n of NPCS){
     if (n.state === 'crashed'){ const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
+    if (n.fail === 'cabine' && n.mode !== 'atc'){ npcCabinFire(n, dt); if (n.state === 'roll' && n.v < 14) n.state = 'burning'; }
+    if (n.state === 'burning'){ n.v = 0; const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
     if (n.mode === 'atc'){ atcStep(n, dt); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
     if (n.mode === 'cruise'){ cruiseStep(n, dt); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
     if (n.doom){ npcDoomStep(n, dt); const d = camera.position.distanceTo(n.obj.position); n.near.visible = d < 2500; n.far.visible = d >= 2500; continue; }
@@ -3858,7 +3863,7 @@ function updNpcs(dt){
           if (n.s > n.rwy.len + 9000){ n.goAround = false; n.state = 'gone'; n.obj.visible = false; n.timer = 60; } continue; }
         n.s += n.v*dt; n.h = Math.max(0, -n.s*Math.tan(3*D2R)) + 15*clamp(-n.s/600,0,1);
         if (n.s > 350){ n.state = 'roll'; n.h = 0; n.pitch = 0.02; }
-      } else if (n.state === 'roll'){ n.v = Math.max(12, n.v - 2.2*dt); n.s += n.v*dt; n.pitch = Math.max(0, n.pitch - dt*0.02);
+      } else if (n.state === 'roll'){ n.v = Math.max(n.fail === 'cabine' ? 0 : 12, n.v - (n.fail === 'cabine' ? 3.5 : 2.2)*dt); n.s += n.v*dt; n.pitch = Math.max(0, n.pitch - dt*0.02);
         if (n.s > n.rwy.len*0.75){ n.state='gone'; n.obj.visible=false; n.timer = 30 + Math.random()*60; } }
     } else if (n.mode === 'depart'){
       if (n.state === 'hold'){ if (!atcEmergency && !RADIO.npcEm) n.timer -= dt; if (n.timer <= 0) n.state = 'roll'; }
@@ -4520,7 +4525,7 @@ function mpSend(force){
   if (!MP.on || !F) return;
   const q = F.q, p = F.pos, v = F.vel, r = n => Math.round(n*100)/100;
   NET.set(`rooms/${MP.room}/p/${NET.uid}`, { n: MP.name, pl: planeCfg.id, x:r(p.x), y:r(p.y), z:r(p.z), qx:r(q.x*1e4)/1e4, qy:r(q.y*1e4)/1e4, qz:r(q.z*1e4)/1e4, qw:r(q.w*1e4)/1e4, vx:r(v.x), vy:r(v.y), vz:r(v.z),
-    g: F.gearDown ? 1 : 0, c: F.crashed ? 1 : 0, cb: F.crashed && F.crashBoom ? 1 : 0, ct: F.crashed ? (F.crashWall || (F.crashWall = Date.now())) : 0, cw: F.crashed && F.pos.y < 1 ? 1 : 0, kt: Math.round(F.ias || 0), cs: CALLSIGN, role: RADAR.on ? 'atc' : 'pilot', t: Date.now() });
+    g: F.gearDown ? 1 : 0, c: F.crashed ? 1 : 0, cb: F.crashed && F.crashBoom ? 1 : 0, fi: F.vj ? +(F.vj.fk || 0).toFixed(2) : 0, ct: F.crashed ? (F.crashWall || (F.crashWall = Date.now())) : 0, cw: F.crashed && F.pos.y < 1 ? 1 : 0, kt: Math.round(F.ias || 0), cs: CALLSIGN, role: RADAR.on ? 'atc' : 'pilot', t: Date.now() });
 }
 async function mpSync(){
   const now = Date.now();
@@ -4555,6 +4560,7 @@ function updMP(dt){
     const want = new THREE.Vector3(s.x + s.vx*k, s.y + s.vy*k, s.z + s.vz*k); R.obj.position.lerp(want, Math.min(1, dt*8));
     R.obj.quaternion.slerp(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw), Math.min(1, dt*8));
     const d = camera.position.distanceTo(R.obj.position); R.near.visible = d < 3000; R.far.visible = d >= 3000;
+    if (s.fi > 0 && d < 20000) burnFx(R.obj, R.dims, s.fi, (s.kt || 0) < 8, dt, _bw.set(s.vx || 0, s.vy || 0, s.vz || 0).clone());
     // collision avec un autre joueur
     if (!F.crashed && !s.c && R.obj.position.distanceTo(F.pos) < (dims.span + R.dims.span)*.35 && !F.onGround) crash(`Collision en vol avec ${s.n} !`, { collision:true });
   }
@@ -5640,18 +5646,7 @@ function vjFireFx(dt){
   V.fk = ground ? Math.min(1, (V.fk || 0) + dt*(V.endT > 8 ? .12 : .02)) : clamp((V.t - 25)/160, 0, .75);
   const k = V.fk; if (k <= 0) return;
   const q = modelRoot.getWorldQuaternion(new THREE.Quaternion()), c = modelRoot.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, dims.h*.28, 0));
-  const L = dims.len, rF = clamp(L*.045, 1.1, 3.4), wind = F.onGround ? new THREE.Vector3(1.5, 0, .8) : F.vel.clone().multiplyScalar(-.15);
-  const n = Math.min(10, dt*(30 + 170*k));
-  for (let i = 0; i < n; i++){ const z = (Math.random() - .5)*L*(.35 + .5*k), side = Math.random();
-    let off;
-    if (side < .45){ const s = Math.random() < .5 ? -1 : 1; off = new THREE.Vector3(s*rF*1.02, rF*.15, z); }          // par les hublots
-    else if (side < .8) off = new THREE.Vector3((Math.random() - .5)*rF, rF*.95, z);                                   // par le toit
-    else { const s = Math.random() < .5 ? -1 : 1; off = new THREE.Vector3(s*(rF + Math.random()*dims.span*.35*k), 0, (Math.random() - .3)*L*.15); } // sur les ailes
-    const at = off.applyQuaternion(q).add(c), fire = Math.random() < .2 + .5*k;
-    particle(fire ? fireTex : smokeTex, at, wind.clone().add(new THREE.Vector3((Math.random() - .5)*1.5, fire ? 3 + 6*k : 2.5, (Math.random() - .5)*1.5)),
-      fire ? .45 + Math.random()*.6 : 3 + Math.random()*3, fire ? 1 + 1.2*k : 2.5, fire ? (ground ? 3.5 + 6.5*k : 2.5 + 4.5*k) : 10 + 14*k, fire, fire ? (ground ? .55 : .42) : .8, .4, fire ? 2.5 : 1.5); }
-  // grosse colonne de fumée noire au-dessus de l'épave
-  if (ground && Math.random() < dt*(2 + 8*k)) particle(smokeTex, c.clone().add(new THREE.Vector3((Math.random() - .5)*L*.3, rF*2, (Math.random() - .5)*L*.3)), wind.clone().add(new THREE.Vector3(0, 7 + 6*k, 0)), 10 + Math.random()*6, 8, 40 + 30*k, false, .8, .2, 2);
+  burnFx(modelRoot, dims, k, ground, dt, F.vel);
   // la carlingue rougeoie puis noircit
   if (!V.mats){ V.mats = []; modelRoot.traverse(o => { if (o.isMesh){ const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.emissive && !V.mats.includes(m)){ V.mats.push(m); m.userData.vjE = m.emissive.clone(); if (m.color) m.userData.vjC = m.color.clone(); } }); } }); }
   const fl = .75 + Math.random()*.5;
@@ -5659,6 +5654,25 @@ function vjFireFx(dt){
   if (!V.glow){ V.glow = new THREE.PointLight(0xff6a20, 0, 120, 1.5); scene.add(V.glow); }
   V.glow.position.copy(c); V.glow.intensity = 6*k*fl;
 }
+/* ----- avion en feu, comme la photo d'Air Canada 797 : flammes qui percent le toit à l'avant de la cabine, épaisse colonne
+   de fumée noire qui monte (ou qui traîne derrière en vol), le fuselage reste visible. Sert pour moi, les avions de
+   l'ordinateur et les autres joueurs. ----- */
+const blackTex = mkTex([[0,'rgba(10,9,8,.96)'],[.5,'rgba(18,17,16,.7)'],[1,'rgba(28,28,28,0)']]);
+function burnFx(obj, dm, k, ground, dt, vel){
+  if (!obj || k <= 0 || !obj.visible && !obj.parent) return;
+  const q = obj.getWorldQuaternion(_bq), c = obj.getWorldPosition(_bc).add(_bu.set(0, dm.h*.3, 0).applyQuaternion(q)), L = dm.len, rF = clamp(L*.045, 1.1, 3.4);
+  const wind = ground ? _bw.set(1.2, 0, .6) : _bw.copy(vel || _bz).multiplyScalar(-.3);
+  // flammes : surtout par le toit, de l'avant au milieu de la cabine, et par les hublots
+  const nF = Math.min(9, dt*(25 + 140*k));
+  for (let i = 0; i < nF; i++){ const z = -L*(.32 - Math.random()*(.25 + .3*k)), top = Math.random() < .7;
+    const off = new THREE.Vector3(top ? (Math.random() - .5)*rF*.9 : (Math.random() < .5 ? -1 : 1)*rF, top ? rF*.95 : rF*.2, z).applyQuaternion(q).add(c);
+    particle(fireTex, off, wind.clone().add(new THREE.Vector3((Math.random() - .5)*1.2, 4 + 7*k, (Math.random() - .5)*1.2)), .5 + Math.random()*.6, 1.4 + 2*k, (ground ? 5 : 3.5) + 7*k, true, .55, .4, 2.5); }
+  // fumée noire, épaisse, qui monte haut
+  const nS = Math.min(5, dt*(5 + 24*k));
+  for (let i = 0; i < nS; i++){ const off = new THREE.Vector3((Math.random() - .5)*rF, rF*1.1, -L*(.22 - Math.random()*.3)).applyQuaternion(q).add(c);
+    particle(blackTex, off, wind.clone().add(new THREE.Vector3((Math.random() - .5)*2, (ground ? 9 : 4) + 9*k, (Math.random() - .5)*2)), 9 + Math.random()*6, 3 + 3*k, 26 + 50*k, false, .9, .25, 1.8); }
+}
+const _bq = new THREE.Quaternion(), _bc = new THREE.Vector3(), _bu = new THREE.Vector3(), _bw = new THREE.Vector3(), _bz = new THREE.Vector3();
 function vjCleanup(){ const V = F && F.vj; if (!V) return; (V.mats || []).forEach(m => { if (m.userData.vjE) m.emissive.copy(m.userData.vjE); if (m.userData.vjC) m.color.copy(m.userData.vjC); }); if (V.glow) scene.remove(V.glow); }
 function stepVJ(dt){
   const V = F.vj; if (!V) { if (crowd) crowdSet(0); return; }
