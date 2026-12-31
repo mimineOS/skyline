@@ -610,6 +610,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'31/12', title:'Nouvelle cinématique de l’hélicoptère', body:"• 3 plans : l’hélico passe au ras du sol au-dessus du spinosaure, puis il quitte vraiment l’île (l’île derrière lui), puis la caméra se retourne et montre l’océan devant lui.<br>• L’hélico va plus vite, il est bien orienté (le nez devant) et on entend son bruit (pales et turbine)." },
   { date:'31/12', title:'Enquêtes réparées, Isla Nublar plus vivante', body:"• Le bureau des enquêtes (lecture des CVR et FDR) était cassé depuis le nouvel archipel : il marche de nouveau, et les boîtes noires envoyées arrivent.<br>• Isla Nublar : 5 grandes plaines au centre avec des mares, 31 dinosaures (3 troupeaux de tricératops, 3 de parasaurolophus, le spinosaure) et 10 ptéranodons.<br>• ATC : chaque dinosaure est un carré rouge avec son code (SPN, TRC 1, PRS 1, PTR 1…), et l’héliport est affiché sur les cartes.<br>• Après un crash, touche 1 : tu te retrouves devant l’héliport.<br>• L’héliport est au nord-est, vers l’océan, avec une petite piste de 600 m à côté (NHP). L’hélicoptère arrive de la mer et repart vers l’océan." },
   { date:'31/12', title:'ATC : calque dinosaures, plus d’effet radar', body:"• Nouveau calque 🦖 Dinos dans l’écran du contrôleur : le spinosaure, les troupeaux de tricératops et de parasaurolophus, les ptéranodons, avec la trace de leurs déplacements.<br>• Plus de balayage ni de cercles radar : la carte est propre.<br>• Les troupeaux sont mieux répartis au centre de l’île." },
   { date:'31/12', title:'Isla Nublar, nouvel écran ATC, grandes forêts', body:"• Isla Nublar : un spinosaure, 6 tricératops, 5 parasaurolophus et des ptéranodons au centre de l’île. Aucun avion n’y va sauf le Brasilia qui en fait le tour.<br>• Sous l’ADI, au-dessus de l’île sous 10 000 ft : voyant PROTÉGÉ / NON PROTÉGÉ, c’est le contrôleur qui décide.<br>• Non protégé sous 7 000 ft : les ptéranodons attaquent. Après le crash, bouton « Survivre sur Isla Nublar » : à pied, rejoins l’avion au sud (fin n°1) ou l’héliport à l’ouest (fin n°2, cinématique au coucher du soleil). Attention au spinosaure.<br>• Protégé : vol à basse altitude, et si tu t’écrases, mode visiteur.<br>• Nouvel écran ATC : carte sur 80 % de l’écran, mer bleu foncé, terre sombre, balayage radar, calques vent / nuages / température, missiles sur un ou plusieurs avions.<br>• Touche M ou bouton 🗺 CARTE : la carte du jeu pour les pilotes.<br>• Vraies grandes forêts denses dans les zones du plan.<br>• Plus de vitesse minimum pour aller d’une île à l’autre." },
@@ -6259,7 +6260,7 @@ function nubDie(){ if (NB.dead) return; NB.dead = true; nubPlay(NB.spino, 'kill'
 $('nubRetry').onclick = () => { $('nubDead').style.display = 'none'; NB.dead = false; NB.chaseT = 0; NB.calmT = 30; if (NB.start) NB.p.copy(NB.start); const [x, z] = nubRand(NUBC.z0, (NUBC.z0 + NUBC.z1)/2); if (NB.spino){ NB.spino.x = NB.spino.tx = x; NB.spino.z = NB.spino.tz = z; } try { renderer.domElement.requestPointerLock(); } catch(e){} };
 $('nubMenu').onclick = () => { $('nubDead').style.display = 'none'; nubReset(); showChooser(true); };
 $('crashNub').onclick = () => { $('crash').style.display = 'none'; nubWalkStart(); };
-function nubReset(){ nubWalkStop(); NB.dead = false; NB.done = false; NB.fleeing = false; NB.attack = null; for (const P of NB.pteras){ P.attack = false; P.hit = false; } document.body.classList.remove('cine'); $('nubFade').style.opacity = 0; $('cred').style.display = 'none';
+function nubReset(){ heliSndStop(); nubWalkStop(); NB.dead = false; NB.done = false; NB.fleeing = false; NB.attack = null; for (const P of NB.pteras){ P.attack = false; P.hit = false; } document.body.classList.remove('cine'); $('nubFade').style.opacity = 0; $('cred').style.display = 'none';
   if (NB.heli){ scene.remove(NB.heli.g); NB.heli = null; } if (NB.cine){ NB.cine = null; } if (NB.todSave != null){ tod = NB.todSave; NB.todSave = null; } }
 // fin n°1 : l'avion qui attend au sud → on décolle pour fuir l'île
 async function nubEscape(){
@@ -6271,11 +6272,11 @@ async function nubEscape(){
 // fin n°2 : l'hélicoptère de l'héliport, cinématique au coucher du soleil
 function nubHeliCall(){
   msg('🚁 Un hélicoptère arrive à l’héliport !'); const g = nubFit(NB.M.ec135.scene, 12, true), H = Object.assign({ g, t:0, ph:'in' }, nubMix(g, NB.M.ec135, { rot:/./ })); if (H.A.rot){ H.A.rot.play(); H.A.rot.timeScale = 3; }
-  NB.heli = H; H.y0 = NB.padObj ? NB.padObj.position.y + 2.6 : terrainH(NB.pad.x, NB.pad.z) + 3; musEnsure();
+  NB.heli = H; H.y0 = NB.padObj ? NB.padObj.position.y + 2.6 : terrainH(NB.pad.x, NB.pad.z) + 3; musEnsure(); heliSnd(H.g.position, true);
 }
 function nubHeliStep(dt){
   const H = NB.heli; if (!H || NB.cine) return; H.t += dt; H.mix.update(dt); const P = NB.pad;
-  if (H.ph === 'in'){ const k = clamp(H.t/11, 0, 1), e = 1 - Math.pow(1 - k, 2.2); H.g.position.set(P.x + 900*(1 - e), H.y0 + 320*(1 - e)*(1 - e), P.z - 120*(1 - e)); H.g.rotation.y = (1 - e)*.3;
+  if (H.ph === 'in'){ const k = clamp(H.t/11, 0, 1), e = 1 - Math.pow(1 - k, 2.2); H.g.position.set(P.x + 900*(1 - e), H.y0 + 320*(1 - e)*(1 - e), P.z - 120*(1 - e)); H.g.rotation.y = Math.PI/2 + (1 - e)*.3; H.g.rotation.x = -.12*(1 - e); heliSnd(H.g.position);
     if (k >= 1 && H.t > 12.5 && !H.fade){ H.fade = true; $('nubFade').style.opacity = 1; setTimeout(nubCineStart, 1500); } }
 }
 const MUS = { buf:null, asked:false, el:null };
@@ -6287,21 +6288,58 @@ $('musFile').onchange = async e => { const f = e.target.files[0]; if (!f) return
 $('musNo').onclick = () => { localStorage.setItem('sl3d_noMus', '1'); closeModals(); };
 function musPlay(){ if (!MUS.blob) return; const a = new Audio(URL.createObjectURL(MUS.blob)); a.currentTime = MUS.cut ? 0 : 73; a.volume = .9; a.play().catch(() => {}); MUS.el = a;
   setTimeout(() => { const t0 = performance.now(), f = () => { const k = (performance.now() - t0)/2500; a.volume = Math.max(0, .9*(1 - k)); if (k < 1) requestAnimationFrame(f); else a.pause(); }; f(); }, 32500); }
+// cinématique de fin : 1) l'hélico au ras du sol passe au-dessus du spinosaure, 2) il quitte l'île (l'île derrière lui),
+// 3) la caméra se retourne et montre devant l'hélico : l'océan et le coucher du soleil. Le nez du modèle EC135 est sur −z.
+const heliYaw = (dx, dz) => Math.atan2(-dx, -dz);
 function nubCineStart(){
-  nubWalkStop(); document.body.classList.add('cine'); NB.todSave = tod; tod = 17.3; musPlay();
-  const H = NB.heli, dir = new THREE.Vector3(1, 0, -.25).normalize(); const y0 = Math.max(terrainH(NB.pad.x + 300, NB.pad.z - 60), terrainH(NB.pad.x, NB.pad.z), 0) + 110; NB.cine = { t:0, H, dir, y0, p0: new THREE.Vector3(NB.pad.x + 300, y0, NB.pad.z - 60) };
-  H.g.position.copy(NB.cine.p0); H.g.rotation.y = Math.atan2(dir.z, -dir.x); setTimeout(() => $("nubFade").style.opacity = 0, 200);   // le nez du modèle EC135 est sur −x
+  nubWalkStop(); document.body.classList.add('cine'); NB.todSave = tod; tod = 17.12; musPlay();
+  const H = NB.heli, Sp = NB.spino || { x: NUBX.cx, z: NUBX.cz };
+  // direction : de l'héliport vers l'océan à l'est, en passant au-dessus du spinosaure
+  const out = new THREE.Vector3(1, 0, -.2).normalize(), A = new THREE.Vector3(Sp.x, 0, Sp.z);
+  if (NB.spino){ NB.spino.tx = NB.spino.x; NB.spino.tz = NB.spino.z; NB.spino.wait = 60; nubPlay(NB.spino, 'idle', .2); }
+  // point de sortie de l'île : on avance depuis le spinosaure vers l'est jusqu'à la mer, puis 1,5 km au large
+  const C = new THREE.Vector3().copy(A); for (let k = 0; k < 400 && terrainH(C.x, C.z) > 0; k++) C.addScaledVector(out, 50); C.addScaledVector(out, 1500);
+  NB.cine = { t:0, H, Sp, out, A, C, side: new THREE.Vector3(-out.z, 0, out.x) }; NB.cine.d1 = A.distanceTo(C);
+  H.g.rotation.set(0, heliYaw(out.x, out.z), 0); if (H.A.rot) H.A.rot.timeScale = 3.4;
+  setTimeout(() => $("nubFade").style.opacity = 0, 200);
 }
 function nubCineStep(dt){
-  const C = NB.cine; if (!C) return; C.t += dt; const H = C.H; H.mix.update(dt);
-  H.g.position.copy(C.p0).addScaledVector(C.dir, 38*C.t); H.g.position.y = Math.max(C.y0 + C.t*4, terrainH(H.g.position.x, H.g.position.z) + 60) + Math.sin(C.t*.8)*2; H.g.rotation.z = Math.sin(C.t*.5)*.04;
-  const side = new THREE.Vector3(-C.dir.z, 0, C.dir.x); camera.position.copy(H.g.position).addScaledVector(C.dir, 34 - C.t*.6).addScaledVector(side, 12).add(new THREE.Vector3(0, 4 + C.t*.25, 0));
-  camera.up.set(0, 1, 0); camera.lookAt(H.g.position.x, H.g.position.y + 1, H.g.position.z);
-  if (C.t > 15 && !C.end){ C.end = true; $('nubFade').style.opacity = 1; setTimeout(() => nubCredits(2), 1300); }
+  const C = NB.cine; if (!C) return; C.t += dt; const H = C.H, t = C.t, g = H.g; H.mix.update(dt); camera.up.set(0, 1, 0);
+  const V = 75, gy = (x, z) => Math.max(terrainH(x, z), 0);
+  if (t < 5.5){   // 1) au ras du sol, il passe au-dessus du spinosaure
+    const s = (t - 2.6)*V, p = C.A.clone().addScaledVector(C.out, s); g.position.set(p.x, gy(p.x, p.z) + 22 + Math.max(0, s)*.02, p.z); g.rotation.set(-.18, heliYaw(C.out.x, C.out.z), Math.sin(t*1.7)*.05);
+    const cp = C.A.clone().addScaledVector(C.side, 34).addScaledVector(C.out, -46); camera.position.set(cp.x, gy(cp.x, cp.z) + 3, cp.z);
+    const sh = gy(C.Sp.x, C.Sp.z) + 7, k = clamp((t - 1.2)/3, 0, 1)*.55; camera.lookAt(lerp(C.Sp.x, g.position.x, k), lerp(sh, g.position.y, k), lerp(C.Sp.z, g.position.z, k));
+  } else {
+    // 2) puis 3) : il quitte l'île à pleine vitesse, en montant un peu
+    const T = t - 5.5, s = Math.max(2.9*V, C.d1 - 1500 + 250) + T*V*1.3, p = C.A.clone().addScaledVector(C.out, s);   // coupe : on le retrouve au bord de l'île, qui part vers le large
+    g.position.set(p.x, Math.max(gy(p.x, p.z) + 60, 170 + T*4), p.z); g.rotation.set(-.2, heliYaw(C.out.x, C.out.z), Math.sin(t*.9)*.04);
+    if (T < 6){   // caméra devant l'hélico qui regarde vers lui : l'île est derrière
+      const cp = g.position.clone().addScaledVector(C.out, 48 - T*1.5).addScaledVector(C.side, 12).add(new THREE.Vector3(0, -6, 0)); camera.position.copy(cp); camera.lookAt(g.position.x, g.position.y + 3, g.position.z);
+    } else {      // la caméra tourne autour et finit derrière l'hélico : on voit devant lui, l'océan au coucher du soleil
+      const k = clamp((T - 6)/4, 0, 1), e = k*k*(3 - 2*k), a = Math.PI*e, R = 42, dirC = C.out.clone().multiplyScalar(Math.cos(a)).addScaledVector(C.side, Math.sin(a));
+      camera.position.copy(g.position).addScaledVector(dirC, R).add(new THREE.Vector3(0, 5 + e*6, 0));
+      const look = g.position.clone().addScaledVector(C.out, e*400); camera.lookAt(look.x, g.position.y + e*20, look.z); }
+  }
+  heliSnd(g.position);
+  if (t > 17.5 && !C.end){ C.end = true; $('nubFade').style.opacity = 1; setTimeout(() => nubCredits(2), 1300); }
 }
+// bruit de l'hélicoptère : battement des pales (bruit filtré modulé) + sifflement de la turbine, plus fort de près
+const HSND = { on:false };
+function heliSnd(pos, start){
+  if (!AC || !master) return;
+  if (start && !HSND.on){ const src = AC.createBufferSource(); src.buffer = noiseBuf('pink'); src.loop = true; const bp = AC.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 420;
+    const amp = AC.createGain(); amp.gain.value = .35; const lfo = AC.createOscillator(); lfo.type = 'sawtooth'; lfo.frequency.value = 23; const lg = AC.createGain(); lg.gain.value = .32; lfo.connect(lg).connect(amp.gain);
+    const tw = AC.createOscillator(); tw.type = 'sawtooth'; tw.frequency.value = 2900; const tl = AC.createBiquadFilter(); tl.type = 'bandpass'; tl.frequency.value = 3000; tl.Q.value = 8; const tg = AC.createGain(); tg.gain.value = .02;
+    const out = AC.createGain(); out.gain.value = 0; src.connect(bp).connect(amp).connect(out); tw.connect(tl).connect(tg).connect(out); out.connect(master);
+    src.start(); lfo.start(); tw.start(); Object.assign(HSND, { on:true, src, lfo, tw, out }); }
+  if (!HSND.on || !pos || !camera) return; const d = camera.position.distanceTo(pos), v = clamp(140/Math.max(30, d), 0, 1)*(NB.cine && NB.cine.end ? 0 : 1);
+  HSND.out.gain.setTargetAtTime(v*1.1, AC.currentTime, .15);
+}
+function heliSndStop(){ if (!HSND.on) return; const o = HSND.out, t = AC.currentTime; o.gain.setTargetAtTime(0, t, .4); const k = [HSND.src, HSND.lfo, HSND.tw]; setTimeout(() => k.forEach(x => { try { x.stop(); } catch(e){} }), 2500); HSND.on = false; }
 function nubEnd(n){ $('nubFade').style.opacity = 1; if (n === 1) musEnsure().then(() => { if (!document.querySelector('#mMus.on')) { musPlay(); setTimeout(() => nubCredits(1), 1300); } else { const w = setInterval(() => { if (!document.querySelector('#mMus.on')){ clearInterval(w); musPlay(); nubCredits(1); } }, 300); } }); }
 function nubCredits(n){
-  NB.cine = null; if (NB.heli){ scene.remove(NB.heli.g); NB.heli = null; } const R = $('credRoll');
+  heliSndStop(); NB.cine = null; if (NB.heli){ scene.remove(NB.heli.g); NB.heli = null; } const R = $('credRoll');
   R.innerHTML = `<h1>ISLA NUBLAR</h1><div class="q">« L’aviation, c’est avant tout l’exploration.<br>Notre exploration nous a menés jusqu’à l’île de Jurassic Park…<br>et nous avons failli y laisser la vie. »</div>
     <small>${n === 1 ? 'Fin n°1 : la fuite par les airs' : 'Fin n°2 : l’hélicoptère du coucher du soleil'}</small><br><br>
     SKY LINE 3D<small>un rêve d’enfance de ${esc(MP.name || 'Mimine')}</small><br>Pilote<small>${esc(MP.name || '')} · vol ${esc(CALLSIGN)}</small><br>
