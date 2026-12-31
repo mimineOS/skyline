@@ -80,6 +80,7 @@ body.vjDark #pfdWrap,body.vjDark #tq{filter:brightness(.12)}
 #radioHead #bWatch{margin-left:auto}#radioHead #bWatch.hot{background:#c62828}#radioHead button{border:0;background:rgba(255,255,255,.08);color:#e8f2f4;border-radius:6px;width:22px;height:18px;line-height:1}
 #radioBox.min #atcChips,#radioBox.min #atcChat{display:none}
 #atcChat{display:flex;gap:4px}#atcChat input{flex:1;min-width:0;padding:7px 9px;border-radius:9px;border:1px solid rgba(127,227,214,.45);background:rgba(6,14,20,.82);color:#fff;font-size:11.5px;outline:none}
+#atcIn,#atcSend,#atcChips,#rdIn,#rdSend{display:none!important}#atcMic{flex:1;padding:8px 10px!important;font-size:12px!important}
 #atcChat input:focus{border-color:#7fe3d6;background:rgba(6,14,20,.95)}
 #atcChat button{border:0;border-radius:9px;padding:0 9px;background:rgba(127,227,214,.9);color:#062024;font-weight:900;font-size:12px}#atcMic{background:rgba(255,255,255,.12)!important;color:#fff!important}#atcMic.hot{background:#c62828!important;box-shadow:0 0 12px #ff5a4f}
 #atcChips{display:flex;flex-wrap:wrap;gap:3px}#atcChips button{border:1px solid rgba(127,227,214,.35);background:rgba(6,14,20,.72);color:#dff;border-radius:12px;padding:3px 8px;font-size:9.5px;font-weight:700}
@@ -309,6 +310,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
  </div>
  <div id="camLab">SUIVRE</div>
  <canvas id="ipan"></canvas>
+ <div id="coBan" style="display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(6,14,20,.88);border:1px solid #ffd36a;color:#ffd36a;border-radius:10px;padding:6px 12px;font:800 12px system-ui;cursor:pointer" title="Cliquer pour quitter le poste de copilote"></div>
  <div id="mmenu" class="glass">
   <button id="bHangar">Hangar</button>
   <button id="bStart">Aéroport de départ</button>
@@ -374,7 +376,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
  <div id="padInfo"></div>
 
  <div id="radioBox"><div id="radioHead"><b>📻 RADIO</b><span id="radioFreq">TWR 118.7</span><button id="bWatch" title="Voir les autres avions (en détresse, épaves, chasseurs, trafic)">👁</button><button id="radioMin" title="Réduire">–</button></div>
-  <div id="atcChat"><button id="atcMic" title="Parler à l'ATC au micro (touche ² maintenue)">🎙</button><input id="atcIn" maxlength="160" autocomplete="off" placeholder="Message à l'ATC… (Entrée)"><button id="atcSend" title="Envoyer">➤</button></div>
+  <div id="atcChat"><button id="atcMic" title="Maintenir pour parler à l'ATC au micro (touche réglable dans les commandes, ² par défaut)">🎙 Maintenir pour parler (²)</button><input id="atcIn" maxlength="160" autocomplete="off" placeholder="Message à l'ATC… (Entrée)"><button id="atcSend" title="Envoyer">➤</button></div>
   <div id="atcChips"></div><div id="atcLog"></div><div id="pttDot">● ÉMISSION</div></div>
  <button id="endCvr" class="glass" style="display:none;position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:25;padding:12px 20px;border-radius:12px;background:#ff5a4f;color:#fff;font-weight:900;font-size:15px;border:0;cursor:pointer">■ END CVR</button>
  <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
@@ -558,6 +560,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { d:'31/12', t:'Survitesse : l’avion ne commence à se disloquer qu’à 720 kt. Plus de chat ATC : micro uniquement (bouton ou touche ² réglable). Panne AF447 : sondes Pitot givrées, décrochage ailes à plat. Piqué corrigé (l’avion ne part plus dans tous les sens). Pilote + copilote dans le même avion (🌍 → Devenir son copilote), les deux manches enregistrés dans le FDR.' },
   { d:'30/12', t:'Nouvelle vue « Instruments » (bouton caméra) avec le vrai tableau de bord du DC-9, MD-80, DC-10, A320 et 757/767 : horizon, vitesse, altitude, variomètre, compas, écrans, manette de train et MASTER WARNING/CAUTION qui marchent. Alarmes de l’A320 refaites avec ta vidéo. Plus aucun bip ou alarme inventés, et plus de texte d’alarme à l’écran.' },
   { d:'29/12', t:'ATC : bouton « +50 avions » (jusqu’à 400), « Tous à CAP », « Tous autonomes », incursions sur piste, retirer les épaves. Les avions se posent, roulent jusqu’à une porte, puis redécollent et font leur plan de vol tout seuls. Le ground stop pose tout le monde en moins de 1 min 30. Pilotage à distance d’un avion et réglage du pilote auto des joueurs. 4 nouvelles grandes villes.' },
   { d:'29/12', t:'ATC refait : carte en haut, tous les réglages en bas, liste des avions à droite sur toute la hauteur. Quand l’ATC change ta vitesse, l’avion la tient sans exploser. Plus tu t’éloignes de l’île, plus le vent de face est fort : il faut au moins 520 kt pour rejoindre l’île secrète (cercles sur le radar).' },
@@ -1837,14 +1840,17 @@ function phAero(n, V, al, be, p, q, r, el, ai, ru, agl, qb){
   if (finLost) ru = 0;
   const CY = (finLost ? .3 : 1)*J.CYb*be + J.CYdr*ru;
   const Cma = J.Cma*tailK + .25*(1-tailK), Cmq = J.Cmq*Math.max(.15, tailK);
-  const Cm = J.Cm0 - .004*d + Cma*al + Cmq*qn + J.Cmde*el*elA*tailK - (1-sg)*.1*Math.sign(al) + dCm + (noTail ? .06*Math.sin(n.t*2.3) : 0);
+  const elN = J.Cmde*el < 0 && al < -6*D2R ? clamp(1 - (-al - 6*D2R)/(8*D2R), .12, 1) : 1;   // en piqué : la profondeur ne peut pas mettre l'avion à grande incidence négative
+  const Cm = J.Cm0 - .004*d + Cma*al + Cmq*qn + J.Cmde*el*elA*tailK*elN - (1-sg)*.1*Math.sign(al) + dCm + (noTail ? .06*Math.sin(n.t*2.3) : 0);
   const Clp = J.Clp*sg + .2*(1-sg);
   let Cl = J.Clb*be + Clp*pn + J.Clr*rn + J.Clda*ai*aiA*ailK + J.Cldr*ru*ruA + dCl;
   let Cn = (finLost ? -.025 : J.Cnb)*be + J.Cnr*rn*(finLost ? .25 : 1) + J.Cnp*pn + J.Cnda*ai*aiA + J.Cndr*ru*ruA*(1 - (n.flatK||0));
   let CmX = 0;
   const st = 1 - sg;
-  if (st > .25){ const auto = clamp(rn*10 + be*1.5, -1, 1); Cl += st*.09*auto; Cn += st*.035*auto; }   // autorotation : vrille
-  if (st > .04){ if (!n.dropSide) n.dropSide = Math.random() < .55 ? 1 : -1; Cl += clamp(st*2.2, 0, 1)*.028*n.dropSide*(1 + (n.ice||0)*.6); Cn += clamp(st*2.2, 0, 1)*.006*n.dropSide; }   // une aile décroche avant l'autre : l'avion bascule
+  const posSt = al > 0;   // seul le vrai décrochage (incidence positive) fait tomber une aile ou partir en vrille
+  if (st > .25 && !n.flatStall && posSt){ const auto = clamp(rn*10 + be*1.5, -1, 1); Cl += st*.09*auto; Cn += st*.035*auto; }   // autorotation : vrille
+  if (n.flatStall && st > .04){ const pull = clamp(ctl.pitch, 0, 1); Cl -= st*.06*pn*4 + st*.02*Math.sin((n.roll||0)*D2R); Cn -= st*.01*rn*4; CmX += st*pull*(-1.1*(al - 38*D2R)) + st*(1 - pull)*(-.25*al); }   // AF447 : décrochage ailes à plat, nez haut, chute rapide
+  else if (st > .04 && posSt){ if (!n.dropSide) n.dropSide = Math.random() < .55 ? 1 : -1; Cl += clamp(st*2.2, 0, 1)*.028*n.dropSide*(1 + (n.ice||0)*.6); Cn += clamp(st*2.2, 0, 1)*.006*n.dropSide; }   // une aile décroche avant l'autre : l'avion bascule
   else if (st < .01) n.dropSide = 0;
   if (n.slatAsym && agl > 3){ const aL = as - 5*D2R, k = clamp((al - aL)/(3.5*D2R), 0, 1); Cl += n.slatAsym*k*.045; Cn += n.slatAsym*k*.004; CD0 += k*.01; }   // becs rentrés sur une aile (American 191) : cette aile décroche bien avant l'autre
   if (deepK > 0) CmX += deepK*(-1.4*(al - .72));                                                   // deep stall : l'avion reste bloqué vers 40° d'incidence, nez à plat, chute rapide
@@ -2052,13 +2058,13 @@ function phStep(n, dt, t){
   if (n.touching && n.compMax > J.stroke*1.3) return kt < J.maxLand + 40 && Math.abs(n.roll) < 25 ? { type:'slide', reason:`Train d'atterrissage écrasé à ${kt} kt : l'avion glisse sur le ventre` } : { type:'ground', reason:`Train d'atterrissage écrasé à ${kt} kt` };
   n.onGround = n.touching;
   if (n.touching && water) return { type:'water', reason:`Amerrissage à ${kt} kt` };
-  if (n.spd > 720 && !n.boost) return { type:'air', reason:`Rupture structurale en vol — ${Math.round(n.spd)} kt` };
+  if (n.spd > 820 && !n.boost) return { type:'air', reason:`Rupture structurale en vol — ${Math.round(n.spd)} kt` };
   // surcharge (facteur de charge) ou survitesse : les pièces cèdent une à une
   n.ovT = Math.max(0, (n.ovT||0) - dt);
   if (!n.touching && n.ovT <= 0 && !planeCfg.light && !n.boost){
     const side = n.roll > 0 ? 'R' : 'L';
     if (n.g > 5.6 || n.g < -3.2){ n.ovT = 1.2; const k = !n.lost.has('wingOut'+side) ? 'wingOut'+side : !n.lost.has('wingIn'+side) && (n.g > 6.8 || n.g < -4) ? 'wingIn'+side : null; if (k) return { type:'detach', part:k, reason:`Surcharge ${n.g.toFixed(1)} g : ${PART_FR[k]} arrachée` }; }
-    if (n.spd > J.vmo + 110){ n.ovT = 1.5; const k = ['stabL','stabR','fin','wingOutL','wingOutR'].find(x => !n.lost.has(x)); if (k) return { type:'detach', part:k, reason:`Flottement à ${Math.round(n.spd)} kt : ${PART_FR[k]} arraché` }; }
+    if (n.spd > 720){ n.ovT = 1.5; const k = ['stabL','stabR','fin','wingOutL','wingOutR'].find(x => !n.lost.has(x)); if (k) return { type:'detach', part:k, reason:`Flottement à ${Math.round(n.spd)} kt : ${PART_FR[k]} arraché` }; }
   }
   phDerive(n); return null;
 }
@@ -2136,7 +2142,7 @@ function step(dt){
   if (F.wshear > 0){ F.wshear -= dt; const k = Math.sin(clamp((25 - F.wshear)/25, 0, 1)*Math.PI); S.vz -= 7*k*dt; const gs = Math.hypot(S.vx, S.vy) || 1; S.vx -= S.vx/gs*3.2*k*dt; S.vy -= S.vy/gs*3.2*k*dt; }
   if (F.gearStuck) F.gearDown = false;
   S.hyd = !!F.hyd; S.ice = F.ice || 0; S.slatAsym = F.slatAsym || 0;
-  step611(dt); step301(dt); step191(dt); step603(dt);
+  step611(dt); step301(dt); step191(dt); step603(dt); step447(dt);
   const apIn = apStep(dt);
   let pIn = apIn ? (AP.pIn || 0) : ctl.pitch;
   // stick pusher (Fokker 100, Dash 8, EMB-120) : pousse le manche quand l'avion décroche
@@ -2309,7 +2315,7 @@ function evalAlarms(now){
   }
   // mode 6 : inclinaison
   if (air && Math.abs(bank) > 35) on.add('bank');
-  if (air && F.ias > 40 && F.alpha > F.stallA - 2) on.add('stall');
+  if (air && F.ias > 40 && F.alpha > F.stallA - 2 && !(F.f447 && (F.f447.pitot ? F.f447.ias : F.ias) < 60)) on.add('stall');
   if (S && !F.onGround && S.spinning){ on.add(S.flatK > .5 ? 'flatspin' : 'spin'); on.add('stall'); }
   if (S && S.aa587 && air){ on.add('spin'); on.add('stall'); }
   if (S && S.deep){ on.add('deepstall'); on.add('stall'); }
@@ -2706,7 +2712,7 @@ const KEY_DO = {
   gear: () => $('gearLev').click(), sb: () => { F.sb = (F.sb+1)%4; syncTQ(); }, rev: () => toggleRev([0,1,2,3]), eng1: () => toggleEng([0,2]), eng2: () => toggleEng([1,3]),
   ap: () => apEngage(), at: () => apToggleAT(), app: () => apToggleAPP(), nav: () => apToggleNAV(), hdgL: () => apAdj('hdg', -5), hdgR: () => apAdj('hdg', 5),
   altDn: () => apAdj('alt', -500), altUp: () => apAdj('alt', 500), spdDn: () => apAdj('spd', -5), spdUp: () => apAdj('spd', 5),
-  cam: () => $('bCam').click(), warn: () => $('mWarn').click(), atc: () => $('bATC').click(), radio: () => { if (planeCfg && !document.querySelector('.modal.on')) chatOpen(); }, ptt: () => pttStart(), cvrtoggle: () => cvrToggle(), evac: () => evacuate(), endcvr: () => endCvr(), reset: () => $('bReset').click(),
+  cam: () => $('bCam').click(), warn: () => $('mWarn').click(), atc: () => $('bATC').click(), radio: () => {}, ptt: () => pttStart(), cvrtoggle: () => cvrToggle(), evac: () => evacuate(), endcvr: () => endCvr(), reset: () => $('bReset').click(),
   help: () => { $('keys').classList.toggle('on'); renderKeys(); } };
 const keyName = k => ({ ' ':'Espace', arrowup:'↑', arrowdown:'↓', arrowleft:'←', arrowright:'→', pageup:'Page↑', pagedown:'Page↓', shift:'Maj', control:'Ctrl', alt:'Alt', home:'Début', end:'Fin', enter:'Entrée', tab:'Tab', backspace:'Retour', delete:'Suppr', insert:'Inser' })[k] || (k.length === 1 ? k.toUpperCase() : k);
 function renderKeys(){
@@ -2944,6 +2950,7 @@ const FAILS = [
   ['rev', 'Inverseur droit qui sort tout seul', () => { const e = F.eng[1] || F.eng[0]; e.rev = true; e.revFail = true; }],
   ['wshear', 'Cisaillement de vent (rafale descendante)', () => F.wshear = 25],
   ['b301', 'Tube de Pitot bouché (Birgenair 301)', () => start301()],
+  ['a447', 'Air France 447 : sondes Pitot givrées (vitesse fausse ~45 s), pilote auto coupé ; tire sur le manche ailes à plat : l’avion décroche à plat, nez haut, et tombe à ~11 000 ft/min', () => start447()],
   ['a603', 'Prises statiques bouchées (Aeroperú 603) : à armer au sol, 20 s après le décollage plus de vitesse ni d’altitude, EGPWS qui sonne en croisière', () => arm603()],
   ['i870', 'Queue arrachée (Itavia 870)', () => start870()],
   ['c611', 'Rupture en vol (China Airlines 611)', () => start611()],
@@ -3764,7 +3771,7 @@ function drawAsiGauge(cv, ias, vmo){
 }
 function drawPFD(){
   const g = pg, W = 240, H = 250, cx = 120, cy = 118, Rr = 112; g.clearRect(0, 0, W, H);
-  const f6 = F.f603 && F.f603.on ? F.f603 : null, ias = Math.max(0, f6 ? f6.ias : F.f301 && F.f301.fake ? F.f301.fake : F.ias), altFt = f6 ? f6.alt : F.pos.y*FT;
+  const f6 = F.f603 && F.f603.on ? F.f603 : null, ias = Math.max(0, f6 ? f6.ias : F.f447 && F.f447.pitot ? F.f447.ias : F.f301 && F.f301.fake ? F.f301.fake : F.ias), altFt = f6 ? f6.alt : F.pos.y*FT;
   try { drawAsiGauge($('gAsi'), ias, planeCfg.vmo || 350); drawAltGauge($('gAlt'), altFt); } catch(e){}
   drawPFD.n = (drawPFD.n || 0) + 1; if (!(drawPFD.n % 10)) syncTQ();
   // boîtier rond
@@ -3807,7 +3814,7 @@ function ipLayout(){
 }
 function ipOff(n, s){ let c = IP.off[n]; if (!c){ c = IP.off[n] = document.createElement('canvas'); } if (c.width !== s){ c.width = c.height = s; } return c; }
 function ipAtt(){ const e = new THREE.Euler().setFromQuaternion(F.q,'YXZ'); return { pitch: e.x/D2R, bank: -e.z/D2R, hdg: ((-e.y/D2R)%360 + 360)%360 }; }
-function ipVals(){ const f6 = F.f603 && F.f603.on ? F.f603 : null; return { ias: Math.max(0, f6 ? f6.ias : F.f301 && F.f301.fake ? F.f301.fake : F.ias), alt: f6 ? f6.alt : F.pos.y*FT, vs: f6 ? f6.vs : F.vs }; }
+function ipVals(){ const f6 = F.f603 && F.f603.on ? F.f603 : null; return { ias: Math.max(0, f6 ? f6.ias : F.f447 && F.f447.pitot ? F.f447.ias : F.f301 && F.f301.fake ? F.f301.fake : F.ias), alt: f6 ? f6.alt : F.pos.y*FT, vs: f6 ? f6.vs : F.vs }; }
 function ipAdi(g, x, y, w, h, round){ ADICTX = g; try { drawADI(x, y, w, h, round); } finally { ADICTX = null; } }
 function ipVsi(g, cx, cy, R, vs){ g.save(); g.translate(cx, cy); g.fillStyle = '#0d0f10'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.strokeStyle = '#ddd'; g.lineWidth = Math.max(1, R*.04);
   for (const v of [-6, -4, -2, -1, 0, 1, 2, 4, 6]){ const a = Math.PI + Math.sign(v)*Math.min(1, Math.abs(v) <= 1 ? Math.abs(v)*.3 : .3 + (Math.abs(v) - 1)*.14)*Math.PI*.85; g.beginPath(); g.moveTo(Math.cos(a)*R*.78, Math.sin(a)*R*.78); g.lineTo(Math.cos(a)*R*.95, Math.sin(a)*R*.95); g.stroke(); }
@@ -4838,16 +4845,33 @@ async function mpJoin(){
   msg(`🌍 Tu es en ligne dans le salon « ${MP.room} » (${NET.kind === 'firebase' ? 'Firebase' : 'mode local, même navigateur'})`); $('bMP').classList.add('hot'); renderMP();
 }
 function mpLeave(){ if (!MP.on) return; NET.remove(`rooms/${MP.room}/p/${NET.uid}`); MP.on = false; for (const [, r] of MP.remote){ scene.remove(r.obj); } MP.remote.clear(); $('bMP').classList.remove('hot'); renderMP(); msg('Multijoueur : déconnecté'); }
+// pilote + copilote dans le même avion : les deux manches s'additionnent (comme sur Airbus), tout va dans le FDR
+const CO = { of:null, ok:false, mine:null, asked:{}, pp:0, pr:0, cp:0, cr:0, cu:0, dualT:0 };
+function coAsk(uid){ CO.of = uid; CO.ok = false; mpSend(true); msg('Demande envoyée : attends que le pilote accepte'); renderMP(); }
+setTimeout(() => { const b = $('coBan'); if (b) b.onclick = () => { if (confirm('Quitter le poste de copilote ?')) coQuit(); }; }, 0);
+function coQuit(){ if (CO.of) msg('Tu n’es plus copilote'); CO.of = null; CO.ok = false; $('coBan').style.display = 'none'; mpSend(true); renderMP(); }
+function coSync(){
+  if (CO.of){ const P = MP.list[CO.of]; if (!P){ CO.miss = (CO.miss || 0) + 1; } else CO.miss = 0; if ((!P && CO.miss >= 40) || (P && (Date.now() - (P.t || 0) > 60000 || P.c))){ msg('Le pilote est parti (ou s’est écrasé) : fin du vol en copilote'); return coQuit(); }
+    if (P && !CO.ok && P.coOk === NET.uid){ CO.ok = true; msg(`👨‍✈️ Tu es copilote de ${P.n} : tes commandes s’ajoutent aux siennes`); $('coBan').style.display = 'block'; }
+    if (P && CO.ok) $('coBan').textContent = `👨‍✈️ COPILOTE de ${P.n} (${P.cs || ''}) · ${P.kt} kt · ${Math.round((P.y || 0)/.3048)} ft — ton manche s’ajoute au sien`; }
+  for (const [uid, st] of Object.entries(MP.list)){ if (uid === NET.uid || !st || !st.co || st.co.of !== NET.uid || Date.now() - (st.t || 0) > 30000) continue;
+    if (CO.mine !== uid && !CO.asked[uid]){ CO.asked[uid] = 1; setTimeout(() => { if (confirm(`${st.n} veut être ton copilote (son manche s’ajoutera au tien). Accepter ?`)){ CO.mine = uid; msg(`👨‍✈️ ${st.n} est ton copilote`); mpSend(true); } }, 0); } }
+  if (CO.mine){ const st = MP.list[CO.mine], bad = !st || !st.co || st.co.of !== NET.uid || Date.now() - (st.t || 0) > 60000; CO.miss2 = bad ? (CO.miss2 || 0) + 1 : 0; if (bad && CO.miss2 > 40){ msg('Ton copilote est parti'); CO.mine = null; CO.cp = CO.cr = CO.cu = 0; mpSend(true); } }
+}
+function coInputs(dt){   // côté pilote : ajoute le manche du copilote
+  CO.pp = ctl.pitch; CO.pr = ctl.roll; if (!CO.mine) return; const st = MP.list[CO.mine], c = st && st.co; if (!c || Date.now() - (st.t || 0) > 3000){ CO.cp = CO.cr = CO.cu = 0; return; }
+  CO.cp = c.pi || 0; CO.cr = c.ro || 0; CO.cu = c.ru || 0; ctl.pitch = clamp(ctl.pitch + CO.cp, -1, 1); ctl.roll = clamp(ctl.roll + CO.cr, -1, 1); ctl.rud = clamp(ctl.rud + CO.cu, -1, 1);
+  CO.dualT -= dt; if (Math.abs(CO.pp) + Math.abs(CO.pr) > .15 && Math.abs(CO.cp) + Math.abs(CO.cr) > .15 && CO.dualT <= 0){ CO.dualT = 4; msg('⚠ DUAL INPUT : les deux pilotes touchent leur manche en même temps'); } }
 function mpSend(force){
   if (!MP.on || !F) return;
   const q = F.q, p = F.pos, v = F.vel, r = n => Math.round(n*100)/100;
   NET.set(`rooms/${MP.room}/p/${NET.uid}`, { n: MP.name, pl: planeCfg.id, x:r(p.x), y:r(p.y), z:r(p.z), qx:r(q.x*1e4)/1e4, qy:r(q.y*1e4)/1e4, qz:r(q.z*1e4)/1e4, qw:r(q.w*1e4)/1e4, vx:r(v.x), vy:r(v.y), vz:r(v.z),
-    g: F.gearDown ? 1 : 0, c: F.crashed ? 1 : 0, cb: F.crashed && F.crashBoom ? 1 : 0, fi: F.vj ? +(F.vj.fk || 0).toFixed(2) : 0, ct: F.crashed ? (F.crashWall || (F.crashWall = Date.now())) : 0, cw: F.crashed && F.pos.y < 1 ? 1 : 0, kt: Math.round(F.ias || 0), cs: CALLSIGN, role: RADAR.on ? 'atc' : 'pilot', t: Date.now() });
+    g: F.gearDown ? 1 : 0, c: F.crashed ? 1 : 0, cb: F.crashed && F.crashBoom ? 1 : 0, fi: F.vj ? +(F.vj.fk || 0).toFixed(2) : 0, ct: F.crashed ? (F.crashWall || (F.crashWall = Date.now())) : 0, cw: F.crashed && F.pos.y < 1 ? 1 : 0, kt: Math.round(F.ias || 0), cs: CALLSIGN, role: RADAR.on ? 'atc' : 'pilot', co: CO.of ? { of: CO.of, pi: +ctl.pitch.toFixed(2), ro: +ctl.roll.toFixed(2), ru: +ctl.rud.toFixed(2), ok: CO.ok ? 1 : 0 } : null, coOk: CO.mine || null, t: Date.now() });
 }
 async function mpSync(){
   const now = Date.now();
   for (const [uid, s] of Object.entries(MP.list)){
-    if (uid === NET.uid || !s || now - (s.t || 0) > 15000 || s.role === 'atc'){ const R0 = MP.remote.get(uid); if (R0 && s && s.role === 'atc'){ scene.remove(R0.obj); MP.remote.delete(uid); } continue; }
+    if (uid === NET.uid || !s || now - (s.t || 0) > 15000 || s.role === 'atc' || (s.co && s.co.ok)){ const R0 = MP.remote.get(uid); if (R0 && s && s.role === 'atc'){ scene.remove(R0.obj); MP.remote.delete(uid); } continue; }
     let R = MP.remote.get(uid);
     if (!R || R.pl !== s.pl){
       if (R) scene.remove(R.obj);
@@ -4864,7 +4888,8 @@ async function mpSync(){
         msg(`💥 ${s.cs || s.n} s’est écrasé !`); } }
     R.s = s; R.recv = now;
   }
-  for (const [uid, R] of MP.remote) if (!MP.list[uid] || now - (MP.list[uid].t || 0) > 15000){ scene.remove(R.obj); MP.remote.delete(uid); }
+  coSync();
+  for (const [uid, R] of MP.remote) if (!MP.list[uid] || now - (MP.list[uid].t || 0) > 15000 || (MP.list[uid].co && MP.list[uid].co.ok)){ scene.remove(R.obj); MP.remote.delete(uid); }
   const had = MP.humanAtc; MP.humanAtc = Object.entries(MP.list).some(([u, s]) => u !== NET.uid && s && s.role === 'atc' && now - (s.t || 0) < 15000);
   if (MP.humanAtc && !had) msg('🎧 Un contrôleur humain est en ligne : c’est lui qui te parle maintenant (l’ATC automatique se tait).');
 }
@@ -4890,10 +4915,11 @@ function renderMP(){
    <div class="atcBtns" style="margin-top:10px">${MP.on ? '<button id="mpSave">Enregistrer nom et indicatif</button><button id="mpLeave">Se déconnecter</button>' : '<button id="mpJoin">Se connecter</button>'}<button id="mpRadar">🎧 Devenir contrôleur (carte ATC)</button></div>
    <div style="font-size:11px;opacity:.65;margin-top:6px">Tout le monde est connecté automatiquement au même ciel. Par défaut il n’y a que les vrais joueurs et un vrai contrôleur.</div>
    <label style="font-size:12px;display:block;margin-top:8px"><input type="checkbox" id="mpAi" ${AI_ON ? 'checked' : ''}> Ajouter le trafic et l’ATC de l’ordinateur (pour jouer seul) — recharge la page</label>
-   <h4 style="margin:14px 0 6px">En ligne (${L.length})</h4><div style="font-size:12px;line-height:1.6">${L.map(([u, s]) => `${u === (NET && NET.uid) ? '🟢 <b>toi</b>' : '👤'} ${esc(s.n)} · ${esc((PLANES.find(p => p.id === s.pl) || {}).short || s.pl)} · ${s.kt} kt · ${Math.round(s.y/.3048)} ft${s.c ? ' · 💥 crash' : ''}`).join('<br>') || '<i style="opacity:.6">Personne pour l’instant.</i>'}</div>`;
+   <h4 style="margin:14px 0 6px">En ligne (${L.length})</h4><div style="font-size:12px;line-height:1.6">${L.map(([u, s]) => `${u === (NET && NET.uid) ? '🟢 <b>toi</b>' : '👤'} ${esc(s.n)} · ${esc((PLANES.find(p => p.id === s.pl) || {}).short || s.pl)} · ${s.kt} kt · ${Math.round(s.y/.3048)} ft${s.c ? ' · 💥 crash' : ''}${u !== (NET && NET.uid) && s.role !== 'atc' && !s.c && !(s.co && s.co.ok) && MP.on ? (CO.of === u ? ` <button data-coq style="font-size:11px">Quitter le poste de copilote</button>` : ` <button data-co="${u}" style="font-size:11px">👨‍✈️ Devenir son copilote</button>`) : ''}`).join('<br>') || '<i style="opacity:.6">Personne pour l’instant.</i>'}</div>`;
   const j = $('mpJoin'); if (j) j.onclick = () => mpJoin(); const l = $('mpLeave'); if (l) l.onclick = () => mpLeave();
   const sv = $('mpSave'); if (sv) sv.onclick = () => { MP.name = ($('mpName').value || MP.name).trim().slice(0, 20); localStorage.setItem('sl3d_mpName', MP.name); setCallsign($('mpCall').value); mpSend(true); msg('Indicatif : ' + CALLSIGN); renderMP(); };
   $('mpRadar').onclick = () => { closeModals(); radarOpen(); };
+  B.querySelectorAll('[data-co]').forEach(b => b.onclick = () => { closeModals(); coAsk(b.dataset.co); }); B.querySelectorAll('[data-coq]').forEach(b => b.onclick = () => coQuit());
   $('mpAi').onchange = e => { localStorage.setItem('sl3d_ai', e.target.checked ? 'oui' : 'non'); if (confirm('Recharger le jeu maintenant pour appliquer ?')) location.reload(); };
 }
 
@@ -5292,7 +5318,8 @@ function chatOpen(){ $('radioBox').classList.remove('min'); const i = $('atcIn')
 function chatSend(){ const i = $('atcIn'), t = i.value.trim(); i.value = ''; i.blur(); $('atcChat').classList.remove('on'); if (t){ RADIO.used = true; pilotSay(t, false); } }
 function pttStart(){
   const SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SRc){ msg('Micro radio : reconnaissance vocale indisponible dans ce navigateur (utilise Chrome ou Edge), écris dans le chat (Entrée)'); chatOpen(); return; }
+  if (RADAR.on){ voiceRecStart(); RADIO.atcRec = true; return; }   // poste de contrôle : on envoie sa voix aux pilotes
+  if (!SRc){ if (MP.on){ voiceRecStart(); RADIO.vonly = true; } else msg('Micro radio : reconnaissance vocale indisponible dans ce navigateur (utilise Chrome ou Edge)'); return; }
   if (RADIO.rec) return; unlockAudio();
   const hadCvr = !!cvrSR; cvrSpeechStop();
   const r = new SRc(); r.lang = RADIO.lang === 'fr' ? 'fr-FR' : 'en-US'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; RADIO.rec = r; RADIO.recTxt = '';
@@ -5304,10 +5331,10 @@ function pttStart(){
   if (MP.on) voiceRecStart();
   try { r.start(); squelch(.06, .03); $('atcMic').classList.add('hot'); $('pttDot').style.display = 'block'; } catch(e){ RADIO.rec = null; }
 }
-function pttStop(){ const r = RADIO.rec; if (r) setTimeout(() => { try { r.stop(); } catch(e){} }, 350); }
+function pttStop(){ if (RADIO.atcRec){ RADIO.atcRec = false; voiceRecStop(clip => atcSend('(message vocal)', clip)); return; } if (RADIO.vonly){ RADIO.vonly = false; voiceRecStop(clip => pilotSay('(message vocal)', true, clip)); return; } const r = RADIO.rec; if (r) setTimeout(() => { try { r.stop(); } catch(e){} }, 350); }
 $('atcIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') chatSend(); else if (e.key === 'Escape'){ $('atcIn').value = ''; $('atcIn').blur(); $('atcChat').classList.remove('on'); } });
 $('atcSend').onclick = chatSend;
-$('atcMic').onclick = () => RADIO.rec ? pttStop() : pttStart();
+$('atcMic').onpointerdown = e => { e.preventDefault(); pttStart(); }; $('atcMic').onpointerup = $('atcMic').onpointerleave = () => pttStop();
 
 
 /* réponses toutes faites : elles changent selon la phase du vol */
@@ -5455,6 +5482,9 @@ function towerCam(dt){
   return true;
 }
 function updCamera(dt){
+  if (CO.ok){ const R = MP.remote.get(CO.of), st = MP.list[CO.of]; if (R && st){ const P = R.obj.position, v = new THREE.Vector3(st.vx || 0, st.vy || 0, st.vz || 0); if (v.lengthSq() < 4) v.set(0, 0, -1); v.normalize();
+      R.L = R.L || Math.max(20, new THREE.Box3().setFromObject(R.obj).getSize(new THREE.Vector3()).length()*.5); const want = P.clone().addScaledVector(v, -R.L*1.6).add(new THREE.Vector3(0, R.L*.35, 0));
+      camera.position.lerp(want, Math.min(1, dt*4)); camera.up.set(0, 1, 0); camera.lookAt(P.x, P.y + R.L*.1, P.z); return; } }
   if (rpCam(dt)) return;
   if (towerCam(dt)) return;
   if (watchCam(dt)) return;
@@ -5694,7 +5724,7 @@ function fdrSample(dt){
     volets:FLAPS[Math.round(F.flaps)]?.d ?? F.flaps, train:+F.gearPos.toFixed(2), aerofreins:F.sb, frein_parc:F.park,
     ap:{ on:AP.on, athr:AP.at, app:AP.app, loc:AP.loc, gs:AP.gs, cap:AP.hdg, alt:AP.alt, vit:AP.spd, mode:$('apMode').textContent },
     alarmes:[...active], pannes:{ apu:!!F.apuFire, depress:!!F.depress, hyd:!!F.hyd, train_bloque:!!F.gearStuck, cisaillement:!!(F.wshear > 0), hardover:!!F.hardover, c2574:!!F.f2574, i870:!!F.m870, b301:F.f301 ? F.f301.ph : '', vitesse_affichee: F.f301 ? Math.round(F.f301.fake || 0) : null, aa587:!!S.aa587, tam:F.tam ? F.tam.stage : 0, inverseur_panne:F.eng.map(e => !!e.revFail) },
-    pieces_perdues:[...S.lost], commandes:{ manche_tangage:+ctl.pitch.toFixed(2), manche_roulis:+ctl.roll.toFixed(2), palonnier:+ctl.rud.toFixed(2), frein:+ctl.brake.toFixed(2) },
+    pieces_perdues:[...S.lost], commandes:{ manche_tangage:+ctl.pitch.toFixed(2), manche_roulis:+ctl.roll.toFixed(2), palonnier:+ctl.rud.toFixed(2), frein:+ctl.brake.toFixed(2), pilote:{ tangage:+CO.pp.toFixed(2), roulis:+CO.pr.toFixed(2) }, copilote: CO.mine ? { nom:(MP.list[CO.mine] || {}).n || '', tangage:+CO.cp.toFixed(2), roulis:+CO.cr.toFixed(2), palonnier:+CO.cu.toFixed(2) } : null, dual_input: !!(CO.mine && Math.abs(CO.pp) + Math.abs(CO.pr) > .15 && Math.abs(CO.cp) + Math.abs(CO.cr) > .15) },
     joystick: pd ? { nom:pd.id.slice(0,60), axes:pd.axes.map(a => +a.toFixed(2)), boutons:pd.buttons.map((b,i) => b.pressed ? i+1 : 0).filter(Boolean) } : null,
     crash: F.crashed ? F.crashedWhy : '', erreur_calcul: F.nanN ? F.nanN + ' · ' + (F.nanWhy || '') : '' });
   if (FDR.length > 3000) FDR.splice(0, FDR.length - 3000);
@@ -6011,6 +6041,14 @@ $('f611').onclick = () => start611();
 // et réduit les gaz, l'avion décroche ailes à plat, puis tombe en tournant sur lui-même jusqu'à l'impact. ----
 /* ----- prises statiques bouchées (Aeroperú 603) : on l'arme au sol ; 20 s après le décollage l'anémomètre et l'altimètre
    ne marchent plus (figés puis faux), le vario reste à zéro, le pilote auto se coupe, et l'EGPWS hurle même à 35 000 ft ----- */
+function start447(){
+  if (F.crashed) return; if (F.onGround) return msg('Panne 447 : décolle d’abord (elle se déclenche en croisière)');
+  F.f447 = { t:0, pitot:true, ias:F.ias }; if (S) S.flatStall = true; if (AP.on){ AP.locked = false; apDisc('Pilote automatique déconnecté : vitesses incohérentes (sondes Pitot givrées)'); } AP.at = false; apSync();
+  msg('⚠ AF447 : les sondes Pitot sont givrées, la vitesse affichée est fausse. Garde les ailes à plat… et attention au décrochage.'); }
+function step447(dt){
+  const P = F.f447; if (!P || F.crashed) return; if (S) S.flatStall = true; P.t += dt;
+  if (P.pitot){ P.ias = clamp(F.ias*.35 + 40 + Math.sin(P.t*1.3)*25 + Math.sin(P.t*.37)*30, 30, 330); if (P.t > 45){ P.pitot = false; msg('Les sondes Pitot ont dégelé : la vitesse affichée redevient juste'); } }
+}
 function arm603(){ if (F.crashed) return; F.f603 = { armed:true, on:false, t:0, air:0 }; msg(F.onGround ? 'Panne 603 armée : les prises statiques sont bouchées (ruban adhésif). 20 s après le décollage, plus de vitesse ni d’altitude fiables.' : 'Panne 603 : les prises statiques se bouchent maintenant…'); if (!F.onGround) F.f603.air = 20; }
 function step603(dt){
   const P = F.f603; if (!P || F.crashed) return;
@@ -6279,13 +6317,13 @@ function loop(now){
   ctl.pitch = clamp(pitch*sens, -1, 1); ctl.roll = clamp(roll*sens, -1, 1);
   ctl.rud = clamp(rudV + (pad?pad.rud:0) + ((held('yawR')?1:0)-(held('yawL')?1:0)), -1, 1);
   if (rudId === null){ const kk = $('rudK'), lft = `calc(${50+ctl.rud*42}% - 8px)`; if (kk.style.left !== lft) kk.style.left = lft; }
-  ctl.brake = Math.max(brakeHeld?1:0, held('brake')?1:0, pad?pad.brake:0);
+  ctl.brake = Math.max(brakeHeld?1:0, held('brake')?1:0, pad?pad.brake:0); coInputs(dt);
   if (held('thrUp')){ F.eng.forEach(e=>e.lever=clamp(e.lever+dt*.5,0,1)); syncTQ(); }
   if (held('thrDn')){ F.eng.forEach(e=>e.lever=clamp(e.lever-dt*.5,0,1)); syncTQ(); }
   if (slowMo > 0){ slowMo -= dt; dt *= 0.35; }
-  if (!paused){ const n = 4; for (let i=0;i<n;i++) step(dt/n); if (npcReady){ updNpcs(dt); npcCollision(); } updRadio(dt); if (!fdrFrozen || !F.crashed) fdrSample(dt); }
+  if (!paused){ const n = 4; if (!CO.ok) for (let i=0;i<n;i++) step(dt/n); if (npcReady){ updNpcs(dt); npcCollision(); } updRadio(dt); if (!fdrFrozen || !F.crashed) fdrSample(dt); }
   // visuel de l'avion
-  plane.position.copy(F.pos); plane.position.y += 0.18; plane.quaternion.copy(F.q); updGearAnim(); if (!paused) engineFireFx(dt);
+  plane.position.copy(F.pos); plane.position.y += 0.18; plane.quaternion.copy(F.q); plane.visible = !CO.ok; updGearAnim(); if (!paused) engineFireFx(dt);
   if (modelRoot){ blinkT += dt; const s = modelRoot.userData.strobe; s[2].visible = (blinkT%1.2) < .08; modelRoot.userData.beacon.visible = F.eng.some(e=>e.n1>5) && (blinkT%1) < .15; }
   const gh = Math.max(terrainH(F.pos.x,F.pos.z), 0); shadow.position.set(F.pos.x, gh+0.3, F.pos.z); const hs = (F.pos.y-gh); shadow.visible = !F.crashed;
   shadow.scale.set(dims.span*1.05, dims.len*1.05, 1); shadow.rotation.z = new THREE.Euler().setFromQuaternion(F.q,'YXZ').y; shadow.material.opacity = clamp(1 - hs/300, 0, 1)*.9;
