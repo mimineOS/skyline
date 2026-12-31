@@ -42,6 +42,23 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #menuBar{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #bATC{width:auto;padding:0 12px;border-radius:17px;font-size:11px;font-weight:900;letter-spacing:1px;color:#e8f2f4}
 #bATC.emerg{background:#d22a1e;border-color:#ff8a80;animation:blink 1s steps(2) infinite}
+#home{position:fixed;inset:0;z-index:46;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 30% 20%,#1d4d5a 0,#0b1620 55%,#05090d 100%);color:#e8f2f4;font-family:system-ui,sans-serif;padding:16px}
+#home h1{margin:0;font-size:46px;letter-spacing:1px}#home h1 span{color:var(--acc)}#home .who{color:var(--dim);font-size:14px;margin-top:-10px}
+#home .hb{width:min(360px,88vw);display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;border:1px solid rgba(127,227,214,.35);background:rgba(11,26,34,.85);color:#e8f2f4;font-size:20px;font-weight:800;cursor:pointer;text-align:left}
+#home .hb:hover,#home .hb:focus{border-color:var(--acc);background:#10303a;outline:none}#home .hb small{display:block;font-size:12px;font-weight:500;color:var(--dim)}#home .hb .ic{font-size:30px}
+#pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;height:min(62vh,346px);padding-right:6px;align-content:start}
+#pgrid .pg{height:163px;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,#0f2630,#0a161d);padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+#pgrid .pg.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(57,225,200,.35) inset}#pgrid .pg .t{font-size:26px;font-weight:900;color:var(--acc);letter-spacing:.5px}
+#pgrid .pg b{font-size:14px}#pgrid .pg small{font-size:11px;color:var(--dim)}#pgrid .pg .sp{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px}#pgrid .pg .sp i{font-style:normal;font-size:10.5px;background:#0a141c;border:1px solid var(--line);border-radius:6px;padding:2px 5px}
+#pgrid .pg .pl{position:absolute;right:-8px;top:6px;font-size:56px;opacity:.12;transform:rotate(-20deg)}
+#stPlane #pcar .pcTop,#stPlane #pcar .pcDots,#stPlane #pcar .pcVars,#stPlane #pcar .pcHelp{display:none}
+#apPop{position:absolute;z-index:5;display:none;min-width:220px;background:#0b1a22;border:1px solid var(--acc);border-radius:12px;padding:10px;color:#e8f2f4;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#apPop b{display:block;margin-bottom:2px}#apPop small{display:block;color:var(--dim);margin-bottom:8px;font-size:12px}#apPop button{display:block;width:100%;margin-top:6px;padding:9px;border-radius:9px;border:0;font-weight:800;cursor:pointer;background:var(--acc);color:#04201b}#apPop button.l{background:#ffb020;color:#1a1000}#apPop button.r{background:#0a141c;color:#cfd8dc;border:1px solid var(--line)}#apPop button.x{background:transparent;color:var(--dim);font-weight:500}
+#routeBox .rteB{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#0a141c;color:#e8f2f4;cursor:pointer;font-size:12px}
+#routeBox{margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px}#routeBox .rl{color:var(--dim);font-size:12px;margin-top:4px}
+#logT{width:100%;border-collapse:collapse;font-size:13px}#logT th,#logT td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}#logT th{color:var(--acc);position:sticky;top:0;background:#0b1a22}
+#enqF{position:fixed;inset:0;z-index:60;display:none;background:#05090d}#enqF iframe{width:100%;height:100%;border:0}#enqF .eb{position:absolute;top:8px;right:10px;z-index:2;display:flex;gap:6px}#enqF .eb button{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1a22;color:#e8f2f4;font-weight:700;cursor:pointer}
+#mLog,#mEnq,#mRep{z-index:70}
 #welcome{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(3,8,12,.88);backdrop-filter:blur(6px)}
 #welcome .wBox{width:min(380px,92vw);background:#0b1a22;border:1px solid rgba(127,227,214,.45);border-radius:18px;padding:22px;color:#e8f2f4;text-align:center;font-family:system-ui,sans-serif}
 #welcome h2{margin:6px 0 6px;font-size:20px}#welcome p{font-size:13px;opacity:.8;margin:0 0 14px;line-height:1.45}
@@ -417,6 +434,13 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
  <p id="wxSum" style="font-size:12px;color:var(--dim);margin-top:10px"></p>
 </div></div>
 <div class="modal" id="mFail"><div class="box"><h3>Pannes <button data-close>✕</button></h3><div id="failBody"></div></div></div>
+<div id="home"><h1>Sky<span>Line</span> 3D</h1><div class="who" id="homeWho"></div>
+ <button class="hb" id="hPlay"><span class="ic">✈️</span><div>Jouer<small>Choisir un avion, un aéroport et décoller</small></div></button>
+ <button class="hb" id="hLog"><span class="ic">📒</span><div>Carnet de vol<small>Tous tes vols et tes heures de vol</small></div></button>
+ <button class="hb" id="hEnq"><span class="ic">🔎</span><div>Enquêtes<small>Boîtes noires CVR + FDR (code d’accès)</small></div></button></div>
+<div class="modal" id="mLog"><div class="box" style="width:min(760px,100%)"><h3>Carnet de vol <button data-close>✕</button></h3><div id="logSum" style="margin-bottom:8px;font-size:14px"></div><div style="max-height:60vh;overflow:auto"><table id="logT"></table></div><button id="logClr" style="margin-top:10px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:#0a141c;color:#cfd8dc">Effacer le carnet</button></div></div>
+<div class="modal" id="mEnq"><div class="box" style="width:min(380px,100%)"><h3>Enquêtes <button data-close>✕</button></h3><p style="font-size:14px">Accès réservé aux enquêteurs. Entre le code d’accès.</p><input id="enqCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0a141c;color:#e8f2f4"><div id="enqErr" style="color:#ff5a4f;font-size:13px;min-height:18px;margin-top:6px"></div><button class="btn" id="enqGo" style="width:100%">Entrer</button></div></div>
+<div id="enqF"><div class="eb"><button id="enqRep">🔔 Rapports reçus</button><button id="enqX">✕ Retour au menu</button></div><iframe id="enqI" title="Lecteur de boîtes noires"></iframe></div>
 <div id="welcome"><div class="wBox"><div style="font-size:30px">✈️</div><h2>Bienvenue dans Sky Line 3D</h2><p>Avant de voler, dis-nous qui tu es. Les autres joueurs et le contrôleur te verront avec ces noms.</p>
 <label>Ton nom de pilote<input id="wName" maxlength="20" placeholder="ex. Mimine" autocomplete="off"></label>
 <label>Ton indicatif de vol<input id="wCall" maxlength="8" placeholder="ex. UAL175" autocomplete="off" style="text-transform:uppercase"></label>
@@ -436,18 +460,20 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
    <div class="pcDots" id="pcDots"></div>
    <div class="pcVars" id="pcVars"></div>
    <div class="pcHelp">← → ou glisse : type d’avion · clic / Entrée / A : voir les modèles · ↑ ↓ : choisir · Échap / B : retour</div>
+   <div id="pgrid"></div>
   </div>
   <div id="pview"><canvas id="pvC"></canvas><div class="ld" id="pvLd">Chargement du modèle…</div><div class="pinfo" id="pvInfo"></div></div>
  </div>
  <div class="step" id="stMap">
   <div><div id="mapTabs"><button data-map="arch">L'Île</button><button data-map="la">Los Angeles</button></div>
-   <div id="mapWrap"><canvas id="mapC" width="920" height="880"></canvas><div id="mapNote"><b id="mapNoteT"></b><button class="btn" id="mapLoad">Charger cette carte</button></div></div></div>
+   <div id="mapWrap"><canvas id="mapC" width="920" height="880"></canvas><div id="apPop"></div><div id="mapNote"><b id="mapNoteT"></b><button class="btn" id="mapLoad">Charger cette carte</button></div></div></div>
   <div><div id="freeBox"><label style="cursor:pointer"><input type="checkbox" id="freeOn"> <b style="font-family:inherit;color:#39e1c8">📍 Départ libre</b> : clique où tu veux sur la carte</label>
     <div class="fr">Altitude <input type="range" id="freeAlt" min="500" max="60000" step="500" value="5000"><input type="number" id="freeAltN" min="500" max="60000" step="100" value="5000" style="width:78px;background:#0a141c;color:#e8f2f4;border:1px solid var(--line);border-radius:6px;padding:3px 5px"> ft</div>
     <div class="fr">Cap <input type="range" id="freeHdg" min="0" max="355" step="5" value="90"><b id="freeHdgL">090°</b></div></div>
+   <div id="routeBox"></div>
    <label>Point de départ</label><div id="sList2"></div></div>
  </div>
- <div class="bar"><button class="btn back" id="cBack" style="display:none">← Avions</button><button class="btn" id="cNext">Continuer →</button><button class="btn" id="cGo" style="display:none">Décoller</button></div>
+ <div class="bar"><button class="btn back" id="cHome">⌂ Menu</button><button class="btn back" id="cBack" style="display:none">← Avions</button><button class="btn" id="cNext">Continuer →</button><button class="btn" id="cGo" style="display:none">Décoller</button></div>
 </div></div>
 <!-- Départ -->
 <div class="modal" id="mStart"><div class="box"><h3>Aéroport de départ <button data-close>✕</button></h3><div id="sList"></div></div></div>
@@ -1703,7 +1729,7 @@ function crash(why, opts={}){
   $('crash').querySelector('h2').textContent = 'CRASH';
   if (/immeuble/.test(why)) opts.building = true;
   const sv = survivability(opts);
-  F.crashed=true; F.crashedWhy=why; F.surv = sv;
+  F.crashed=true; F.crashedWhy=why; F.surv = sv; logEnd('Crash');
   fdrT = 1; fdrSample(0); fdrFrozen = FDR.slice(); cvrCrash(); rumble(1, 600);
   peopleOnCrash(sv, opts);
   if (F.slide && F.slide.npc){ scene.attach(F.slide.npc.obj); F.slide.npc.obj.position.y = Math.max(F.slide.npc.obj.position.y, terrainH(F.pos.x,F.pos.z)); }
@@ -2455,7 +2481,7 @@ $('mCaut').onclick = () => { cautionLatched=false; };
 /* ============================ PILOTE AUTOMATIQUE ============================ */
 const AP = { nav:null, rollout:false, rollYaw:0, on:false, at:false, app:false, hdg:0, alt:3000, spd:250, rwy:null, loc:false, gs:false, abrk:false, accF:0, lastIas:0, msg:'' };
 function msg(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(msg.t); msg.t = setTimeout(()=>el.classList.remove('on'), 2200); }
-function apReset(){ AP.locked = false; AP.on = AP.at = AP.app = AP.loc = AP.gs = AP.abrk = AP.rollout = AP.sbAuto = false; AP.nav = null; AP.rollYaw = 0; AP.rwy = null; if (S){ S.apOn = false; S.apBank = null; AP.hdg = Math.round(S.hdg||0); } AP.alt = 3000; AP.spd = planeCfg ? Math.round(Math.min(250, (AC_TYPES[planeCfg.id]?.vmo || 300)*.72)/5)*5 : 250; apSync(); }
+function apReset(){ AP.route = null; AP.locked = false; AP.on = AP.at = AP.app = AP.loc = AP.gs = AP.abrk = AP.rollout = AP.sbAuto = false; AP.nav = null; AP.rollYaw = 0; AP.rwy = null; if (S){ S.apOn = false; S.apBank = null; AP.hdg = Math.round(S.hdg||0); } AP.alt = 3000; AP.spd = planeCfg ? Math.round(Math.min(250, (AC_TYPES[planeCfg.id]?.vmo || 300)*.72)/5)*5 : 250; apSync(); }
 function apDisc(why){
   if (!AP.on && !AP.app) return;
   if (AP.locked && !F.onGround && !F.crashed) return; AP.on = AP.app = AP.loc = AP.gs = false; S.apOn = false; S.apBank = null; if (AP.sbAuto){ F.sb = 0; AP.sbAuto = false; syncTQ(); }
@@ -2551,6 +2577,7 @@ function apStep(dt){
   const V = Math.max(30, Math.hypot(S.vx, S.vy, S.vz)), altFt = S.alt;
   const vsClimb = light ? 750 : 2200, vsDesc = light ? 800 : 2400;
   let hdgT = AP.hdg, vsT = apVsTo(AP.alt - altFt, AP.alt > altFt ? vsClimb : vsDesc);
+  { const rh = apRoute(); if (rh != null) hdgT = rh; }
   // NAV : direction l'aéroport choisi, descente vers 3000 ft au-dessus, puis approche armée toute seule
   if (AP.nav && !AP.app){
     const r = RUNWAYS.find(r => r.ap === AP.nav), cx = (r.x1+r.x2)/2, cz = (r.z1+r.z2)/2, d = Math.hypot(cx - F.pos.x, cz - F.pos.z);
@@ -3038,7 +3065,7 @@ function welcomeShow(){
 }
 setTimeout(welcomeShow, 0);
 $('hardover').onclick = () => { if (F.crashed) return; F.hardover = !F.hardover; F.hardT = 0; $('hardover').classList.toggle('on', F.hardover); sfx.tone(140,.12,'square',.3); };
-$('bHangar').onclick = () => { if (!paused) $('bPause').click(); stopAllSounds(); showChooser(true); };
+$('bHangar').onclick = () => { if (!paused) $('bPause').click(); stopAllSounds(); logEnd(); showChooser(true); };
 $('bNotif').onclick = () => { openModal('mNotif'); renderNotifs(); };
 $('bOpt').onclick = () => { fillAxisSelects(); renderPadMap(); openModal('mOpt'); };
 let paused = false;
@@ -5647,13 +5674,24 @@ async function pvShow(p){
 }
 // ---- carte de choix du départ ----
 let mapSel = MAPID, mapImg = null;
-function mapToPx(x, z, W, H){ return [ (x - MAP.X0)/(MAP.X1 - MAP.X0)*W, (z - MAP.Z0)/(MAP.Z1 - MAP.Z0)*H ]; }
+function mapToPx(x, z, W, H){ return [ (x - SM.X0)/(SM.X1 - SM.X0)*W, (z - SM.Z0)/(SM.Z1 - SM.Z0)*H ]; }
 function drawStartMap(){
   const c = $('mapC'), g = c.getContext('2d'), W = c.width, H = c.height;
   document.querySelectorAll('#mapTabs button').forEach(b => b.classList.toggle('on', b.dataset.map === mapSel));
   $('mapNote').style.display = mapSel === MAPID ? 'none' : 'flex';
   $('mapNoteT').textContent = mapSel === 'la' ? 'Los Angeles : vrai trait de côte, LAX, Burbank, Long Beach, Santa Monica, Van Nuys, Hawthorne, Torrance, Compton, El Monte, Whiteman, Fullerton.' : "L'Île : une petite île avec Capville (grande ville au sud-est), quatre villages, neuf aéroports : CAP, PIN, CLR, Port-Nord PTN, Les Dunes DUN, altiport du Belvédère BEL, Pointe-Bleue PBL (piste sur la mer), Baie des Sables BAI (piste qui finit sur la plage) et l'altiport du Pic PIC (au sommet). Attention aux arbres !";
   $('sList2').style.opacity = mapSel === MAPID ? 1 : .35;
+  if (!mapImg && HM3){   // carte combinée : l'archipelago au sud-ouest et l'ancienne île au nord-est
+    const NW = 520, NH = Math.round(NW*(SM.Z1 - SM.Z0)/(SM.X1 - SM.X0)), A = new Float32Array(NW*NH), im = g.createImageData(NW, NH);
+    for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) A[j*NW + i] = baseH(SM.X0 + (i + .5)/NW*(SM.X1 - SM.X0), SM.Z0 + (j + .5)/NH*(SM.Z1 - SM.Z0));
+    for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++){ const h = A[j*NW + i], k = (j*NW + i)*4; let r, gg, b;
+      if (h <= 0){ const t = clamp(-h/20, 0, 1); r = 40 - 20*t; gg = 120 - 50*t; b = 170 - 40*t; }
+      else if (h < 8){ r = 214; gg = 200; b = 150; } else if (h < 300){ const t = h/300; r = 90 + 40*t; gg = 140 - 10*t; b = 70; }
+      else if (h < 900){ const t = (h-300)/600; r = 130 + 30*t; gg = 130 - 20*t; b = 80 + 20*t; } else { const t = clamp((h-900)/700, 0, 1); r = 160 + 80*t; gg = 150 + 90*t; b = 130 + 110*t; }
+      const hx = A[j*NW + Math.min(NW-1, i+1)] - A[j*NW + Math.max(0, i-1)], hz = A[Math.min(NH-1, j+1)*NW + i] - A[Math.max(0, j-1)*NW + i], sh = h > 0 ? clamp(1 - (hx + hz)*.004, .6, 1.35) : 1;
+      im.data[k] = r*sh; im.data[k+1] = gg*sh; im.data[k+2] = b*sh; im.data[k+3] = 255; }
+    const cv = document.createElement('canvas'); cv.width = NW; cv.height = NH; cv.getContext('2d').putImageData(im, 0, 0); mapImg = cv;
+  }
   if (!mapImg){
     const N = MAP.N, im = g.createImageData(N, N);
     for (let j=0;j<N;j++) for (let i=0;i<N;i++){
@@ -5670,7 +5708,7 @@ function drawStartMap(){
     const cv = document.createElement('canvas'); cv.width = cv.height = N; cv.getContext('2d').putImageData(im, 0, 0); mapImg = cv;
   }
   g.imageSmoothingEnabled = true; g.drawImage(mapImg, 0, 0, W, H);
-  if (MAPID !== 'la') for (const [n,x,z,r] of TOWNS){ const [px,pz] = mapToPx(x, z, W, H); g.fillStyle = 'rgba(230,225,210,.35)'; g.beginPath(); g.arc(px, pz, r/(MAP.X1-MAP.X0)*W, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'italic 13px Arial'; g.textAlign = 'center'; g.fillText(n, px, pz + r/(MAP.X1-MAP.X0)*W + 14); }
+  if (MAPID !== 'la') for (const [n,x,z,r] of TOWNS){ const [px,pz] = mapToPx(x, z, W, H); g.fillStyle = 'rgba(230,225,210,.35)'; g.beginPath(); g.arc(px, pz, r/(SM.X1-SM.X0)*W, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'italic 13px Arial'; g.textAlign = 'center'; g.fillText(n, px, pz + r/(SM.X1-SM.X0)*W + 14); }
   for (const r of RUNWAYS){ const [a,b] = mapToPx(r.x1, r.z1, W, H), [c2,d] = mapToPx(r.x2, r.z2, W, H); g.strokeStyle = '#1b1e22'; g.lineWidth = r.ap.size === 'strip' ? 3 : 5; g.beginPath(); g.moveTo(a,b); g.lineTo(c2,d); g.stroke(); }
   for (const ap of AIRPORTS){
     const rs = RUNWAYS.filter(r => r.ap === ap), cx = rs.reduce((a,r)=>a+(r.x1+r.x2)/2,0)/rs.length, cz = rs.reduce((a,r)=>a+(r.z1+r.z2)/2,0)/rs.length, [px,pz] = mapToPx(cx, cz, W, H);
@@ -5682,10 +5720,12 @@ function drawStartMap(){
   if (FREE && mapSel === MAPID){ const [px, pz] = mapToPx(FREE.x, FREE.z, W, H), a = -FREE.psi; g.save(); g.translate(px, pz); g.rotate(a); g.fillStyle = START === FREE ? '#39e1c8' : '#ffb020'; g.strokeStyle = '#061016'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(0, -18); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.font = 'bold 13px Arial'; g.textAlign = 'left'; g.lineWidth = 3; g.strokeStyle = '#061016'; const t = Math.round(FREE.y/.3048/100)*100 + ' ft'; g.strokeText(t, px + 14, pz + 4); g.fillStyle = '#fff'; g.fillText(t, px + 14, pz + 4); }
+  routeDraw(g, W, H);
+  if (START && START.land){ const [px, pz] = mapToPx(START.x, START.z, W, H); g.fillStyle = '#ffb020'; g.font = 'bold 18px Arial'; g.textAlign = 'center'; g.fillText('🛬', px, pz + 6); }
   for (const st of STARTS) if (st.air){ const [px,pz] = mapToPx(st.x, st.z, W, H); g.fillStyle = st === START ? '#39e1c8' : 'rgba(255,255,255,.85)'; g.font = '16px Arial'; g.textAlign = 'center'; g.fillText('✈', px, pz+5); }
 }
 function drawStartList(){
-  $('sList2').innerHTML = (FREE ? `<div class="pl ${START===FREE?'on':''}" data-free="1"><span class="ic">📍</span><div style="flex:1"><b>${esc(FREE.label)}</b><small>Départ libre, en vol</small></div></div>` : '') + STARTS.map((s,i) => { const ap = s.ap || AIRPORTS.find(a => s.label.startsWith(a.code+' '));
+  $('sList2').innerHTML = (START && START.land ? `<div class="pl on"><span class="ic">🛬</span><div style="flex:1"><b>${esc(START.label)}</b><small>Départ en finale, prêt à atterrir</small></div></div>` : '') + (FREE ? `<div class="pl ${START===FREE?'on':''}" data-free="1"><span class="ic">📍</span><div style="flex:1"><b>${esc(FREE.label)}</b><small>Départ libre, en vol</small></div></div>` : '') + STARTS.map((s,i) => { const ap = s.ap || AIRPORTS.find(a => s.label.startsWith(a.code+' '));
     return `<div class="pl ${s===START?'on':''}" data-s="${i}"><span class="ic">${s.air?'✈':'🛫'}</span><div style="flex:1"><b>${esc(s.label)}</b><small>${s.air ? 'Départ en vol' : esc(ap ? ap.name + (ap.size==='strip' ? ' · petite piste' : ap.size==='big' ? ' · grand aéroport' : '') : '')}</small></div></div>`; }).join('');
   $('sList2').querySelectorAll('[data-s]').forEach(el => el.onclick = () => { if (mapSel !== MAPID) return; START = STARTS[+el.dataset.s]; drawStartList(); drawStartMap(); });
   const fe = $('sList2').querySelector('[data-free]'); if (fe) fe.onclick = () => { START = FREE; drawStartList(); drawStartMap(); };
@@ -5693,10 +5733,15 @@ function drawStartList(){
 $('mapC').addEventListener('click', e => {
   if (mapSel !== MAPID) return;
   const c = $('mapC'), rc = c.getBoundingClientRect(), mx = (e.clientX - rc.left)/rc.width*c.width, my = (e.clientY - rc.top)/rc.height*c.height;
-  let best = null, bd = 30;
+  const wx = SM.X0 + mx/c.width*(SM.X1 - SM.X0), wz = SM.Z0 + my/c.height*(SM.Z1 - SM.Z0);
+  if ($('freeOn').checked){ freeStart(wx, wz); return; }
+  let bap = null, bd = 26;
+  for (const ap of AIRPORTS){ if (ap.forbidden) continue; const [cx, cz] = apCenter(ap), [px, pz] = mapToPx(cx, cz, c.width, c.height), d = Math.hypot(px - mx, pz - my); if (d < bd){ bd = d; bap = ap; } }
+  if (bap){ apPopShow(bap, mx, my); return; }
+  $('apPop').style.display = 'none';
+  if (ROUTE_EDIT){ ROUTE.push({ x: wx, z: wz, name: 'WP' + (ROUTE.filter(w => !w.ap).length + 1) }); routeRender(); drawStartMap(); return; }
+  let best = null; bd = 30;
   for (const st of STARTS){ const [px,pz] = mapToPx(st.x, st.z, c.width, c.height), d = Math.hypot(px-mx, pz-my); if (d < bd){ bd = d; best = st; } }
-  if ($('freeOn').checked){
-    const x = MAP.X0 + mx/c.width*(MAP.X1 - MAP.X0), z = MAP.Z0 + my/c.height*(MAP.Z1 - MAP.Z0); freeStart(x, z); return; }
   if (best){ START = best; drawStartList(); drawStartMap(); }
 });
 // départ libre : n'importe où sur la carte, de 500 à 60 000 ft, cap au choix
@@ -5718,9 +5763,9 @@ $('mapLoad').onclick = () => { try { sessionStorage.setItem('skMap', mapSel); se
 function chooserStep(step){
   const plane = step === 'plane';
   $('stPlane').classList.toggle('on', plane); $('stMap').classList.toggle('on', !plane);
-  $('cNext').style.display = plane ? '' : 'none'; $('cGo').style.display = plane ? 'none' : ''; $('cBack').style.display = plane ? 'none' : '';
+  $('cNext').style.display = plane ? '' : 'none'; $('cGo').style.display = plane ? 'none' : ''; $('cBack').style.display = plane ? 'none' : ''; $('cHome').style.display = plane ? '' : 'none'; $('apPop').style.display = 'none';
   $('cSub').textContent = plane ? 'Choisis ton avion' : `${chosen.name} · choisis ta carte et ton point de départ`;
-  PV.on = plane; if (plane){ pvInit(); PV.tick(); pvShow(chosen); pkPadLoop(); setTimeout(pkDraw, 30); } else { drawStartMap(); drawStartList(); }
+  PV.on = plane; if (plane){ pvInit(); PV.tick(); pvShow(chosen); pkPadLoop(); setTimeout(pkDraw, 30); } else { drawStartMap(); drawStartList(); routeRender(); }
 }
 /* ----- choix de l'avion : cartes par type à faire glisser (gauche / droite), puis cartes verticales des modèles du type ----- */
 const PK = { ti:0, open:false, pad:{ t:0, last:{} }, loadedEmb:null };
@@ -5737,6 +5782,7 @@ function pkDraw(){
     : `<div class="hint">Clique sur la carte <b>${esc(P.short || P.name)}</b> (ou appuie sur A) pour voir ${P.models.length > 1 ? 'ses ' + P.models.length + ' modèles' : 'son modèle'}</div>`;
   $('pcVars').querySelectorAll('[data-vi]').forEach(el => el.onclick = () => { setVariant(P, +el.dataset.vi); pkDraw(); pvShow(P); });
   const on = $('pcVars').querySelector('.vcard.on'); if (on) on.scrollIntoView({ block:'nearest' });
+  pgDraw();
 }
 { // glisser à la souris ou au doigt, flèches, clavier
   const V = $('pcView');
@@ -5750,6 +5796,7 @@ function pkDraw(){
   addEventListener('keydown', e => { if ($('choose').style.display !== 'flex' || !PV.on || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return; pkKey(e.key) && (e.preventDefault(), e.stopPropagation()); }, true);
 }
 function pkKey(k){
+  { const i = pgCur(); if (k === 'ArrowLeft'){ pgPick(i - 1); return true; } if (k === 'ArrowRight'){ pgPick(i + 1); return true; } if (k === 'ArrowUp'){ pgPick(i - 2); return true; } if (k === 'ArrowDown'){ pgPick(i + 2); return true; } if (k === 'Enter'){ $('cNext').click(); return true; } if (k === 'Escape'){ homeShow(HOME_FROM_GAME); return true; } }
   if (k === 'ArrowLeft'){ pkGo(-1); return true; } if (k === 'ArrowRight'){ pkGo(1); return true; }
   if (k === 'ArrowDown' || k === 'ArrowUp'){ if (!PK.open){ PK.open = true; pkDraw(); } else pkVar(k === 'ArrowDown' ? 1 : -1); return true; }
   if (k === 'Enter'){ if (!PK.open){ PK.open = true; pkDraw(); } else $('cNext').click(); return true; }
@@ -5770,19 +5817,117 @@ function pkPadLoop(){   // manette / joystick : stick ou croix pour naviguer, A 
       if (fire('b' + g.index, b(1), false)) pkKey('Escape'); } };
   f();
 }
-function showChooser(fromGame){
+
+/* ===================== ACCUEIL : Jouer · Carnet de vol · Enquêtes ===================== */
+let HOME_FROM_GAME = false;
+function homeShow(fromGame){
+  HOME_FROM_GAME = !!fromGame; $('choose').style.display = 'none'; PV.on = false;
+  $('homeWho').textContent = MP.name ? `Commandant ${MP.name} · vol ${CALLSIGN}` : ''; $('home').style.display = 'flex';
+  setTimeout(() => $('hPlay').focus(), 30);
+}
+$('hPlay').onclick = () => { $('home').style.display = 'none'; showChooser(HOME_FROM_GAME, true); };
+$('hLog').onclick = () => { logRender(); openModal('mLog'); };
+$('hEnq').onclick = () => { $('enqErr').textContent = ''; $('enqCode').value = ''; openModal('mEnq'); setTimeout(() => $('enqCode').focus(), 50); };
+$('enqCode').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('enqGo').click(); };
+$('enqGo').onclick = () => { if ($('enqCode').value.trim() !== '1907'){ $('enqErr').textContent = 'Code incorrect'; $('enqCode').value = ''; return; }
+  closeModals(); const f = $('enqI'); if (!f.src) f.src = 'replay.html'; $('enqF').style.display = 'block'; };
+$('enqX').onclick = () => { $('enqF').style.display = 'none'; };
+$('enqRep').onclick = () => { repWatch(); renderReports(); openModal('mRep'); };
+// ---- grille des avions : 2 de large, on descend pour voir la suite ----
+function pgList(){ const L = []; PLANES.forEach(p => p.models.forEach((m, vi) => L.push({ p, vi, m }))); return L; }
+function pgDraw(){
+  const G = $('pgrid'); if (!G) return; const L = pgList();
+  G.innerHTML = L.map((e, i) => { const on = e.p === chosen && (chosen.vi || 0) === e.vi;
+    return `<div class="pg ${on ? 'on' : ''}" data-i="${i}" tabindex="0"><span class="pl">✈</span><span class="t">${esc(e.p.short || e.p.id.toUpperCase())}</span><b>${esc(e.m.name)}</b><small>${esc(e.m.airline || e.p.name)}</small>
+      <div class="sp"><i>${e.p.engines} moteur${e.p.engines > 1 ? 's' : ''}</i><i>${e.p.pax} pax</i><i>${e.p.length} m</i><i>VMO ${e.p.vmo} kt</i></div></div>`; }).join('');
+  G.querySelectorAll('[data-i]').forEach(el => { el.onclick = () => pgPick(+el.dataset.i); el.ondblclick = () => { pgPick(+el.dataset.i); $('cNext').click(); }; });
+  const on = G.querySelector('.pg.on'); if (on) on.scrollIntoView({ block:'nearest' });
+}
+function pgPick(i){ const L = pgList(), e = L[(i + L.length) % L.length]; chosen = e.p; PK.ti = PLANES.indexOf(e.p); setVariant(e.p, e.vi); pgDraw(); pvShow(e.p); }
+function pgCur(){ return pgList().findIndex(e => e.p === chosen && (chosen.vi || 0) === e.vi); }
+// ---- route (waypoints) et popup d'aéroport sur la carte ----
+let ROUTE = [];
+const SM = HM3 ? { X0: MAP3.X0 - 5000, X1: MAP.X1 + 1500, Z0: MAP.Z0 - 1500, Z1: MAP3.Z1 + 8000 } : MAP;
+function apCenter(ap){ const rs = RUNWAYS.filter(r => r.ap === ap); return [rs.reduce((a,r)=>a+(r.x1+r.x2)/2,0)/rs.length, rs.reduce((a,r)=>a+(r.z1+r.z2)/2,0)/rs.length]; }
+function landStart(ap){
+  const rs = RUNWAYS.filter(r => r.ap === ap).sort((a, b) => Math.hypot(b.x2-b.x1, b.z2-b.z1) - Math.hypot(a.x2-a.x1, a.z2-a.z1)), r = rs[0];
+  const L = Math.hypot(r.x2-r.x1, r.z2-r.z1), dx = (r.x2-r.x1)/L, dz = (r.z2-r.z1)/L, D = 18520;
+  const x = r.x1 - dx*D, z = r.z1 - dz*D, hdg = Math.round(((Math.atan2(dx, -dz)/D2R) + 360) % 360), y = Math.max((r.elev || 0) + 3000*.3048, Math.max(terrainH(x, z), 0) + 300);
+  return { x, z, y, psi: -hdg*D2R, air:true, kt: ap.size === 'strip' ? 95 : 170, land:ap, label:`Finale ${ap.code} · 10 NM · cap ${String(hdg).padStart(3,'0')}°` };
+}
+function apPopShow(ap, px, py){
+  const P = $('apPop'), wr = $('mapWrap'), c = $('mapC'), k = c.getBoundingClientRect().width/c.width;
+  const take = STARTS.find(s => !s.air && (s.ap === ap || s.label.startsWith(ap.code + ' ')));
+  P.innerHTML = `<b>${esc(ap.code)} · ${esc(ap.name)}</b><small>${RUNWAYS.filter(r => r.ap === ap).length} piste(s)${ap.nublar ? ' · espace réglementé' : ''}</small>` +
+    (take ? `<button id="pTake">🛫 Décoller d’ici</button>` : '') + `<button class="l" id="pLand">🛬 Atterrir ici (finale 10 NM)</button><button class="r" id="pRte">➕ Ajouter à ma route</button><button class="x" id="pX">Fermer</button>`;
+  P.style.left = Math.min(px*k + 14, wr.clientWidth - 240) + 'px'; P.style.top = Math.min(py*k + 8, wr.clientHeight - 210) + 'px'; P.style.display = 'block';
+  if (take) $('pTake').onclick = () => { START = take; P.style.display = 'none'; drawStartList(); drawStartMap(); msg(`Départ : ${take.label}`); };
+  $('pLand').onclick = () => { START = landStart(ap); P.style.display = 'none'; drawStartList(); drawStartMap(); msg(`Tu commences en finale de ${ap.code}`); };
+  $('pRte').onclick = () => { const [x, z] = apCenter(ap); ROUTE.push({ x, z, ap, name: ap.code }); P.style.display = 'none'; routeRender(); drawStartMap(); };
+  $('pX').onclick = () => P.style.display = 'none';
+}
+function routeRender(){
+  const B = $('routeBox'); if (!B) return;
+  B.innerHTML = `<label style="cursor:pointer"><input type="checkbox" id="routeOn" ${ROUTE_EDIT ? 'checked' : ''}> <b style="color:#ffb020">✏️ Tracer ma route</b> : clique sur la carte pour poser des waypoints</label>` +
+    (ROUTE.length ? `<div class="rl">${ROUTE.map((w, i) => (w.ap ? '🛬 ' : '◆ ') + esc(w.name)).join(' → ')}</div><div style="display:flex;gap:6px;margin-top:6px"><button id="rteUndo" class="rteB">↶ Retirer le dernier</button><button id="rteClr" class="rteB">Effacer la route</button></div><div class="rl">En vol, engage le pilote auto (AP) : il suit la route puis fait l’approche du dernier aéroport.</div>` : '');
+  $('routeOn').onchange = () => { ROUTE_EDIT = $('routeOn').checked; if (ROUTE_EDIT) $('freeOn').checked = false; };
+  if ($('rteUndo')){ $('rteUndo').onclick = () => { ROUTE.pop(); routeRender(); drawStartMap(); }; $('rteClr').onclick = () => { ROUTE = []; routeRender(); drawStartMap(); }; }
+}
+let ROUTE_EDIT = false;
+function routeDraw(g, W, H){
+  if (!ROUTE.length) return; const st = START || STARTS[0], [sx, sz] = mapToPx(st.x, st.z, W, H);
+  g.strokeStyle = '#ff4fd8'; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); g.moveTo(sx, sz); for (const w of ROUTE){ const [x, z] = mapToPx(w.x, w.z, W, H); g.lineTo(x, z); } g.stroke(); g.setLineDash([]);
+  ROUTE.forEach((w, i) => { const [x, z] = mapToPx(w.x, w.z, W, H); g.fillStyle = '#ff4fd8'; g.strokeStyle = '#061016'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, z - 8); g.lineTo(x + 8, z); g.lineTo(x, z + 8); g.lineTo(x - 8, z); g.closePath(); g.fill(); g.stroke();
+    g.font = 'bold 12px Arial'; g.textAlign = 'left'; g.lineWidth = 3; g.strokeText(w.name, x + 10, z + 14); g.fillStyle = '#fff'; g.fillText(w.name, x + 10, z + 14); });
+}
+// suivi de la route par le pilote automatique
+function apRoute(){
+  if (!AP.route || !AP.route.length || AP.app) return null;
+  const w = AP.route[0], d = Math.hypot(w.x - F.pos.x, w.z - F.pos.z);
+  if (w.ap && AP.route.length === 1){ AP.nav = w.ap; AP.route = null; msg('Route : direction ' + w.ap.code + ', approche armée en arrivant'); return null; }
+  if (d < 1800){ AP.route.shift(); msg(AP.route.length ? 'Waypoint passé → ' + AP.route[0].name : 'Fin de la route'); return null; }
+  const h = ((Math.atan2(w.x - F.pos.x, -(w.z - F.pos.z))/D2R) + 360) % 360; AP.hdg = Math.round(h); return h;
+}
+// ---- carnet de vol ----
+const LOGK = 'sl3d_carnet'; let LOGB = null;
+function logLoad(){ try { return JSON.parse(localStorage.getItem(LOGK) || '[]'); } catch(e){ return []; } }
+function logEnd(why){
+  const b = LOGB; if (!b || b.done) return; b.done = true; if (b.air < 10 && why !== 'Crash') return;
+  const L = logLoad(); L.unshift({ d: b.t0, avion: b.plane, de: b.from, a: b.to || '', air: Math.round(b.air), fin: why || (b.landed ? 'Atterri' : 'Interrompu'), alt: Math.round(b.maxAlt) });
+  try { localStorage.setItem(LOGK, JSON.stringify(L.slice(0, 500))); } catch(e){}
+}
+function logTick(dt){
+  if (!F || !planeCfg || !S) return;
+  if (!LOGB || LOGB.F !== F){ logEnd(); const ap = nearestAirport()[0]; LOGB = { F, t0: Date.now(), plane: planeCfg.name + ((m => m && !/origine/i.test(m) ? ' · ' + m : '')(planeCfg.models?.[planeCfg.vi || 0]?.name)), from: START && START.air ? (START.free ? 'En vol' : START.label) : (ap ? ap.code : '?'), air: 0, maxAlt: 0 }; }
+  if (F.crashed || LOGB.done) return;
+  if (!F.onGround){ LOGB.air += dt; LOGB.maxAlt = Math.max(LOGB.maxAlt, S.alt || 0); LOGB.landed = false; }
+  else if (LOGB.air > 20 && !LOGB.landed && F.ias < 40){ LOGB.landed = true; const ap = nearestAirport()[0]; LOGB.to = ap ? ap.code : ''; }
+}
+addEventListener('pagehide', () => logEnd());
+const hm = s => `${Math.floor(s/3600)} h ${String(Math.floor(s/60) % 60).padStart(2, '0')} min`;
+function logRender(){
+  if (LOGB && !LOGB.done && LOGB.air > 10){ const tmp = LOGB; logEnd(); LOGB = { ...tmp, done:false, t0: Date.now(), air: 0 }; }
+  const L = logLoad(), tot = L.reduce((a, e) => a + e.air, 0);
+  $('logSum').innerHTML = `<b>${L.length}</b> vol${L.length > 1 ? 's' : ''} · <b>${hm(tot)}</b> de vol au total · ${L.filter(e => e.fin === 'Crash').length} crash`;
+  $('logT').innerHTML = '<tr><th>Date</th><th>Avion</th><th>Départ</th><th>Arrivée</th><th>Temps de vol</th><th>Alt. max</th><th>Fin</th></tr>' + (L.length ? L.map(e => `<tr><td>${new Date(e.d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' })}</td><td>${esc(e.avion)}</td><td>${esc(e.de)}</td><td>${esc(e.a || '—')}</td><td>${hm(e.air)}</td><td>${(e.alt || 0).toLocaleString('fr-FR')} ft</td><td style="color:${e.fin === 'Crash' ? '#ff5a4f' : e.fin === 'Atterri' ? '#39e17a' : '#cfd8dc'}">${e.fin}</td></tr>`).join('') : '<tr><td colspan="7" style="color:var(--dim)">Aucun vol pour l’instant</td></tr>');
+}
+$('logClr').onclick = () => { if (confirm('Effacer tout le carnet de vol ?')){ localStorage.removeItem(LOGK); logRender(); } };
+function showChooser(fromGame, fromHome){
   let step = 'plane'; if (fromGame) chosen = planeCfg;
+  if (!fromHome){ let toMap = false; try { toMap = sessionStorage.getItem('skStep') === 'map'; } catch(e){} if (!toMap){ homeShow(fromGame); return; } }
   try { const pid = sessionStorage.getItem('skPlane'); if (pid && PLANES.find(p=>p.id===pid)) chosen = PLANES.find(p=>p.id===pid); if (sessionStorage.getItem('skStep') === 'map') step = 'map'; sessionStorage.removeItem('skStep'); } catch(e){}
   try { const v = +sessionStorage.getItem('skVar'); if (v) setVariant(chosen, v); } catch(e){}
   PK.ti = Math.max(0, PLANES.indexOf(chosen)); PK.open = false; pkDraw(); pkPadLoop();
-  $('choose').style.display = 'flex';
+  $('choose').style.display = 'flex'; $('apPop').style.display = 'none';
   $('cNext').onclick = () => chooserStep('map');
-  $('cBack').onclick = () => chooserStep('plane');
+  $('cBack').onclick = () => chooserStep('plane'); $('cHome').onclick = () => homeShow(fromGame);
   $('cGo').onclick = async () => { if (mapSel !== MAPID) return $('mapLoad').click(); unlockAudio(); if (!localStorage.getItem('sl3d_mic')) setTimeout(() => openModal('mMic'), 1500); PV.on = false; try { sessionStorage.setItem('skPlane', chosen.id); } catch(e){} $('choose').style.display='none';
     if (!started){ started = true; requestAnimationFrame(loop); }
     if (paused) $('bPause').click();
     try { sessionStorage.setItem('skVar', chosen.vi || 0); } catch(e){}
-    if (planeCfg === chosen && modelRoot && PK.loadedEmb === chosen.embedded) resetFlight(); else { PK.loadedEmb = chosen.embedded; await selectPlane(chosen); } };
+    if (planeCfg === chosen && modelRoot && PK.loadedEmb === chosen.embedded) resetFlight(); else { PK.loadedEmb = chosen.embedded; await selectPlane(chosen); }
+    if (ROUTE.length){ AP.route = ROUTE.map(w => ({ ...w })); setTimeout(() => msg('Route chargée (' + ROUTE.map(w => w.name).join(' → ') + ') : engage le pilote auto en vol'), 1500); }
+    if (START && START.land) setTimeout(() => msg('Finale de ' + START.land.code + ' : appuie sur APP pour une approche automatique'), 1200); };
   chooserStep(step);
 }
 // ===================== FDR (enregistreur de vol) : 10 mesures par seconde, 5 dernières minutes =====================
@@ -6396,7 +6541,7 @@ function loop(now){
   if (held('thrUp')){ F.eng.forEach(e=>e.lever=clamp(e.lever+dt*.5,0,1)); syncTQ(); }
   if (held('thrDn')){ F.eng.forEach(e=>e.lever=clamp(e.lever-dt*.5,0,1)); syncTQ(); }
   if (slowMo > 0){ slowMo -= dt; dt *= 0.35; }
-  if (!paused){ const n = 4; if (!CO.ok) for (let i=0;i<n;i++) step(dt/n); if (npcReady){ updNpcs(dt); npcCollision(); } updRadio(dt); if (!fdrFrozen || !F.crashed) fdrSample(dt); }
+  if (!paused){ const n = 4; if (!CO.ok) for (let i=0;i<n;i++) step(dt/n); if (npcReady){ updNpcs(dt); npcCollision(); } updRadio(dt); logTick(dt); if (!fdrFrozen || !F.crashed) fdrSample(dt); }
   // visuel de l'avion
   plane.position.copy(F.pos); plane.position.y += 0.18; plane.quaternion.copy(F.q); plane.visible = !CO.ok; updGearAnim(); if (!paused) engineFireFx(dt);
   if (modelRoot){ blinkT += dt; const s = modelRoot.userData.strobe; s[2].visible = (blinkT%1.2) < .08; modelRoot.userData.beacon.visible = F.eng.some(e=>e.n1>5) && (blinkT%1) < .15; }
