@@ -610,7 +610,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
-  { date:'31/12', title:'Enquêtes réparées, Isla Nublar plus vivante', body:"• Le bureau des enquêtes (lecture des CVR et FDR) était cassé depuis le nouvel archipel : il marche de nouveau, et les boîtes noires envoyées arrivent.<br>• Isla Nublar : 5 grandes plaines au centre avec des mares, 31 dinosaures (3 troupeaux de tricératops, 3 de parasaurolophus, le spinosaure) et 10 ptéranodons.<br>• ATC : chaque dinosaure est un carré rouge avec son code (SPN, TRC 1, PRS 1, PTR 1…), et l’héliport est affiché sur les cartes.<br>• Après un crash, touche 1 : tu te retrouves devant l’héliport." },
+  { date:'31/12', title:'Enquêtes réparées, Isla Nublar plus vivante', body:"• Le bureau des enquêtes (lecture des CVR et FDR) était cassé depuis le nouvel archipel : il marche de nouveau, et les boîtes noires envoyées arrivent.<br>• Isla Nublar : 5 grandes plaines au centre avec des mares, 31 dinosaures (3 troupeaux de tricératops, 3 de parasaurolophus, le spinosaure) et 10 ptéranodons.<br>• ATC : chaque dinosaure est un carré rouge avec son code (SPN, TRC 1, PRS 1, PTR 1…), et l’héliport est affiché sur les cartes.<br>• Après un crash, touche 1 : tu te retrouves devant l’héliport.<br>• L’héliport est au nord-est, vers l’océan, avec une petite piste de 600 m à côté (NHP). L’hélicoptère arrive de la mer et repart vers l’océan." },
   { date:'31/12', title:'ATC : calque dinosaures, plus d’effet radar', body:"• Nouveau calque 🦖 Dinos dans l’écran du contrôleur : le spinosaure, les troupeaux de tricératops et de parasaurolophus, les ptéranodons, avec la trace de leurs déplacements.<br>• Plus de balayage ni de cercles radar : la carte est propre.<br>• Les troupeaux sont mieux répartis au centre de l’île." },
   { date:'31/12', title:'Isla Nublar, nouvel écran ATC, grandes forêts', body:"• Isla Nublar : un spinosaure, 6 tricératops, 5 parasaurolophus et des ptéranodons au centre de l’île. Aucun avion n’y va sauf le Brasilia qui en fait le tour.<br>• Sous l’ADI, au-dessus de l’île sous 10 000 ft : voyant PROTÉGÉ / NON PROTÉGÉ, c’est le contrôleur qui décide.<br>• Non protégé sous 7 000 ft : les ptéranodons attaquent. Après le crash, bouton « Survivre sur Isla Nublar » : à pied, rejoins l’avion au sud (fin n°1) ou l’héliport à l’ouest (fin n°2, cinématique au coucher du soleil). Attention au spinosaure.<br>• Protégé : vol à basse altitude, et si tu t’écrases, mode visiteur.<br>• Nouvel écran ATC : carte sur 80 % de l’écran, mer bleu foncé, terre sombre, balayage radar, calques vent / nuages / température, missiles sur un ou plusieurs avions.<br>• Touche M ou bouton 🗺 CARTE : la carte du jeu pour les pilotes.<br>• Vraies grandes forêts denses dans les zones du plan.<br>• Plus de vitesse minimum pour aller d’une île à l’autre." },
   { date:'31/12', title:'Explosions refaites, nouvel accueil, carnet de vol, vrais nuages et orages', body:"• Crashs et explosions façon « Archipel of disaster » : éclair, boule de feu, fumée noire qui reste, étincelles, morceaux enflammés qui laissent une traînée, kérosène qui brûle au sol en laissant des traces noires, réservoirs et moteurs qui explosent après coup.<br>• Nouvel accueil : Jouer, Carnet de vol, Enquêtes.<br>• Avions en grille de 2 (fais défiler vers le bas).<br>• Carte de tout l’archipel : clique un aéroport pour décoller ou commencer en finale, et trace ta route avec des waypoints (le pilote auto la suit).<br>• Carnet de vol : chaque vol avec ses heures et minutes en vol.<br>• Enquêtes : lecteur CVR + FDR dans le jeu, code 1907.<br>• Vrais nuages en volume, température, l’heure avance toute seule (60 min = 24 h).<br>• Le contrôleur règle les nuages et la température, crée des orages (turbulences, pluie, éclairs, tonnerre) et les déplace sur le radar." },
@@ -1004,6 +1004,7 @@ const ARCH_AIRPORTS = [
   { code:'SUD', name:'Île du Sud International', size:'big', town:'Port-Sud', arch3:true, loc:[ [-52618, 44996, -51632, 43732, 45, '', ['04L','22R']], [-52588, 45249, -51348, 43695, 45, '', ['04R','22L']], [-51987, 46579, -50181, 46307, 45, '', ['08R','26L']], [-52029, 46458, -50127, 46182, 45, '', ['08L','26R']], [-50470, 46427, -49976, 44171, 45, '', ['01','19']] ] },
   { code:'URG', name:'Piste d’urgence', size:'mid', town:'', arch3:true, loc:[ [-39641, 31825, -38323, 31279, 45, ''] ] },
   { code:'NUB', name:'Isla Nublar (espace réglementé)', size:'mid', town:'', arch3:true, nublar:true, loc:[ [-27283, 42050, -25989, 41480, 45, ''] ] },
+  { code:'NHP', name:'Héliport d’Isla Nublar (piste de 600 m)', size:'strip', town:'', arch3:true, nublar:true, loc:[ [-22027, 37147, -21427, 37147, 25, ''] ] },
   { code:'ALN', name:'Altiport des Falaises', size:'strip', town:'', arch3:true, loc:[ [-44497, 30051, -44157, 30265, 25, ''] ] },
   { code:'ALE', name:'Altiport de la Crête', size:'strip', town:'', arch3:true, loc:[ [-42675, 31098, -42385, 30816, 25, ''] ] },
   { code:'ILT', name:'Îlot du Sud-Ouest', size:'strip', town:'', arch3:true, loc:[ [-54254, 49858, -54356, 49294, 25, ''] ] },
@@ -6109,12 +6110,8 @@ const nubLand = (x, z, m = 0) => inPoly2(x, z, NUBLAR) && terrainH(x, z) > 3 && 
 // les dinosaures restent au centre de l'île
 const NUBC = { x0: NUBX.x0 + (NUBX.x1 - NUBX.x0)*.27, x1: NUBX.x1 - (NUBX.x1 - NUBX.x0)*.27, z0: NUBX.z0 + (NUBX.z1 - NUBX.z0)*.27, z1: NUBX.z1 - (NUBX.z1 - NUBX.z0)*.27 };
 function nubRand(zA = NUBC.z0, zB = NUBC.z1, clear = true){ zA = Math.max(zA, NUBC.z0); zB = Math.min(zB, NUBC.z1); if (zB - zA < 200){ zA = NUBC.z0; zB = NUBC.z1; } for (let k = 0; k < 600; k++){ const x = NUBC.x0 + Math.random()*(NUBC.x1 - NUBC.x0), z = zA + Math.random()*(zB - zA); const h = terrainH(x, z), sl = Math.abs(terrainH(x + 15, z) - terrainH(x - 15, z)) + Math.abs(terrainH(x, z + 15) - terrainH(x, z - 15)); if (nubLand(x, z) && h < (k < 300 ? 450 : 1200) && sl < (k < 450 ? 18 : 60) && (!clear || k > 300 || !forestK(x, z))) return [x, z]; } return [NUBX.cx, NUBX.cz]; }
-// héliport : à l'ouest, au centre de l'île, sur l'endroit le plus plat
-(() => { let best = null, bs = 1e9; const xw = (() => { for (let x = NUBX.x0; x < NUBX.x1; x += 40) if (nubLand(x, NUBX.cz)) return x; return NUBX.cx; })();
-  for (let x = xw + 300; x < xw + 3200; x += 60) for (let z = NUBX.cz - 1600; z <= NUBX.cz + 1600; z += 60){ if (!nubLand(x, z)) continue; let lo = 1e9, hi = -1e9;
-    for (const [a, c] of [[0,0],[30,0],[-30,0],[0,30],[0,-30],[60,0],[-60,0],[0,60],[0,-60]]){ const h = terrainH(x + a, z + c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
-    if (lo < 4) continue; const sc = (hi - lo) + Math.abs(z - NUBX.cz)*.004 + (x - xw)*.002; if (sc < bs){ bs = sc; best = { x, z }; } }
-  NB.pad = best || { x: NUBX.cx, z: NUBX.cz }; })();
+// héliport : au nord-est, vers l'océan, à côté de la petite piste de 600 m (NHP)
+NB.pad = { x: -21727, z: 37267 };
 (() => { FTILE.hole = [NB.pad.x + 20, NB.pad.z, 90]; const M = new THREE.Matrix4().makeScale(0, 0, 0); for (let t = 0; t < TREES.n; t++) if (Math.hypot(TREES.x[t] - NB.pad.x - 20, TREES.z[t] - NB.pad.z) < 90){ TREES.h[t] = 0; TREES.ims[TREES.kind[t]].setMatrixAt(TREES.slot[t], M); } TREES.ims.forEach(im => im.instanceMatrix.needsUpdate = true); })();
 // avion qui attend au sud, au bord de la piste de NUB
 (() => { const r = RUNWAYS.find(r => r.ap && r.ap.code === 'NUB'); if (!r) return; const L = Math.hypot(r.x2 - r.x1, r.z2 - r.z1), dx = (r.x2 - r.x1)/L, dz = (r.z2 - r.z1)/L;
@@ -6247,7 +6244,7 @@ function nubWalkStep(dt){
   // objectifs
   const dE = NB.esc ? Math.hypot(NB.esc.x - NB.p.x, NB.esc.z - NB.p.z) : 1e9, dH = Math.hypot(NB.pad.x - NB.p.x, NB.pad.z - NB.p.z), dS = NB.spino ? Math.hypot(NB.spino.x - NB.p.x, NB.spino.z - NB.p.z) : 1e9;
   const brg = (x, z) => { const a = Math.atan2(x - NB.p.x, -(z - NB.p.z)), y = ((-NB.yaw) % 6.283 + 6.283) % 6.283; const rel = ((a - y)/D2R + 540) % 360 - 180; return rel < -20 ? '⬅' : rel > 20 ? '➡' : '⬆'; };
-  $('walkHud').innerHTML = `${NB.visitor ? '🦕 <b>Mode visiteur</b> · tu es protégé' : '🦖 <b>Survie sur Isla Nublar</b>'}<div class="wh2">✈ Avion qui attend au sud (NUB) : ${brg(NB.esc.x, NB.esc.z)} ${(dE/1000).toFixed(2)} km · 🚁 Héliport à l’ouest : ${brg(NB.pad.x, NB.pad.z)} ${(dH/1000).toFixed(2)} km</div>` +
+  $('walkHud').innerHTML = `${NB.visitor ? '🦕 <b>Mode visiteur</b> · tu es protégé' : '🦖 <b>Survie sur Isla Nublar</b>'}<div class="wh2">✈ Avion qui attend au sud (NUB) : ${brg(NB.esc.x, NB.esc.z)} ${(dE/1000).toFixed(2)} km · 🚁 Héliport au nord-est : ${brg(NB.pad.x, NB.pad.z)} ${(dH/1000).toFixed(2)} km</div>` +
     (!NB.visitor && dS < 400 ? `<div class="wh2 dz">⚠ Spinosaure à ${Math.round(dS)} m ${NB.chaseT > 0 ? ': IL TE CHASSE, COURS (Maj) !' : ''}</div>` : '') + `<div class="wh2">Z/W Q S D ou flèches pour marcher · Maj pour courir · souris pour regarder (clique d’abord) · 1 : aller à l’héliport</div>`;
   if (dE < 22 && !NB.done){ NB.done = true; nubEscape(); }
   if (dH < 16 && !NB.done){ NB.done = true; nubHeliCall(); }
@@ -6278,7 +6275,7 @@ function nubHeliCall(){
 }
 function nubHeliStep(dt){
   const H = NB.heli; if (!H || NB.cine) return; H.t += dt; H.mix.update(dt); const P = NB.pad;
-  if (H.ph === 'in'){ const k = clamp(H.t/11, 0, 1), e = 1 - Math.pow(1 - k, 2.2); H.g.position.set(P.x - 900*(1 - e), H.y0 + 320*(1 - e)*(1 - e), P.z + 120*(1 - e)); H.g.rotation.y = Math.PI + (1 - e)*.3;
+  if (H.ph === 'in'){ const k = clamp(H.t/11, 0, 1), e = 1 - Math.pow(1 - k, 2.2); H.g.position.set(P.x + 900*(1 - e), H.y0 + 320*(1 - e)*(1 - e), P.z - 120*(1 - e)); H.g.rotation.y = (1 - e)*.3;
     if (k >= 1 && H.t > 12.5 && !H.fade){ H.fade = true; $('nubFade').style.opacity = 1; setTimeout(nubCineStart, 1500); } }
 }
 const MUS = { buf:null, asked:false, el:null };
@@ -6292,8 +6289,8 @@ function musPlay(){ if (!MUS.blob) return; const a = new Audio(URL.createObjectU
   setTimeout(() => { const t0 = performance.now(), f = () => { const k = (performance.now() - t0)/2500; a.volume = Math.max(0, .9*(1 - k)); if (k < 1) requestAnimationFrame(f); else a.pause(); }; f(); }, 32500); }
 function nubCineStart(){
   nubWalkStop(); document.body.classList.add('cine'); NB.todSave = tod; tod = 17.3; musPlay();
-  const H = NB.heli, dir = new THREE.Vector3(-1, 0, .25).normalize(); const y0 = Math.max(terrainH(NB.pad.x - 300, NB.pad.z + 60), terrainH(NB.pad.x, NB.pad.z), 0) + 110; NB.cine = { t:0, H, dir, y0, p0: new THREE.Vector3(NB.pad.x - 300, y0, NB.pad.z + 60) };
-  H.g.position.copy(NB.cine.p0); H.g.rotation.y = Math.atan2(dir.z, -dir.x);   // le nez du modèle EC135 est sur −x setTimeout(() => $('nubFade').style.opacity = 0, 200);
+  const H = NB.heli, dir = new THREE.Vector3(1, 0, -.25).normalize(); const y0 = Math.max(terrainH(NB.pad.x + 300, NB.pad.z - 60), terrainH(NB.pad.x, NB.pad.z), 0) + 110; NB.cine = { t:0, H, dir, y0, p0: new THREE.Vector3(NB.pad.x + 300, y0, NB.pad.z - 60) };
+  H.g.position.copy(NB.cine.p0); H.g.rotation.y = Math.atan2(dir.z, -dir.x); setTimeout(() => $("nubFade").style.opacity = 0, 200);   // le nez du modèle EC135 est sur −x
 }
 function nubCineStep(dt){
   const C = NB.cine; if (!C) return; C.t += dt; const H = C.H; H.mix.update(dt);
