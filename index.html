@@ -59,6 +59,24 @@ label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
 #logT{width:100%;border-collapse:collapse;font-size:13px}#logT th,#logT td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}#logT th{color:var(--acc);position:sticky;top:0;background:#0b1a22}
 #enqF{position:fixed;inset:0;z-index:60;display:none;background:#05090d}#enqF iframe{width:100%;height:100%;border:0}#enqF .eb{position:absolute;top:8px;right:10px;z-index:2;display:flex;gap:6px}#enqF .eb button{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1a22;color:#e8f2f4;font-weight:700;cursor:pointer}
 #mLog,#mEnq,#mRep{z-index:70}
+#nubLamp{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);display:none;padding:2px 9px;border-radius:6px;font:900 10px system-ui;letter-spacing:1px;white-space:nowrap;border:1px solid}
+#nubLamp.ok{background:#0b3a1c;color:#5dff8e;border-color:#3ad66a;box-shadow:0 0 10px rgba(80,255,140,.5)}#nubLamp.no{background:#3a0b0b;color:#ff6a5a;border-color:#ff3b30;box-shadow:0 0 10px rgba(255,60,40,.6);animation:nubBl 1s infinite}
+@keyframes nubBl{50%{opacity:.45}}
+body.walk #hud,body.cine #hud,body.walk #crash,body.cine #crash,body.cine #walkHud{display:none!important}
+#walkHud{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;display:none;background:rgba(5,12,16,.78);border:1px solid rgba(127,227,214,.4);border-radius:12px;padding:8px 14px;color:#e8f2f4;font:600 13px system-ui;text-align:center;max-width:92vw}
+#walkHud b{color:#ffd36a}#walkHud .wh2{font-size:11px;font-weight:500;opacity:.8;margin-top:3px}#walkHud .dz{color:#ff6a5a;font-weight:900}
+#walkX{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.7);z-index:40;display:none;pointer-events:none}
+#nubFade{position:fixed;inset:0;z-index:80;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#cred{position:fixed;inset:0;z-index:81;display:none;overflow:hidden;background:#000;color:#f2eee2;font-family:Georgia,serif;text-align:center}
+#cred .roll{position:absolute;left:0;right:0;top:100%;padding:0 8vw;font-size:22px;line-height:1.7}#cred h1{font-size:40px;letter-spacing:6px;margin:0 0 30px;color:#e8c66a}#cred .q{font-style:italic;font-size:26px;margin:40px 0}#cred small{display:block;font-size:15px;opacity:.75}
+#nubDead{position:fixed;inset:0;z-index:79;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(80,0,0,.55);color:#fff;font:800 26px system-ui}#nubDead button{font-size:16px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer}
+#radarSide{left:auto!important;right:0;top:calc(var(--rlay) + 46%)!important;bottom:0;width:var(--rlw)!important;height:auto!important;border-top:2px solid rgba(127,227,214,.35);border-left:2px solid rgba(127,227,214,.35);grid-auto-flow:row!important;grid-auto-columns:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+#radarSide{display:block!important;padding:8px!important}#radarSide .rdCard{margin-bottom:8px}
+#radarList{top:var(--rlay)!important;bottom:auto!important;height:46%}#radar{--rlay:118px}
+#rdLayers{position:absolute;top:0;right:0;width:var(--rlw);height:var(--rlay);box-sizing:border-box;background:#06111a;border-left:2px solid rgba(127,227,214,.35);border-bottom:2px solid rgba(127,227,214,.35);padding:8px 10px;color:#e8f2f4;font:12px system-ui;z-index:3}
+#rdLayers b{color:#3ad6ff;font-size:12px}#rdLayers .ly{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}#rdLayers .ly button{flex:1;min-width:70px;padding:7px 4px;border-radius:8px;border:1px solid rgba(127,227,214,.35);background:#0b1f28;color:#9fb;cursor:pointer;font-size:11.5px}
+#rdLayers .ly button.on{background:#14506a;color:#fff;border-color:#3ad6ff}#rdLayers .wxs{margin-top:6px;font-size:11px;opacity:.85}
+#gmap{position:fixed;inset:0;z-index:58;display:none;background:rgba(2,8,14,.92);align-items:center;justify-content:center}#gmap.on{display:flex}#gmap canvas{max-width:96vw;max-height:92vh;border-radius:14px;border:1px solid rgba(127,227,214,.4)}#gmapX{position:absolute;top:12px;right:14px;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1a22;color:#e8f2f4;font-weight:800;cursor:pointer}
 #welcome{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(3,8,12,.88);backdrop-filter:blur(6px)}
 #welcome .wBox{width:min(380px,92vw);background:#0b1a22;border:1px solid rgba(127,227,214,.45);border-radius:18px;padding:22px;color:#e8f2f4;text-align:center;font-family:system-ui,sans-serif}
 #welcome h2{margin:6px 0 6px;font-size:20px}#welcome p{font-size:13px;opacity:.8;margin:0 0 14px;line-height:1.45}
@@ -74,7 +92,7 @@ body.tv #tq,body.tv #pfdWrap,body.tv #mcp,body.tv #gear,body.tv #rud,body.tv #br
 #clrBox{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(6,14,20,.94);border:1px solid #7fe3d6;color:#e8f2f4;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5}#clrBox button{border:0;border-radius:8px;padding:5px 9px;background:#7fe3d6;color:#062024;font-weight:800;cursor:pointer}
 .rdClr{margin-top:8px;padding:7px;border:1px solid rgba(127,227,214,.3);border-radius:9px}.rdClr input,.rdClr select{background:#03080c;border:1px solid rgba(127,227,214,.35);border-radius:7px;color:#fff;padding:5px;min-width:0}
 #radar{position:fixed;inset:0;z-index:60;display:none;background:#040a0e;font-family:system-ui,sans-serif}#radar.on{display:block}
-#radarCv{position:absolute;left:0;top:0;width:calc(100% - var(--rlw));height:var(--rmh);cursor:crosshair}#radar{--rlw:340px;--rmh:58vh}
+#radarCv{position:absolute;left:0;top:0;width:calc(100% - var(--rlw));height:var(--rmh);cursor:crosshair}#radar{--rlw:max(20%,300px);--rmh:100vh}
 #radarSide{position:absolute;left:0;bottom:0;width:calc(100% - var(--rlw));height:calc(100% - var(--rmh));box-sizing:border-box;background:#06111a;border-top:2px solid rgba(127,227,214,.35);padding:8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:8px;overflow-x:auto;overflow-y:hidden;color:#e8f2f4;font-size:12px}
 .rdCard{background:#0a1a24;border:1px solid rgba(127,227,214,.18);border-radius:12px;padding:9px;overflow-y:auto;min-height:0}.rdCH{font-weight:900;color:#7fe3d6;letter-spacing:.5px;margin-bottom:6px;font-size:12.5px}.rdCard .rdClr{margin-top:0;margin-bottom:6px}
 #radarList{position:absolute;top:0;right:0;bottom:0;width:var(--rlw);box-sizing:border-box;background:#07131b;border-left:2px solid rgba(127,227,214,.35);padding:10px;overflow-y:auto;color:#e8f2f4;font-size:12px}
@@ -311,7 +329,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
  <div id="cvrDot" title="Enregistreur CVR actif (micro + alarmes)">● CVR</div>
  <button id="bCvr" title="Couper / remettre l’enregistrement du CVR (touche réglable dans les commandes, 9 par défaut)">● CVR ON</button>
  <button id="bFail" title="Déclencher une panne">PANNES</button>
- <button id="bWx" title="Météo et état de la piste">MÉTÉO</button><span id="wxTemp" style="position:absolute;left:78px;top:81px;font-size:9px;font-weight:700;color:#cfe3e8;text-shadow:0 1px 2px #000;white-space:nowrap"></span>
+ <button id="bWx" title="Météo et état de la piste">MÉTÉO</button><button id="bGmap" title="Carte du jeu (touche M)" style="position:absolute;left:10px;top:102px;height:18px;padding:0 8px;font-size:8px;font-weight:900;letter-spacing:1px;border-radius:5px;border:1px solid rgba(127,227,214,.55);background:rgba(6,28,40,.8);color:#9fe;cursor:pointer">🗺 CARTE</button><span id="wxTemp" style="position:absolute;left:78px;top:81px;font-size:9px;font-weight:700;color:#cfe3e8;text-shadow:0 1px 2px #000;white-space:nowrap"></span>
  <button id="fTam" title="?">·</button>
  <div id="annun">
   <div class="row"><div class="mw" id="mWarn">MASTER<br>WARNING</div><div class="mw c" id="mCaut">MASTER<br>CAUTION</div></div>
@@ -385,7 +403,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
   <div class="ms"><b>ALT</b><button data-ap="alt,-500">−</button><span id="apA">3000</span><button data-ap="alt,500">+</button></div>
   <button id="apNAV" title="NAV : direction un aéroport, puis approche automatique (Y)">NAV</button><button id="apAPP" title="Approche automatique ILS (K)">APP</button><span id="apMode"></span>
  </div>
- <div id="pfdWrap"><canvas id="pfd"></canvas><canvas id="gAsi" class="rg" width="240" height="240" title="Anémomètre"></canvas><canvas id="gAlt" class="rg" width="240" height="240" title="Altimètre"></canvas></div>
+ <div id="pfdWrap"><div id="nubLamp"></div><canvas id="pfd"></canvas><canvas id="gAsi" class="rg" width="240" height="240" title="Anémomètre"></canvas><canvas id="gAlt" class="rg" width="240" height="240" title="Altimètre"></canvas></div>
  <div id="vjSmoke"></div>
 
  <div id="rud" class="glass"><div class="rt"></div><i id="rudK"></i></div>
@@ -396,7 +414,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
   <div id="atcChat"><button id="atcMic" title="Maintenir pour parler à l'ATC au micro (touche réglable dans les commandes, ² par défaut)">🎙 Maintenir pour parler (²)</button><input id="atcIn" maxlength="160" autocomplete="off" placeholder="Message à l'ATC… (Entrée)"><button id="atcSend" title="Envoyer">➤</button></div>
   <div id="atcChips"></div><div id="atcLog"></div><div id="pttDot">● ÉMISSION</div></div>
  <button id="endCvr" class="glass" style="display:none;position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:25;padding:12px 20px;border-radius:12px;background:#ff5a4f;color:#fff;font-weight:900;font-size:15px;border:0;cursor:pointer">■ END CVR</button>
- <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
+ <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashNub" style="display:none;background:#e8c66a;color:#1a1200;border:0;border-radius:10px;padding:8px 12px;font-weight:900;margin-right:6px">🦖 Survivre sur Isla Nublar</button><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
 </div>
 
 <div id="toast"></div>
@@ -441,13 +459,17 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
 <div class="modal" id="mLog"><div class="box" style="width:min(760px,100%)"><h3>Carnet de vol <button data-close>✕</button></h3><div id="logSum" style="margin-bottom:8px;font-size:14px"></div><div style="max-height:60vh;overflow:auto"><table id="logT"></table></div><button id="logClr" style="margin-top:10px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:#0a141c;color:#cfd8dc">Effacer le carnet</button></div></div>
 <div class="modal" id="mEnq"><div class="box" style="width:min(380px,100%)"><h3>Enquêtes <button data-close>✕</button></h3><p style="font-size:14px">Accès réservé aux enquêteurs. Entre le code d’accès.</p><input id="enqCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0a141c;color:#e8f2f4"><div id="enqErr" style="color:#ff5a4f;font-size:13px;min-height:18px;margin-top:6px"></div><button class="btn" id="enqGo" style="width:100%">Entrer</button></div></div>
 <div id="enqF"><div class="eb"><button id="enqRep">🔔 Rapports reçus</button><button id="enqX">✕ Retour au menu</button></div><iframe id="enqI" title="Lecteur de boîtes noires"></iframe></div>
+<div id="walkHud"></div><div id="walkX"></div><div id="nubFade"></div><div id="cred"><div class="roll" id="credRoll"></div></div>
+<div id="nubDead"><div id="nubDeadT">Le spinosaure t’a attrapé…</div><div style="display:flex;gap:8px"><button id="nubRetry">Réessayer</button><button id="nubMenu">Menu</button></div></div>
+<div class="modal" id="mMus" style="z-index:85"><div class="box" style="width:min(440px,100%)"><h3>Musique de la fin</h3><p style="font-size:14px">Pour la cinématique, choisis le fichier mp3 de la musique (Welcome to Jurassic Park). Il reste sur ton ordinateur, dans ton navigateur : il n’est envoyé nulle part. On te le demande une seule fois.</p><input type="file" id="musFile" accept="audio/*" style="margin:8px 0"><div style="display:flex;gap:8px"><button class="btn" id="musNo" style="background:#0a141c;color:#cfd8dc;border:1px solid var(--line)">Sans musique</button></div></div></div>
+<div id="gmap"><canvas id="gmapC" width="1000" height="950"></canvas><button id="gmapX">✕ Fermer (M)</button></div>
 <div id="welcome"><div class="wBox"><div style="font-size:30px">✈️</div><h2>Bienvenue dans Sky Line 3D</h2><p>Avant de voler, dis-nous qui tu es. Les autres joueurs et le contrôleur te verront avec ces noms.</p>
 <label>Ton nom de pilote<input id="wName" maxlength="20" placeholder="ex. Mimine" autocomplete="off"></label>
 <label>Ton indicatif de vol<input id="wCall" maxlength="8" placeholder="ex. UAL175" autocomplete="off" style="text-transform:uppercase"></label>
 <div id="wErr"></div><button id="wGo">C'est parti 🛫</button></div></div>
 <div id="rpBar"><span id="rpTxt">🕹</span><label><input type="checkbox" id="rpAp" checked> AP</label><input id="rpH" type="number" title="Cap (°)"><input id="rpA" type="number" step="500" title="Altitude (ft)"><input id="rpS" type="number" step="10" title="Vitesse (kt)"><button id="rpGo">➤</button><button id="rpM">−</button><button id="rpP">+</button><button id="rpX">📡 Radar</button></div><div id="towerBar"><button id="twPrev">◀</button><span id="towerTxt">🗼</span><button id="twNext">▶</button><button id="twBack">📡 Retour au radar</button></div>
 <div id="gsBanner">⛔ GROUND STOP : interdiction de décoller</div><div id="clrBox"></div>
-<div id="radar"><canvas id="radarCv"></canvas><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><div id="radarList"></div><div id="rdTools"><span id="rtN"></span><button id="rtMass">➕ 50 avions</button><button id="rtAuto">🔁 Tous autonomes</button><button id="rtCap">🛬 Tous à CAP</button><button id="rtGs">⛔ Clouer au sol</button><button id="rtInc">🚧 Incursions auto</button><button id="rtWreck">🧹 Retirer les épaves</button><button id="rtDel">🗑 Tous mes avions</button></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
+<div id="radar"><canvas id="radarCv"></canvas><div id="rdLayers"></div><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><div id="radarList"></div><div id="rdTools"><span id="rtN"></span><button id="rtMass">➕ 50 avions</button><button id="rtAuto">🔁 Tous autonomes</button><button id="rtCap">🛬 Tous à CAP</button><button id="rtGs">⛔ Clouer au sol</button><button id="rtInc">🚧 Incursions auto</button><button id="rtMsl" style="background:#7a1f1f;color:#fff">🚀 Tirer sur les avions cochés</button><button id="rtWreck">🧹 Retirer les épaves</button><button id="rtDel">🗑 Tous mes avions</button></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
 <div class="modal" id="mMP"><div class="box"><h3>Multijoueur <button data-close>✕</button></h3><div id="mpBody"></div></div></div>
 <div class="modal" id="mRep"><div class="box"><h3>Enquêteurs : rapports d’accidents <button data-close>✕</button></h3><div id="repBody"></div></div></div>
 <div class="modal" id="mATC"><div class="box"><h3>Contrôle aérien <button data-close>✕</button></h3><div id="atcBody"></div></div></div>
@@ -574,6 +596,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -587,6 +610,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'31/12', title:'Isla Nublar, nouvel écran ATC, grandes forêts', body:"• Isla Nublar : un spinosaure, 6 tricératops, 5 parasaurolophus et des ptéranodons au centre de l’île. Aucun avion n’y va sauf le Brasilia qui en fait le tour.<br>• Sous l’ADI, au-dessus de l’île sous 10 000 ft : voyant PROTÉGÉ / NON PROTÉGÉ, c’est le contrôleur qui décide.<br>• Non protégé sous 7 000 ft : les ptéranodons attaquent. Après le crash, bouton « Survivre sur Isla Nublar » : à pied, rejoins l’avion au sud (fin n°1) ou l’héliport à l’ouest (fin n°2, cinématique au coucher du soleil). Attention au spinosaure.<br>• Protégé : vol à basse altitude, et si tu t’écrases, mode visiteur.<br>• Nouvel écran ATC : carte sur 80 % de l’écran, mer bleu foncé, terre sombre, balayage radar, calques vent / nuages / température, missiles sur un ou plusieurs avions.<br>• Touche M ou bouton 🗺 CARTE : la carte du jeu pour les pilotes.<br>• Vraies grandes forêts denses dans les zones du plan.<br>• Plus de vitesse minimum pour aller d’une île à l’autre." },
   { date:'31/12', title:'Explosions refaites, nouvel accueil, carnet de vol, vrais nuages et orages', body:"• Crashs et explosions façon « Archipel of disaster » : éclair, boule de feu, fumée noire qui reste, étincelles, morceaux enflammés qui laissent une traînée, kérosène qui brûle au sol en laissant des traces noires, réservoirs et moteurs qui explosent après coup.<br>• Nouvel accueil : Jouer, Carnet de vol, Enquêtes.<br>• Avions en grille de 2 (fais défiler vers le bas).<br>• Carte de tout l’archipel : clique un aéroport pour décoller ou commencer en finale, et trace ta route avec des waypoints (le pilote auto la suit).<br>• Carnet de vol : chaque vol avec ses heures et minutes en vol.<br>• Enquêtes : lecteur CVR + FDR dans le jeu, code 1907.<br>• Vrais nuages en volume, température, l’heure avance toute seule (60 min = 24 h).<br>• Le contrôleur règle les nuages et la température, crée des orages (turbulences, pluie, éclairs, tonnerre) et les déplace sur le radar." },
   { d:'31/12', t:'Nouvel archipel (ton plan) au sud-ouest : Grande-Ville International (6 pistes), Ville, Île du Sud International, piste d’urgence, altiports, Isla Nublar (espace réglementé : l’ATC te déroute) et l’île interdite (l’ATC te dit de faire demi-tour… et si tu y entres, un missile part). L’ancienne île est au nord-est. Un Brasilia fait le tour de Nublar en boucle.' },
   { d:'31/12', t:'Survitesse : l’avion ne commence à se disloquer qu’à 720 kt. Plus de chat ATC : micro uniquement (bouton ou touche ² réglable). Panne AF447 : sondes Pitot givrées, décrochage ailes à plat. Piqué corrigé (l’avion ne part plus dans tous les sens). Pilote + copilote dans le même avion (🌍 → Devenir son copilote), les deux manches enregistrés dans le FDR.' },
@@ -1005,7 +1029,7 @@ for (const ap of AIRPORTS) for (const [n1,n2,la1,lo1,la2,lo2,w] of ap.rwys){
 const APRONS = [];   // aires de stationnement : {x, z, ux, uz, len, wid}
 if (MAPID === 'la'){ const [lx,lz] = ll(33.9435,-118.4105); const r0 = RUNWAYS[0]; APRONS.push({ x:lx, z:lz, ux:r0.ux, uz:r0.uz, len:2900, wid:760 }); }
 else for (const ap of AIRPORTS){
-  if (ap.size === 'strip') continue;
+  if (ap.size === 'strip' || ap.nublar || ap.forbidden) continue;   // aucun avion garé à Isla Nublar ni sur l'île interdite
   const r = RUNWAYS.find(r => r.ap === ap), big = ap.size === 'big', off = r.w/2 + (big ? 560 : 330), nx = -r.uz, nz = r.ux;
   const len = Math.min(r.len*.55, big ? 2000 : 700), wid = big ? 620 : 240;
   APRONS.push({ x:(r.x1+r.x2)/2 + nx*off, z:(r.z1+r.z2)/2 + nz*off, ux:r.ux, uz:r.uz, len, wid, ap, elev:r.elev });
@@ -1187,6 +1211,16 @@ const URB = MAPID !== 'la' ? TOWNS.map(([n,x,z,r]) => ({ x, z, r: r*1.6 })) : [ 
 ].map(([la,lo,r]) => { const [x,z]=ll(la,lo); return {x,z,r}; });
 function urban(x, z){ let u = 0; for (const c of URB){ const d = Math.hypot(x-c.x, z-c.z); u = Math.max(u, 1 - sstep(c.r*0.4, c.r*1.6, d)); } return u; }
 let terrainMesh;
+// forêts du plan : masque (0..1) pour teinter le sol en canopée et planter des arbres serrés autour de la caméra
+const FOR_BB = ARCH_FOREST.map(P => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of P){ a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } return [a, b, c, d]; });
+function inPolyF(x, z, P){ let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi)*(z - zi)/(zj - zi) + xi) c = !c; } return c; }
+function forestK(x, z){
+  if (MAPID === 'la') return 0;
+  if (HM3){ for (let i = 0; i < ARCH_FOREST.length; i++){ const B = FOR_BB[i]; if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) continue; if (inPolyF(x, z, ARCH_FOREST[i])) return fbm(x*.004 + 2, z*.004 - 3) > .3 ? 1 : .6; }
+    if (x > -30500 && x < -19500 && z > 31500 && z < 44500 && inPolyF(x, z, NUBLAR)) return fbm(x*.0012 + 9, z*.0012 + 1) > .42 ? 1 : 0;   // jungle d'Isla Nublar
+    if (x < -15200 || z > 13200) return 0; }
+  return fbm(x*6e-4 + 3, z*6e-4 + 11) > .47 ? .8 : 0;
+}
 function buildTerrain(M, NS){
   const MAP = M, SX = MAP.X1-MAP.X0, SZ = MAP.Z1-MAP.Z0, g = new THREE.PlaneGeometry(SX, SZ, NS, NS); g.rotateX(-Math.PI/2);
   const p = g.attributes.position, col = new Float32Array(p.count*3), mix = new Float32Array(p.count*3), c = new THREE.Color();
@@ -1205,6 +1239,7 @@ function buildTerrain(M, NS){
     else if (slope > .07 || h > 380) c.setRGB(.36+n*.12,.40+n*.1,.24);          // chaparral des collines
     else { const urbM = clamp(u*1.1 + (h<300?0.25:0) - slope*4, 0, 1); mu = clamp(urbM*1.4 - 0.25, 0, 1);         // bassin urbanisé
       c.setRGB(lerp(.40,.47,urbM)+n*.07, lerp(.46,.45,urbM)+n*.06, lerp(.27,.40,urbM)+n*.05); }
+    { const fk = h > 4 && h < 900 && slope < .5 && u < .35 && am < .2 ? forestK(x, z) : 0; if (fk > 0){ c.setRGB(.13 + n*.06, .24 + n*.07, .1 + n*.03).lerp(c, 1 - fk*.92); mr *= .4; mu = 0; } }
     if (am > .3){ c.lerp(new THREE.Color(.52,.56,.40), (am-.3)); mu *= Math.max(0, 1-(am-.3)*3); }
     col.set([c.r,c.g,c.b], i*3); mix.set([mu, mr, 0], i*3);
   }
@@ -1447,7 +1482,7 @@ function hitBuilding(x, y, z, pad){ const l = BGRID.get(Math.floor(x/250)+','+Ma
 // ---- forêts : beaucoup d'arbres autour des pistes, on peut les toucher ----
 const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:null, felled:[], nRing:0 };
 {
-  const MAXT = MAPID === 'la' ? 3500 : 80000, X = new Float32Array(MAXT), Z = new Float32Array(MAXT), Y = new Float32Array(MAXT), Hh = new Float32Array(MAXT), Rr = new Float32Array(MAXT);
+  const MAXT = MAPID === 'la' ? 3500 : 50000, POOL = MAPID === 'la' ? 0 : 90000, X = new Float32Array(MAXT + POOL), Z = new Float32Array(MAXT + POOL), Y = new Float32Array(MAXT + POOL), Hh = new Float32Array(MAXT + POOL), Rr = new Float32Array(MAXT + POOL);
   let n = 0;
   // zone dégagée autour de chaque piste (latérale selon la taille du terrain), et dans l'axe au-delà des seuils
   const clearOf = (x, z) => { for (const r of RUNWAYS){ const [a, l] = rwyLocal(r, x, z), big = r.ap.size === 'big', side = r.w/2 + (big ? 110 : r.ap.size === 'mid' ? 55 : 22), ext = big ? 240 : 120;
@@ -1472,7 +1507,7 @@ const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:
     // 3) le nouvel archipel : tes zones de forêt (très denses) + des bois ailleurs
     if (HM3){ const inP = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi)*(z - zi)/(zj - zi) + xi) c = !c; } return c; };
       for (const P of ARCH_FOREST){ let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of P){ a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); }
-        const want = Math.min(9000, (b - a)*(d - c)/2200); let got = 0; for (let t = 0; t < want*6 && got < want && n < MAXT; t++){ const x = a + Math.random()*(b - a), z = c + Math.random()*(d - c); if (inP(x, z, P) && add(x, z)) got++; } }
+        const want = Math.min(2500, (b - a)*(d - c)/9000); let got = 0; for (let t = 0; t < want*6 && got < want && n < MAXT; t++){ const x = a + Math.random()*(b - a), z = c + Math.random()*(d - c); if (inP(x, z, P) && add(x, z)) got++; } }
       for (let t = 0; t < 260000 && n < MAXT; t++){ const x = MAP3.X0 + Math.random()*(MAP3.X1 - MAP3.X0), z = MAP3.Z0 + Math.random()*(MAP3.Z1 - MAP3.Z0); if (fbm(x*6e-4 + 7, z*6e-4 - 5) < .45) continue; add(x, z); } }
   } else {
     for (let i = 0; i < MAXT*6 && n < MAXT; i++){ const x = MAP.X0 + Math.random()*(MAP.X1 - MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1 - MAP.Z0), h = baseH(x, z);
@@ -1487,13 +1522,41 @@ const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; };
   const mat = new THREE.MeshLambertMaterial({ vertexColors:true });
   const geos = [mkTree(false), mkTree(true)], ims = geos.map(g => new THREE.InstancedMesh(g, mat, n)), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(), cnt = [0, 0];
-  TREES.slot = new Int32Array(n); TREES.kind = new Uint8Array(n);
+  TREES.slot = new Int32Array(n + POOL); TREES.kind = new Uint8Array(n + POOL); TREES.imRef = []; TREES.free = []; for (let i = n + POOL - 1; i >= n; i--) TREES.free.push(i); TREES.geos = geos; TREES.mat = mat;
   for (let i = 0; i < n; i++){ const k = (TREES.y[i] > 250 || Math.random() < .45) ? 0 : 1, j = cnt[k]++; TREES.slot[i] = j; TREES.kind[i] = k;
     Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random()*6.28); M.compose(new THREE.Vector3(X[i], Y[i], Z[i]), Q, new THREE.Vector3(Hh[i]*.85, Hh[i], Hh[i]*.85)); ims[k].setMatrixAt(j, M);
     const v = .8 + Math.random()*.4; c.setRGB(v, v*(.95 + Math.random()*.1), v); ims[k].setColorAt(j, c); }
   ims.forEach((im, k) => { im.count = cnt[k]; im.frustumCulled = false; scene.add(im); });
   TREES.ims = ims; TREES.full = cnt.slice();
 }
+// forêts serrées autour de la caméra : des carrés de 300 m remplis d'arbres, créés quand on approche, retirés quand on s'éloigne
+const FTILE = { map:new Map(), S:300, R:1350 };
+function ftRand(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
+function ftBuild(i, j){
+  const S = FTILE.S, rnd = ftRand(i*73856093 ^ j*19349663), x0 = i*S, z0 = j*S, cx = x0 + S/2, cz = z0 + S/2;
+  if (!forestK(cx, cz) && !forestK(x0, z0) && !forestK(x0 + S, z0 + S) && !forestK(x0 + S, z0) && !forestK(x0, z0 + S)) return { ids:[], ims:[] };
+  const pts = [], tries = S*S/85;
+  for (let k = 0; k < tries; k++){ const x = x0 + rnd()*S, z = z0 + rnd()*S, fk = forestK(x, z); if (!fk || rnd() > fk) continue; const h = terrainH(x, z); if (h < 4 || h > 900) continue;
+    if (airportMask(x, z)[0] > .05 || urban(x, z) > .35) continue; pts.push([x, z, h, .8 + rnd()*.6, rnd() < .55 ? 1 : 0, rnd()*6.28, .8 + rnd()*.4]); }
+  const ims = [0, 1].map(k => new THREE.InstancedMesh(TREES.geos[k], TREES.mat, Math.max(1, pts.filter(p => p[4] === k).length))), cnt = [0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(), ids = [];
+  for (const [x, z, h, s, k, a, v] of pts){ const H = 15*s + rnd()*7, j2 = cnt[k]++; Q.setFromAxisAngle(_ftUp, a); M.compose(new THREE.Vector3(x, h - .5, z), Q, new THREE.Vector3(H*.95, H, H*.95)); ims[k].setMatrixAt(j2, M); c.setRGB(v*.9, v, v*.85); ims[k].setColorAt(j2, c);
+    const t = TREES.free.pop(); if (t === undefined) continue; TREES.x[t] = x; TREES.z[t] = z; TREES.y[t] = h - .5; TREES.h[t] = H; TREES.r[t] = 3.4*s; TREES.kind[t] = k; TREES.slot[t] = j2; TREES.imRef[t] = ims[k];
+    const gk = Math.floor(x/40) + ',' + Math.floor(z/40); let ar = TREES.grid.get(gk); if (!ar) TREES.grid.set(gk, ar = []); ar.push(t); ids.push(t); }
+  ims.forEach((im, k) => { im.count = cnt[k]; if (!cnt[k]) return; im.computeBoundingSphere(); scene.add(im); });
+  return { ids, ims };
+}
+const _ftUp = new THREE.Vector3(0, 1, 0);
+function ftFree(T){ for (const t of T.ids){ const gk = Math.floor(TREES.x[t]/40) + ',' + Math.floor(TREES.z[t]/40), ar = TREES.grid.get(gk); if (ar){ const q = ar.indexOf(t); if (q >= 0) ar.splice(q, 1); } TREES.imRef[t] = null; TREES.h[t] = 0; TREES.free.push(t); }
+  for (const im of T.ims){ scene.remove(im); im.dispose(); } }
+function forestStream(){
+  if (!TREES.geos || MAPID === 'la' || !camera) return; const c = camera.position, gnd = Math.max(terrainH(c.x, c.z), 0), S = FTILE.S, lvl = typeof QUAL !== 'undefined' ? QUAL.lvl : 2;
+  const R = c.y - gnd > 3500 ? 0 : FTILE.R*(lvl >= 2 ? 1 : lvl === 1 ? .8 : .6), ci = Math.floor(c.x/S), cj = Math.floor(c.z/S), n = Math.ceil(R/S);
+  for (const [k, T] of FTILE.map){ const [i, j] = k.split(',').map(Number); if (Math.hypot((i + .5)*S - c.x, (j + .5)*S - c.z) > R + S*1.5){ ftFree(T); FTILE.map.delete(k); } }
+  let built = 0; const want = [];
+  for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++){ const d = Math.hypot((i + .5)*S - c.x, (j + .5)*S - c.z); if (d > R) continue; const k = i + ',' + j; if (!FTILE.map.has(k)) want.push([d, i, j, k]); }
+  want.sort((a, b) => a[0] - b[0]); for (const [, i, j, k] of want){ if (built >= 2) break; FTILE.map.set(k, ftBuild(i, j)); built++; }
+}
+function forestReset(){ for (const T of FTILE.map.values()) ftFree(T); FTILE.map.clear(); }
 // arbre touché à la position (x, y, z) ? (rayon de la couronne + marge)
 function treeHit(x, y, z, pad){
   const gx = Math.floor(x/40), gz = Math.floor(z/40);
@@ -1503,7 +1566,7 @@ function treeHit(x, y, z, pad){
   return -1;
 }
 function fellTree(t){
-  const k = TREES.kind[t], im = TREES.ims[k], M = new THREE.Matrix4(); TREES.felled.push([t, TREES.h[t]]);
+  const k = TREES.kind[t], im = TREES.imRef[t] || TREES.ims[k], M = new THREE.Matrix4(); if (!TREES.imRef[t]) TREES.felled.push([t, TREES.h[t]]);
   const p = new THREE.Vector3(TREES.x[t], TREES.y[t] + TREES.h[t]*.6, TREES.z[t]);
   M.compose(new THREE.Vector3(TREES.x[t], TREES.y[t], TREES.z[t]), new THREE.Quaternion().setFromEuler(new THREE.Euler(1.45, Math.random()*6, 0)), new THREE.Vector3(TREES.h[t]*.85, TREES.h[t], TREES.h[t]*.85));
   im.setMatrixAt(TREES.slot[t], M); im.instanceMatrix.needsUpdate = true; TREES.h[t] = 0;   // l'arbre tombe
@@ -1719,6 +1782,7 @@ function startCfit(){
   apEngage(); AP.at = true; AP.hdg = 90; AP.alt = 2300; AP.spd = 200; AP.locked = true; apSync(); msg('Brouillard épais · pilote automatique engagé (HDG 090, ALT 2300)');
 }
 function resetFlight(){
+  if (typeof NB !== 'undefined' && (NB.walk || NB.cine) ) nubReset(); if (typeof NB !== 'undefined'){ NB.attack = null; for (const P of NB.pteras){ P.attack = false; P.hit = false; } }
   try { vjCleanup(); } catch(e){} clearVJ(); padThrLast = null; scrapeSet(0); crackleSet(0); scrapeT = 0; radioReset(); if (START && START.free) setTimeout(() => msg(`Départ libre : ${Math.round(START.y/.3048)} ft, cap ${String(Math.round(((-START.psi/D2R)%360+360)%360)).padStart(3,'0')}°`), 300); restoreTrees(); clearPeople(); cvrReset(); INC.done = { to:false, ld:false }; if (F && F.bodyPart) plane.remove(F.bodyPart); if (F && F.slide && F.slide.npc) scene.attach(F.slide.npc.obj); clearCrashFx(); stopAllSounds(); F = newState(); FDR.length = 0; fdrFrozen = null; fdrClock = 0; if (J) phFromStart(START); if (typeof apReset === 'function') apReset(); scenarioWeather(); if (START.scenario === 'cfit') setTimeout(startCfit, 50); setTimeout(startScenario, 60); if (npcReady) resetTraffic(); atcEmergency = null; $('bATC').classList.remove('emerg'); $('f2574').classList.remove('on'); $('f870').classList.remove('on'); $('f611').classList.remove('on'); $('f301').classList.remove('on'); $('fTam').classList.remove('on'); $('bFail').classList.remove('on'); $('crash').style.display='none'; $('endCvr').style.display='none'; for (const k in loops) stopLoop(k); calloutsDone.clear(); active.clear(); silenced.clear(); tcasLatch.clear(); cautionLatched = false; lastVoice = {}; voiceBusyUntil = 0; calloutQ.length = 0; airT = 0; toPhase = false; try { speechSynthesis.cancel(); } catch(e){} renderAlarms(new Set()); syncTQ(); $('hardover').classList.remove('on'); }
 function crash(why, opts={}){
   if (F.crashed) return; F.crashWall = Date.now(); scrapeSet(0); crackleSet(0); bbReset();
@@ -1736,7 +1800,8 @@ function crash(why, opts={}){
   peopleOnCrash(sv, opts);
   if (F.slide && F.slide.npc){ scene.attach(F.slide.npc.obj); F.slide.npc.obj.position.y = Math.max(F.slide.npc.obj.position.y, terrainH(F.pos.x,F.pos.z)); }
   $('crashWhy').innerHTML = `${esc(why)}<br><b style="color:${sv.surv/sv.total>.5?'#39e17a':sv.surv?'#ffb020':'#ff5a4f'}">Survivants : ${sv.surv} / ${sv.total}</b>`;
-  setTimeout(()=>{ if (F.crashed) $('crash').style.display='flex'; }, 3200);
+  $('crashNub').style.display = HM3 && polyDist(F.pos.x, F.pos.z, NUBLAR) < 600 ? '' : 'none';
+  setTimeout(()=>{ if (F.crashed && !NB.walk) $('crash').style.display='flex'; }, 3200);
   stopAllSounds(); F.eng.forEach(e=>{e.run=false; e.n1=0;});
   if (customSounds.evac && sv.surv > 0) [4500, 7000, 9500].forEach(t => setTimeout(() => { if (F.crashed) playCustom('evac', false); }, t));
   spawnCrash(terrainH(F.pos.x,F.pos.z) < 0 ? 'water' : 'ground', sv.f > 0.6 ? 'light' : sv.f > 0.25 ? 'medium' : 'heavy', opts);
@@ -4038,6 +4103,7 @@ function atcStep(n, dt){
   n.ft += dt; const f = n.fail, hd = -n.yaw/D2R;
   if (MP.groundStop && !n.gsT && !n.target && f !== 'decro' && f !== 'commandes' && !(RP.on && RP.n === n && !RP.ap)){ const c = nearestApCode(n.ax, n.az); if (c){ n.gsT = 90; atcNpcDirect(n, c, 2500); } }
   if (n.nubRoute) nubRouteStep(n);
+  else if (HM3 && polyDist(n.ax, n.az, NUBLAR) < 4000){ const a = Math.atan2(n.ax - NUBX.cx, -(n.az - NUBX.cz)); n.dest = null; n.target = null; n.tH = (a/D2R + 360) % 360; }   // personne ne survole Nublar, sauf le Brasilia
   if (n.auto && !n.dest && !n.target && !n.gsT && !f) atcAutoPlan(n);
   // vers où aller : cible à percuter, aéroport, ou cap donné
   if (n.target){ const T = atcFind(n.target); if (!T){ n.target = null; } else {
@@ -4913,7 +4979,7 @@ async function mpJoin(){
   NET.onAdd(`rooms/${MP.room}/radio`, (k, m) => { if (!MP.on || !m || !m.txt || m.u === NET.uid || m.t < MP.joinT - 2000) return;
     if (RADAR.on){ RADAR.log.push({ who: m.role === 'atc' ? m.n + ' (ATC)' : (m.cs || m.n), txt: m.txt }); renderRadarSide(); }
     if (m.role === 'atc') radioTx(`${m.n} (ATC)`, m.txt, '', 'atc', null, m.audio, true); else radioTx(`${m.cs || m.n}`, m.txt, '', 'traffic', null, m.audio, true); }, 5);
-  NET.on(`rooms/${MP.room}/ctl/gs`, groundStopRecv); NET.on(`rooms/${MP.room}/ctl/wx`, wxRecv); NET.on(`rooms/${MP.room}/ctl/wxg`, wxgRecv); NET.on(`rooms/${MP.room}/npc`, shareRecv); NET.onAdd(`rooms/${MP.room}/clr`, clrRecv, 3);
+  NET.on(`rooms/${MP.room}/ctl/gs`, groundStopRecv); NET.on(`rooms/${MP.room}/ctl/wx`, wxRecv); NET.on(`rooms/${MP.room}/ctl/wxg`, wxgRecv); NET.on(`rooms/${MP.room}/ctl/prot`, nubProtRecv); NET.on(`rooms/${MP.room}/ctl/msl/${NET.uid}`, mslRecv); NET.on(`rooms/${MP.room}/npc`, shareRecv); NET.onAdd(`rooms/${MP.room}/clr`, clrRecv, 3);
   msg(`🌍 Tu es en ligne dans le salon « ${MP.room} » (${NET.kind === 'firebase' ? 'Firebase' : 'mode local, même navigateur'})`); $('bMP').classList.add('hot'); renderMP();
 }
 function mpLeave(){ if (!MP.on) return; NET.remove(`rooms/${MP.room}/p/${NET.uid}`); MP.on = false; for (const [, r] of MP.remote){ scene.remove(r.obj); } MP.remote.clear(); $('bMP').classList.remove('hot'); renderMP(); msg('Multijoueur : déconnecté'); }
@@ -5005,7 +5071,7 @@ function radarMapImg(){
   g.putImageData(im, 0, 0); RADAR.img = { cv, S }; return RADAR.img;
 }
 function radarOpen(){
-  RADAR.on = true; $('radar').classList.add('on'); radarMapImg(); RADAR.cx = F.pos.x; RADAR.cz = F.pos.z;
+  RADAR.on = true; $('radar').classList.add('on'); radarMapImg(); rdLayersRender(); RADAR.cx = F.pos.x; RADAR.cz = F.pos.z;
   if (MP.on) mpSend(true); renderRadarSide(); msg('🎧 Tu es contrôleur : clique sur un avion pour lui donner un cap, une altitude, une vitesse ou une destination.');
 }
 $('twPrev').onclick = () => towerNext(-1); $('twNext').onclick = () => towerNext(1); $('twBack').onclick = () => towerClose(true);
@@ -5023,16 +5089,17 @@ const hdgOfQ = q => ((Math.round(-new THREE.Euler().setFromQuaternion(q, 'YXZ').
 function drawRadar(){
   if (!RADAR.on) return; $('rdZl').textContent = '×' + (RADAR.zoom < 10 ? RADAR.zoom.toFixed(1) : Math.round(RADAR.zoom)); const cv = $('radarCv'), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
   const g = cv.getContext('2d'), M = radarMapImg(), px = Math.min(W, H)/34000*RADAR.zoom, sx = x => W/2 + (x - RADAR.cx)*px, sz = z => H/2 + (z - RADAR.cz)*px;
-  g.fillStyle = 'rgb(6,16,25)'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgb(3,12,38)'; g.fillRect(0, 0, W, H);
+  { const I = radarFullImg(); g.drawImage(I.cv, sx(I.X0), sz(I.Z0), (I.X1 - I.X0)*px, (I.Z1 - I.Z0)*px); }
   g.save(); g.setLineDash([8, 8]); g.lineWidth = 1.2; g.font = 'bold 11px system-ui'; g.textAlign = 'center';
-  for (const [kt, col] of [[200, 'rgba(255,211,106,.35)'], [400, 'rgba(255,150,80,.4)'], [520, 'rgba(255,80,80,.55)']]){ const r = 18000 + kt/520*62000; g.strokeStyle = col; g.beginPath(); g.arc(sx(0), sz(0), r*px, 0, Math.PI*2); g.stroke(); g.fillStyle = col; g.fillText(`≥ ${kt} kt`, sx(0), sz(-r) + 14); }
+  for (const [kt, col] of []){ const r = 18000 + kt/520*62000; g.strokeStyle = col; g.beginPath(); g.arc(sx(0), sz(0), r*px, 0, Math.PI*2); g.stroke(); g.fillStyle = col; g.fillText(`≥ ${kt} kt`, sx(0), sz(-r) + 14); }
   g.restore();
-  if (HM3){ if (!RADAR.isle3){ const c = document.createElement('canvas'); c.width = MAP3.NC; c.height = MAP3.NR; const x = c.getContext('2d'), im = x.createImageData(c.width, c.height);
+  if (false){ if (!RADAR.isle3){ const c = document.createElement('canvas'); c.width = MAP3.NC; c.height = MAP3.NR; const x = c.getContext('2d'), im = x.createImageData(c.width, c.height);
       for (let i = 0; i < MAP3.NC*MAP3.NR; i++){ const h = HM3[i]/4, o = i*4; if (h > 0){ const k = Math.min(1, h/1600); im.data[o] = 70 + 120*k; im.data[o+1] = 95 + 80*k; im.data[o+2] = 60 + 90*k; im.data[o+3] = 255; } } x.putImageData(im, 0, 0); RADAR.isle3 = c; }
     const kk = Math.min(W, H)/34000*RADAR.zoom; g.globalAlpha = .75; g.drawImage(RADAR.isle3, W/2 + (MAP3.X0 - RADAR.cx)*kk, H/2 + (MAP3.Z0 - RADAR.cz)*kk, (MAP3.X1 - MAP3.X0)*kk, (MAP3.Z1 - MAP3.Z0)*kk); g.globalAlpha = 1; }
   if (HM2){ if (!RADAR.isle2){ const c = document.createElement('canvas'); c.width = MAP2.NC; c.height = MAP2.NR; const x = c.getContext('2d'), im = x.createImageData(c.width, c.height);
-      for (let i = 0; i < MAP2.NC*MAP2.NR; i++){ const h = HM2[i]/4, o = i*4; if (h > 0){ const k = Math.min(1, h/1600); im.data[o] = 70 + 120*k; im.data[o+1] = 95 + 80*k; im.data[o+2] = 60 + 90*k; im.data[o+3] = 255; } } x.putImageData(im, 0, 0); RADAR.isle2 = c; }
-    g.globalAlpha = .75; g.drawImage(RADAR.isle2, W/2 + (MAP2.X0 - RADAR.cx)*Math.min(W, H)/34000*RADAR.zoom, H/2 + (MAP2.Z0 - RADAR.cz)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.X1 - MAP2.X0)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.Z1 - MAP2.Z0)*Math.min(W, H)/34000*RADAR.zoom); g.globalAlpha = 1; } g.globalAlpha = .75; g.imageSmoothingEnabled = true; g.drawImage(M.cv, sx(-M.S/2), sz(-M.S/2), M.S*px, M.S*px); g.globalAlpha = 1;
+      for (let i = 0; i < MAP2.NC*MAP2.NR; i++){ const h = HM2[i]/4, o = i*4; if (h > 0){ const k = Math.min(1, h/1600); im.data[o] = 10 + 22*k; im.data[o+1] = 14 + 26*k; im.data[o+2] = 26 + 40*k; im.data[o+3] = 255; } } x.putImageData(im, 0, 0); RADAR.isle2 = c; }
+    g.globalAlpha = .75; g.drawImage(RADAR.isle2, W/2 + (MAP2.X0 - RADAR.cx)*Math.min(W, H)/34000*RADAR.zoom, H/2 + (MAP2.Z0 - RADAR.cz)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.X1 - MAP2.X0)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.Z1 - MAP2.Z0)*Math.min(W, H)/34000*RADAR.zoom); g.globalAlpha = 1; }
   radarWx(g, sx, sz, px, W, H);
   // cercles de distance (5 NM) autour de l'aéroport le plus proche du centre
   const [ap] = nearestAirport(RADAR.cx, RADAR.cz); const ar = RUNWAYS.find(r => r.ap === ap);
@@ -5042,7 +5109,7 @@ function drawRadar(){
   g.lineWidth = 1;
   const now = performance.now();
   const TT = radarTargets(); RADAR.many = TT.length;
-  for (const t of TT){ const X = sx(t.x), Z = sz(t.z), sel = RADAR.sel === t.id, col = t.crashed || t.em ? '#ff3b30' : t.human ? '#7fe3d6' : '#ffd36a';
+  for (const t of TT){ const X = sx(t.x), Z = sz(t.z), sel = RADAR.sel === t.id, col = t.crashed ? '#ff3b30' : RADAR.mark && RADAR.mark.has(t.id) ? '#ff9f40' : '#8ff5c8';
     if (t.crashed){ const bl = .55 + .45*Math.abs(Math.sin(performance.now()/300)); g.globalAlpha = bl; g.fillStyle = 'rgba(255,40,30,.25)'; g.beginPath(); g.arc(X, Z, 12, 0, Math.PI*2); g.fill();
       g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X - 6, Z - 6); g.lineTo(X + 6, Z + 6); g.moveTo(X + 6, Z - 6); g.lineTo(X - 6, Z + 6); g.stroke(); g.lineWidth = 1; g.globalAlpha = 1;
       g.fillStyle = col; g.font = 'bold 11px ui-monospace,monospace'; g.fillText(t.call, X + 14, Z - 4); g.fillText('CRASH', X + 14, Z + 9); t.sx = X; t.sz = Z; RADAR.lastT = RADAR.lastT || {}; RADAR.lastT[t.id] = t; continue; }
@@ -5050,27 +5117,95 @@ function drawRadar(){
     g.fillStyle = col; g.fillRect(X - 3, Z - 3, 6, 6); if (sel){ g.strokeRect(X - 8, Z - 8, 16, 16); }
     g.font = (sel ? 'bold ' : '') + '11px ui-monospace,monospace'; if (sel || t.human || t.em || RADAR.many < 26 || RADAR.zoom >= 3) { g.fillText(t.call, X + 9, Z - 4); g.fillText(t.gnd ? t.gnd.slice(2) : `${String(Math.round(t.alt/100)).padStart(3, '0')} ${t.kt}`, X + 9, Z + 9); }
     t.sx = X; t.sz = Z; RADAR.lastT = RADAR.lastT || {}; RADAR.lastT[t.id] = t; }
+  radarSweep(g, W, H);
 }
 function radarWx(g, sx, sz, px, W, H){
-  if (RADAR.wxC !== false){ const cov = CLD.mat ? CLD.mat.uniforms.uCover.value : WXG.cover; g.fillStyle = 'rgba(200,210,225,.13)';
+  const LY = RADAR.lay;
+  if (LY.temp) radarTemp(g, sx, sz, px, W, H);
+  if (LY.nuage){ const cov = CLD.mat ? CLD.mat.uniforms.uCover.value : WXG.cover; g.fillStyle = 'rgba(210,220,235,.2)';
     for (const k of CLD.cl){ if (k.cov > cov) continue; const X = sx(k.x), Z = sz(k.z); if (X < -200 || Z < -200 || X > W + 200 || Z > H + 200) continue; g.beginPath(); g.ellipse(X, Z, k.r*px*.85, k.r*px*.6, 0, 0, 6.283); g.fill(); } }
+  if (LY.vent) radarWind(g, W, H);
   for (const st of WXG.storms){ const [x, z] = stormPos(st), X = sx(x), Z = sz(z), R = st.r*px;
     const gr = g.createRadialGradient(X, Z, 0, X, Z, R); gr.addColorStop(0, 'rgba(255,40,60,.55)'); gr.addColorStop(.35, 'rgba(255,170,0,.4)'); gr.addColorStop(.7, 'rgba(60,200,80,.28)'); gr.addColorStop(1, 'rgba(60,200,80,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(X, Z, R, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(255,120,120,.8)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X, Z); g.lineTo(X + st.vx*600*px, Z + st.vz*600*px); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#ffd0d0'; g.font = 'bold 12px system-ui'; g.textAlign = 'center'; g.fillText('⛈', X, Z + 4); }
 }
+
+// ---- nouvel écran ATC : carte sombre (mer bleu foncé, terre noire bleutée), balayage radar, calques météo ----
+RADAR.lay = Object.assign({ vent:true, nuage:true, temp:false }, (() => { try { return JSON.parse(localStorage.getItem('sl3d_lay') || '{}'); } catch(e){ return {}; } })()); RADAR.mark = new Set();
+function radarFullImg(){
+  if (RADAR.full) return RADAR.full; const B = typeof SM !== 'undefined' ? SM : MAP, NW = 700, NH = Math.round(NW*(B.Z1 - B.Z0)/(B.X1 - B.X0)), A = new Float32Array(NW*NH);
+  for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) A[j*NW + i] = baseH(B.X0 + (i + .5)/NW*(B.X1 - B.X0), B.Z0 + (j + .5)/NH*(B.Z1 - B.Z0));
+  const cv = document.createElement('canvas'); cv.width = NW; cv.height = NH; const x = cv.getContext('2d'), im = x.createImageData(NW, NH);
+  for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++){ const h = A[j*NW + i], o = (j*NW + i)*4; if (h <= 0){ const t = clamp(-h/30, 0, 1); im.data.set([4 + 6*(1 - t), 16 + 14*(1 - t), 46 + 16*(1 - t), 255], o); continue; }
+    const coast = A[j*NW + Math.min(NW - 1, i + 1)] <= 0 || A[j*NW + Math.max(0, i - 1)] <= 0 || A[Math.min(NH - 1, j + 1)*NW + i] <= 0 || A[Math.max(0, j - 1)*NW + i] <= 0;
+    const hx = A[j*NW + Math.min(NW - 1, i + 1)] - A[j*NW + Math.max(0, i - 1)], sh = clamp(1 - hx*.006, .6, 1.5), k = Math.min(1, h/1500);
+    im.data.set(coast ? [60, 110, 150, 255] : [(8 + 16*k)*sh, (11 + 18*k)*sh, (20 + 30*k)*sh, 255], o); }
+  x.putImageData(im, 0, 0); RADAR.full = { cv, X0: B.X0, X1: B.X1, Z0: B.Z0, Z1: B.Z1 }; return RADAR.full;
+}
+function radarSweep(g, W, H){
+  const a = (performance.now()/4000)*Math.PI*2 % (Math.PI*2), cx = W/2, cy = H/2, R = Math.hypot(W, H);
+  if (g.createConicGradient){ const gr = g.createConicGradient(a - Math.PI*.5, cx, cy); gr.addColorStop(0, 'rgba(90,255,170,0)'); gr.addColorStop(.86, 'rgba(90,255,170,0)'); gr.addColorStop(.995, 'rgba(90,255,170,.16)'); gr.addColorStop(1, 'rgba(90,255,170,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  g.strokeStyle = 'rgba(120,255,190,.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a - Math.PI*.5)*R, cy + Math.sin(a - Math.PI*.5)*R); g.stroke(); g.lineWidth = 1;
+  g.strokeStyle = 'rgba(90,255,170,.12)'; for (let r = 1; r <= 5; r++){ g.beginPath(); g.arc(cx, cy, Math.min(W, H)*.11*r, 0, 6.283); g.stroke(); }
+}
+function radarWind(g, W, H){
+  const d = WX.dir*D2R, k = WX.kt, ux = -Math.sin(d), uy = Math.cos(d); if (!k) { g.fillStyle = 'rgba(160,220,255,.6)'; g.font = '11px system-ui'; g.textAlign = 'left'; g.fillText('Vent calme', 10, H - 10); return; }
+  const t = performance.now()/1000; g.strokeStyle = 'rgba(160,220,255,.5)'; g.fillStyle = 'rgba(160,220,255,.7)'; g.lineWidth = 1.4;
+  for (let y = 60; y < H; y += 110) for (let x = 60; x < W; x += 110){ const o = ((t*k*.6) % 30) - 15, X = x + ux*o, Y = y + uy*o, L = 10 + k*.6;
+    g.beginPath(); g.moveTo(X - ux*L, Y - uy*L); g.lineTo(X + ux*L, Y + uy*L); g.stroke(); g.beginPath(); g.moveTo(X + ux*L, Y + uy*L); g.lineTo(X + ux*L - ux*7 - uy*5, Y + uy*L - uy*7 + ux*5); g.lineTo(X + ux*L - ux*7 + uy*5, Y + uy*L - uy*7 - ux*5); g.fill(); }
+  g.font = 'bold 12px system-ui'; g.textAlign = 'left'; g.fillText(`Vent ${String(WX.dir).padStart(3, '0')}° · ${k} kt${WX.gust ? ' rafales' : ''}`, 10, H - 10); g.lineWidth = 1;
+}
+function radarTemp(g, sx, sz, px, W, H){
+  const st = 46; for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st){ const wx = RADAR.cx + (x + st/2 - W/2)/px, wz = RADAR.cz + (y + st/2 - H/2)/px, h = Math.max(0, terrainH(wx, wz)), T = tempAt(h/.3048), k = clamp((T + 10)/45, 0, 1);
+    g.fillStyle = `rgba(${Math.round(255*k)},${Math.round(90 + 60*(1 - Math.abs(k - .5)*2))},${Math.round(255*(1 - k))},.22)`; g.fillRect(x, y, st, st);
+    if ((x/st) % 3 === 1 && (y/st) % 3 === 1){ g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '10px system-ui'; g.textAlign = 'center'; g.fillText(Math.round(T) + '°', x + st/2, y + st/2 + 3); } }
+}
+function rdLayersRender(){
+  const L = RADAR.lay; $('rdLayers').innerHTML = `<b>🌦 Météo sur la carte</b><div class="ly"><button data-ly="vent" class="${L.vent ? 'on' : ''}">🧭 Vent</button><button data-ly="nuage" class="${L.nuage ? 'on' : ''}">☁ Nuages</button><button data-ly="temp" class="${L.temp ? 'on' : ''}">🌡 Temp.</button></div>
+    <div class="wxs">Vent ${String(WX.dir).padStart(3, '0')}° ${WX.kt} kt · ☁ ${Math.round(WXG.cover*100)} % · ${Math.round(tempAt(0))} °C au sol · ⛈ ${WXG.storms.length}</div>`;
+  $('rdLayers').querySelectorAll('[data-ly]').forEach(b => b.onclick = () => { L[b.dataset.ly] = !L[b.dataset.ly]; try { localStorage.setItem('sl3d_lay', JSON.stringify(L)); } catch(e){} rdLayersRender(); });
+}
+// missiles du contrôleur : sur un avion ou sur tous les avions cochés
+function atcMissile(id){
+  const T = (RADAR.lastT || {})[id]; if (!T || T.crashed) return false; const a = Math.random()*6.283, from = new THREE.Vector3(T.x + Math.cos(a)*6000, 0, T.z + Math.sin(a)*6000); from.y = Math.max(terrainH(from.x, from.z), 0) + 5;
+  if (id === 'me'){ launchMissile('me', from); return true; }
+  if (id[0] === 'n'){ const n = NPCS.find(x => 'n' + x.call === id); if (n){ launchMissile(n, from); return true; } }
+  if (id[0] === 'p' && MP.on){ NET.set(`rooms/${MP.room}/ctl/msl/${id.slice(1)}`, { t: Date.now(), by: MP.name || 'ATC' }); launchMissile({ obj: (MP.remote.get(id.slice(1)) || {}).obj }, from); return true; }
+  return false;
+}
+function atcMissileMany(){ let k = 0; for (const id of RADAR.mark) if (atcMissile(id)) k++; RADAR.mark.clear(); msg(`🚀 ${k} missile(s) tiré(s)`); atcSend(RADIO.lang === 'fr' ? 'Défense aérienne : tir de missiles en cours.' : 'Air defense: missiles launched.'); renderRadarSide(); }
+function mslRecv(v){ if (!v || !v.t || v.t === MP.mslT) return; const first = MP.mslT === undefined; MP.mslT = v.t; if (first && Date.now() - v.t > 20000) return; if (!F || F.crashed) return;
+  const a = Math.random()*6.283, from = new THREE.Vector3(F.pos.x + Math.cos(a)*6000, 0, F.pos.z + Math.sin(a)*6000); from.y = Math.max(terrainH(from.x, from.z), 0) + 5; launchMissile('me', from); msg(`🚀 Le contrôleur (${v.by}) a tiré un missile sur toi !`); }
+// la carte du jeu pour les joueurs (touche M)
+function gameMapDraw(){
+  if (!$('gmap').classList.contains('on')) return; if (!mapImg) drawStartMap(); const c = $('gmapC'), g = c.getContext('2d'), W = c.width, H = c.height;
+  g.drawImage(mapImg, 0, 0, W, H); const P = (x, z) => mapToPx(x, z, W, H);
+  for (const ap of AIRPORTS){ if (ap.forbidden) continue; const [cx, cz] = apCenter(ap), [x, y] = P(cx, cz); g.fillStyle = ap.size === 'big' ? '#ffb020' : '#7fd4ff'; g.beginPath(); g.arc(x, y, ap.size === 'big' ? 7 : 5, 0, 7); g.fill(); g.font = 'bold 12px Arial'; g.textAlign = 'left'; g.lineWidth = 3; g.strokeStyle = '#061016'; g.strokeText(ap.code, x + 9, y - 6); g.fillStyle = '#fff'; g.fillText(ap.code, x + 9, y - 6); }
+  for (const st of WXG.storms){ const [x, z] = stormPos(st), [X, Y] = P(x, z), r = st.r/(SM.X1 - SM.X0)*W; g.fillStyle = 'rgba(255,60,60,.3)'; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillText('⛈', X - 6, Y + 4); }
+  if (AP.route && AP.route.length){ g.strokeStyle = '#ff4fd8'; g.setLineDash([8, 6]); g.lineWidth = 2.5; g.beginPath(); const [a, b] = P(F.pos.x, F.pos.z); g.moveTo(a, b); for (const w of AP.route){ const [x, y] = P(w.x, w.z); g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+  for (const [uid, st] of Object.entries(MP.list || {})){ if (!st || (NET && uid === NET.uid) || st.role === 'atc' || Date.now() - (st.t || 0) > 30000) continue; const [x, y] = P(st.x, st.z); g.fillStyle = st.c ? '#ff3b30' : '#7fe3d6'; g.fillRect(x - 4, y - 4, 8, 8); g.font = '11px Arial'; g.fillStyle = '#fff'; g.fillText(st.cs || st.n || '', x + 7, y + 4); }
+  if (F){ const [x, y] = P(F.pos.x, F.pos.z), h = hdgNow()*D2R; g.save(); g.translate(x, y); g.rotate(h); g.fillStyle = '#ffd36a'; g.strokeStyle = '#061016'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -14); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+    g.font = 'bold 13px Arial'; g.fillStyle = '#ffd36a'; g.fillText(`${CALLSIGN} · ${Math.round(altNow())} ft · ${Math.round(F.ias)} kt`, x + 14, y + 4); }
+}
+$('bGmap').onclick = () => { $('gmap').classList.toggle('on'); gameMapDraw(); }; $('gmapX').onclick = () => $('gmap').classList.remove('on');
+addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && !NB.walk && !RADAR.on){ $('gmap').classList.toggle('on'); gameMapDraw(); } });
+setInterval(() => { gameMapDraw(); if (RADAR.on) rdLayersRender(); }, 1000);
+
 function rdToolsSync(){
   const b = $('rdTools'); if (!b) return;
   if (!RADAR.tb){ RADAR.tb = true; b.querySelectorAll('button').forEach(x => x.onkeydown = e => e.stopPropagation());
     $('rtMass').onclick = () => atcMass(50); $('rtCap').onclick = () => atcAllTo('CAP'); $('rtGs').onclick = () => groundStopSet(!MP.groundStop);
     $('rtAuto').onclick = () => { let k = 0; for (const n of atcList()){ n.auto = true; k++; if (n.mode === 'atc' && !n.target) { n.dest = null; } } msg(`🔁 ${k} avion(s) en vol autonome`); };
     $('rtInc').onclick = () => { RADAR.incAuto = !RADAR.incAuto; rdToolsSync(); msg(RADAR.incAuto ? '🚧 Incursions automatiques : des avions vont parfois s’avancer sur la piste pendant les atterrissages' : 'Incursions automatiques coupées'); };
+    $('rtMsl').onclick = () => { if (!RADAR.mark.size) return msg('Coche d’abord des avions dans la liste (case à droite)'); if (confirm(`Tirer un missile sur ${RADAR.mark.size} avion(s) ?`)) atcMissileMany(); };
     $('rtWreck').onclick = () => wreckRemove(null); $('rtDel').onclick = () => { if (confirm('Retirer tous les avions que tu as créés ?')) atcDelAll(); };
     const f = $('rdFind'); }
   const L = atcList(); $('rtN').textContent = `✈ ${L.length}/${ATC_MAX} · ${L.filter(n => n.mode === 'atc').length} en vol · ${L.filter(n => n.mode === 'gate').length} aux portes`;
   $('rtGs').style.display = IS_ADMIN ? '' : 'none'; $('rtGs').textContent = MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer au sol (tous posés en 1 min 30)'; $('rtGs').classList.toggle('hot', !!MP.groundStop);
   $('rtInc').textContent = '🚧 Incursions auto : ' + (RADAR.incAuto ? 'oui' : 'non'); $('rtInc').classList.toggle('hot', !!RADAR.incAuto);
-  $('rtMass').disabled = L.length >= ATC_MAX;
+  $('rtMass').disabled = L.length >= ATC_MAX; $('rtMsl').textContent = `🚀 Tirer sur les avions cochés (${RADAR.mark.size})`;
   const fi = $('rdFind'); if (fi && !fi.bound){ fi.bound = true; fi.onkeydown = e => e.stopPropagation(); fi.oninput = () => renderRadarSide(); }
 }
 function renderRadarSide(){
@@ -5088,12 +5223,13 @@ function renderRadarSide(){
   $('rdLTop').innerHTML = `<div class="rdH">🎧 CONTRÔLEUR · ${esc(MP.name || 'ATC')} · ${MP.on ? 'en ligne (' + Object.keys(MP.list || {}).length + ')' : 'hors ligne'}</div>
     <div class="rdLH">✈ Avions (${nT.length}) <span>${nT.filter(t => t.human).length} joueur(s) · ${nT.filter(t => t.crashed).length} crash</span></div>
 `;
-  $('rdRows').innerHTML = `<div class="rdL2">${shown.slice(0, 150).map(t => `<div class="rdT ${t.id === RADAR.sel ? 'on' : ''}" data-id="${esc(t.id)}"><b style="color:${t.crashed || t.em ? '#ff3b30' : t.human ? '#7fe3d6' : '#ffd36a'}">${esc(t.call)}</b><span class="rdTy">${t.human ? '👤 ' + esc(t.who || '') : '🤖'} ${esc(t.ty || '')}</span>${t.crashed ? '<div class="rdTs" style="color:#ff3b30">💥 CRASH</div>' : `<div class="rdTs">${t.gnd ? `<span style="color:#ffd36a">${t.gnd}</span>` : `<span>FL${String(Math.round(t.alt/100)).padStart(3, '0')}</span>`}<span>${t.kt} kt</span><span>${String(t.hdg).padStart(3, '0')}°</span>${t.em ? '<span style="color:#ff3b30">MAYDAY</span>' : ''}</div>`}</div>`).join('') || '<i style="opacity:.6">Aucun avion.</i>'}</div>
+  $('rdRows').innerHTML = `<div class="rdL2">${shown.slice(0, 150).map(t => `<div class="rdT ${t.id === RADAR.sel ? 'on' : ''}" data-id="${esc(t.id)}">${t.crashed ? '' : `<input type="checkbox" data-mk="${esc(t.id)}" title="Cocher pour un tir de missile groupé" ${RADAR.mark.has(t.id) ? 'checked' : ''} style="float:right;margin:0;padding:0;width:16px;height:16px">`}<b style="color:${t.crashed ? '#ff3b30' : '#8ff5c8'}">${esc(t.call)}</b><span class="rdTy">${t.human ? '👤 ' + esc(t.who || '') : '🤖'} ${esc(t.ty || '')}</span>${t.crashed ? '<div class="rdTs" style="color:#ff3b30">💥 CRASH</div>' : `<div class="rdTs">${t.gnd ? `<span style="color:#ffd36a">${t.gnd}</span>` : `<span>FL${String(Math.round(t.alt/100)).padStart(3, '0')}</span>`}<span>${t.kt} kt</span><span>${String(t.hdg).padStart(3, '0')}°</span>${t.em ? '<span style="color:#ff3b30">MAYDAY</span>' : ''}</div>`}</div>`).join('') || '<i style="opacity:.6">Aucun avion.</i>'}</div>
     ${shown.length > 150 ? `<div style="opacity:.6;font-size:11px">… et ${shown.length - 150} autres (cherche un indicatif)</div>` : ''}
     ${AI_ON ? `<label style="font-size:11px;display:block;margin:6px 0"><input type="checkbox" id="rdNpc" ${RADAR.hideNpc ? '' : 'checked'}> montrer le trafic de l’ordinateur</label>` : ''}`;
   const selInfo = sel ? `<div class="rdSel"><b style="font-size:16px;color:${sel.crashed || sel.em ? '#ff3b30' : '#7fe3d6'}">${esc(sel.call)}</b> <span style="opacity:.75">${sel.human ? '👤 ' + esc(sel.who || '') : '🤖 ordinateur'} · ${esc(sel.ty || '')}</span>${sel.crashed ? '<div style="color:#ff3b30;font-weight:900">💥 CRASHÉ</div>' : `<div class="rdTs" style="font-size:13px"><span>${sel.alt} ft</span><span>${sel.kt} kt</span><span>cap ${String(sel.hdg).padStart(3, '0')}°</span></div>`}</div>` : '<div style="opacity:.65;margin:6px 0">Choisis un avion dans la liste à droite ou clique dessus sur la carte.</div>';
   $('radarSide').innerHTML = `<div class="rdCard"><div class="rdCH">🎙 Radio</div>${selInfo}
     ${sel && !sel.crashed ? `<button id="rdTower" style="width:100%;margin-top:6px;background:#2b4b5a;color:#dff">🗼 Voir ${esc(sel.call)} depuis la tour</button>` : ''}
+    ${sel && !sel.crashed ? `<div style="display:flex;gap:4px;margin-top:6px"><button id="rdMsl" style="flex:1;background:#7a1f1f;color:#fff">🚀 Missile sur ${esc(sel.call)}</button>${sel.human ? `<button id="rdProt" style="flex:1;background:${(sel.id === 'me' ? NB.prot : (RADAR.prot || {})[sel.uid]) ? '#1f6a3a' : '#3a2a0b'};color:#fff">${(sel.id === 'me' ? NB.prot : (RADAR.prot || {})[sel.uid]) ? '🛡 Protégé (Nublar)' : '⚠ Non protégé (Nublar)'}</button>` : ''}</div>` : ''}
     <div class="rdQ">${Q.map((q, i) => `<button data-q="${i}">${esc(q[0])}</button>`).join('')}</div>
     <div style="display:flex;gap:4px;margin-top:6px"><input id="rdIn" placeholder="${sel ? esc(cs) + ', …' : 'Message à tous'}" style="flex:1;min-width:0"><button id="rdSend">➤</button></div>
     <button id="rdPtt" class="rdPtt">🎙 Maintenir pour parler (ta voix)</button>
@@ -5129,12 +5265,15 @@ function renderRadarSide(){
     ${IS_ADMIN ? `<button id="rdGs\" style="width:100%;margin-top:6px;${MP.groundStop ? 'background:#c62828' : ''}">${MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer tout le monde au sol (ground stop)'}</button>` : ''}</div>
     <div class="rdCard"><div class="rdCH">📻 Journal radio</div>
     <div class="rdLog" style="max-height:none">${RADAR.log.slice(-12).reverse().map(m => `<div><b>${esc(m.who)}</b> ${esc(m.txt)}</div>`).join('')}</div>`;
+  $('radarList').querySelectorAll('[data-mk]').forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = () => { if (c.checked) RADAR.mark.add(c.dataset.mk); else RADAR.mark.delete(c.dataset.mk); rdToolsSync(); }; });
   $('radarList').querySelectorAll('.rdT').forEach(el => el.onclick = () => { RADAR.sel = el.dataset.id; const t = radarTargets().find(t => t.id === RADAR.sel); if (t){ RADAR.cx = t.x; RADAR.cz = t.z; } renderRadarSide(); });
   $('radarSide').querySelectorAll('[data-q]').forEach(b => b.onclick = () => atcSend(Q[+b.dataset.q][1]));
   const rn = $('rdNpc'); if (rn) rn.onchange = e => { RADAR.hideNpc = !e.target.checked; renderRadarSide(); };
   const cg = $('rdClrGo'); if (cg) cg.onclick = () => clrSend(sel);
   const gb = $('rdGs'); if (gb) gb.onclick = () => groundStopSet(!MP.groundStop);
   const tw = $('rdTower'); if (tw) tw.onclick = () => towerOpen(sel.id);
+  const ms = $('rdMsl'); if (ms) ms.onclick = () => { if (confirm(`Tirer un missile sur ${sel.call} ?`)){ atcMissile(sel.id) ? msg('🚀 Missile tiré sur ' + sel.call) : msg('Tir impossible sur cet avion'); } };
+  const pr = $('rdProt'); if (pr) pr.onclick = () => { const on = !(sel.id === 'me' ? NB.prot : (RADAR.prot || {})[sel.uid]); nubProtSet(sel.id === 'me' ? 'me' : sel.uid, on); renderRadarSide(); };
   const pv = $('pVGo'); if (pv) pv.onclick = () => { const v = clamp(+$('pV').value, 0, 4500); if (!v) return; if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, spd2: v, by: MP.name || 'ATC', t: Date.now() }); msg(`⚡ ${sel.call} mis à ${v} kt`); };
   $('wGo').onclick = () => { const o = { dir: (+$('wD').value || 0) % 360, kt: +$('wK').value || 0, rain: +$('wR').value || 0, gust: $('wG').checked }; wxSend(o); Object.assign(WX, o); wxSet(); };
   if ($('wCov')){ const cv = $('wCov'), tp = $('wTmp'); [cv, tp].forEach(x => x.onkeydown = e => e.stopPropagation());
@@ -5257,7 +5396,7 @@ function forceSpeed(kt){ if (!S || F.crashed) return; if (F.onGround) return msg
   if (typeof AP !== 'undefined'){ AP.spd = kt; apSync(); } }   // vitesse dans l'axe du nez, par rapport à l'air
 // plus on s'éloigne de l'île principale, plus il faut de vitesse (520 kt minimum pour rejoindre l'île secrète)
 const ZONE = { t:0 };
-function zoneReq(x, z){ if (HM2 && Math.hypot(x - 2000, z - 90000) < 15000) return 0; if (HM3 && x < -9000 && z > 6000 && x > MAP3.X0 - 15000 && z < MAP3.Z1 + 15000) return 0; return clamp((Math.hypot(x, z) - 18000)/62000, 0, 1.6)*520; }
+function zoneReq(x, z){ return 0; if (HM2 && Math.hypot(x - 2000, z - 90000) < 15000) return 0; if (HM3 && x < -9000 && z > 6000 && x > MAP3.X0 - 15000 && z < MAP3.Z1 + 15000) return 0; return clamp((Math.hypot(x, z) - 18000)/62000, 0, 1.6)*520; }
 // ---- archipel : île interdite (missile), Isla Nublar (espace réglementé), le Brasilia qui en fait le tour ----
 function inPoly2(x, z, P){ let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi)*(z - zi)/(zj - zi) + xi) c = !c; } return c; }
 function polyDist(x, z, P){ if (inPoly2(x, z, P)) return 0; let d = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) d = Math.min(d, segDist(x, z, P[j], P[i])[0]); return d; }
@@ -5938,6 +6077,196 @@ function logRender(){
   $('logT').innerHTML = '<tr><th>Date</th><th>Avion</th><th>Départ</th><th>Arrivée</th><th>Temps de vol</th><th>Alt. max</th><th>Fin</th></tr>' + (L.length ? L.map(e => `<tr><td>${new Date(e.d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' })}</td><td>${esc(e.avion)}</td><td>${esc(e.de)}</td><td>${esc(e.a || '—')}</td><td>${hm(e.air)}</td><td>${(e.alt || 0).toLocaleString('fr-FR')} ft</td><td style="color:${e.fin === 'Crash' ? '#ff5a4f' : e.fin === 'Atterri' ? '#39e17a' : '#cfd8dc'}">${e.fin}</td></tr>`).join('') : '<tr><td colspan="7" style="color:var(--dim)">Aucun vol pour l’instant</td></tr>');
 }
 $('logClr').onclick = () => { if (confirm('Effacer tout le carnet de vol ?')){ localStorage.removeItem(LOGK); logRender(); } };
+/* ===================== ISLA NUBLAR : dinosaures, protection décidée par l'ATC, ptéranodons, survie à pied, deux fins ===================== */
+const NB = { st:0, M:{}, dinos:[], pteras:[], herds:[], attack:null, walk:false, visitor:false, prot:false, yaw:0, pitch:0, keys:{}, p:new THREE.Vector3(), bob:0,
+  esc:null, pad:null, heli:null, cine:null, fleeing:false, dead:false, spino:null, chaseT:0, calmT:0, done:false };
+const NUBX = (() => { const xs = NUBLAR.map(p => p[0]), zs = NUBLAR.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; })();
+NUBX.cx = (NUBX.x0 + NUBX.x1)/2; NUBX.cz = (NUBX.z0 + NUBX.z1)/2;
+const nubLand = (x, z, m = 0) => inPoly2(x, z, NUBLAR) && terrainH(x, z) > 3 && (!m || polyDist(x, z, NUBLAR) === 0);
+// les dinosaures restent au centre de l'île
+const NUBC = { x0: NUBX.x0 + (NUBX.x1 - NUBX.x0)*.27, x1: NUBX.x1 - (NUBX.x1 - NUBX.x0)*.27, z0: NUBX.z0 + (NUBX.z1 - NUBX.z0)*.27, z1: NUBX.z1 - (NUBX.z1 - NUBX.z0)*.27 };
+function nubRand(zA = NUBC.z0, zB = NUBC.z1, clear = true){ zA = Math.max(zA, NUBC.z0); zB = Math.min(zB, NUBC.z1); if (zB - zA < 200){ zA = NUBC.z0; zB = NUBC.z1; } for (let k = 0; k < 600; k++){ const x = NUBC.x0 + Math.random()*(NUBC.x1 - NUBC.x0), z = zA + Math.random()*(zB - zA); if (nubLand(x, z) && terrainH(x, z) < 260 && (!clear || k > 450 || !forestK(x, z))) return [x, z]; } return [NUBX.cx, NUBX.cz]; }
+// héliport : à l'ouest, au centre de l'île
+(() => { const z = NUBX.cz; for (let x = NUBX.x0; x < NUBX.x1; x += 40) if (nubLand(x, z)){ let xx = x + 700; for (let k = 0; k < 40 && !nubLand(xx, z); k++) xx += 50; NB.pad = { x: xx, z }; break; } if (!NB.pad) NB.pad = { x: NUBX.cx, z: NUBX.cz }; })();
+// avion qui attend au sud, au bord de la piste de NUB
+(() => { const r = RUNWAYS.find(r => r.ap && r.ap.code === 'NUB'); if (!r) return; const L = Math.hypot(r.x2 - r.x1, r.z2 - r.z1), dx = (r.x2 - r.x1)/L, dz = (r.z2 - r.z1)/L;
+  NB.esc = { x: r.x1 + dx*160 - dz*70, z: r.z1 + dz*160 + dx*70, h: Math.atan2(dx, dz), r }; })();
+function nubFit(src, len, flat){ const o = SkeletonUtils.clone(src); const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), k = len/Math.max(sz.x, sz.z, flat ? 0 : sz.y);
+  o.scale.multiplyScalar(k); const c = b.getCenter(new THREE.Vector3()); o.position.set(-c.x*k, -b.min.y*k, -c.z*k); const g = new THREE.Group(); g.add(o);
+  o.traverse(m => { if (m.isMesh){ m.frustumCulled = false; m.castShadow = false; } }); scene.add(g); return g; }
+function nubMix(g, gltf, names){ const mix = new THREE.AnimationMixer(g), A = {}; for (const [k, re] of Object.entries(names)){ const c = gltf.animations.find(a => re.test(a.name)); if (c) A[k] = mix.clipAction(c); } return { mix, A }; }
+function nubPlay(d, k, fade = .4){ if (d.cur === k || !d.A[k]) return; const n = d.A[k]; n.reset().fadeIn(fade).play(); if (d.cur && d.A[d.cur]) d.A[d.cur].fadeOut(fade); d.cur = k; }
+function nubLoad(){
+  if (NB.st || NB.fail > 2) return; NB.st = 1; const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+  Promise.all(['spino', 'tri', 'para', 'ptera', 'heliport', 'ec135'].map(n => L.loadAsync('assets/nublar/' + n + '.glb').then(g => NB.M[n] = g)))
+    .then(nubSpawn).catch(e => { console.warn('Isla Nublar', e); NB.st = 0; NB.fail = (NB.fail || 0) + 1; });
+}
+function nubSpawn(){
+  const M = NB.M;
+  const mk = (kind, len, names, x, z, extra = {}) => { const g = nubFit(M[kind].scene, len), d = Object.assign({ kind, g, x, z, h: Math.random()*6.283, v: 0, cur: null }, nubMix(g, M[kind], names), extra); NB.dinos.push(d); nubPlay(d, 'idle', 0); return d; };
+  // spinosaure seul au nord
+  { const [x, z] = nubRand(NUBC.z0, (NUBC.z0 + NUBC.z1)/2); NB.spino = mk('spino', 15, { idle:/^Idle$/, walk:/^Walk$/, run:/^Run$/, kill:/^Kill$/ }, x, z, { herd:null, tx:x, tz:z, wait:0 }); }
+  // troupeaux : 6 tricératops et 5 parasaurolophus
+  for (const [kind, n, len, names, zf] of [['tri', 6, 8, { idle:/idle_triceratops$/, walk:/walk$/, run:/run$/ }, .62], ['para', 5, 9.5, { idle:/eating$/, walk:/walk$/, run:/run$/ }, .45]]){
+    const [x, z] = nubRand(NUBC.z0 + (NUBC.z1 - NUBC.z0)*(zf - .2), NUBC.z0 + (NUBC.z1 - NUBC.z0)*(zf + .2)), H = { x, z, tx:x, tz:z, wait: 5 + Math.random()*20, kind }; NB.herds.push(H);
+    for (let i = 0; i < n; i++){ const a = i/n*6.283, r = 14 + Math.random()*16; mk(kind, len*(.9 + Math.random()*.2), names, x + Math.cos(a)*r, z + Math.sin(a)*r, { herd:H, ox: Math.cos(a)*r, oz: Math.sin(a)*r }); } }
+  // ptéranodons qui tournent au-dessus de l'île
+  for (let i = 0; i < 6; i++){ const g = nubFit(M.ptera.scene, 7, true), d = Object.assign({ g, a: Math.random()*6.283, R: 600 + Math.random()*1300, y: 260 + Math.random()*420, w: (.025 + Math.random()*.02)*(Math.random() < .5 ? -1 : 1), cx: NUBX.cx + (Math.random() - .5)*1200, cz: NUBX.cz + (Math.random() - .5)*1500 }, nubMix(g, M.ptera, { fly:/./ }));
+    d.A.fly.play(); d.A.fly.time = Math.random()*2; NB.pteras.push(d); }
+  // héliport
+  { const g = nubFit(M.heliport.scene, 32, true); g.position.set(NB.pad.x, Math.max(...[[0,0],[14,0],[-14,0],[0,14],[0,-14]].map(([a, b]) => terrainH(NB.pad.x + a, NB.pad.z + b))) - .3, NB.pad.z); NB.padObj = g; }
+  NB.st = 2;
+}
+const _nv = new THREE.Vector3();
+function nubDinoStep(dt, near){
+  for (const H of NB.herds){ H.wait -= dt; const d = Math.hypot(H.tx - H.x, H.tz - H.z);
+    if (d < 8){ if (H.wait <= 0){ const [x, z] = nubRand(H.z - 900, H.z + 900); if (Math.hypot(x - H.x, z - H.z) < 1500){ H.tx = x; H.tz = z; H.wait = 12 + Math.random()*30; } } H.mv = false; }
+    else { const sp = (H.flee ? 6 : 1.6)*dt; H.x += (H.tx - H.x)/d*sp; H.z += (H.tz - H.z)/d*sp; H.mv = true; } }
+  const S0 = NB.spino;
+  if (S0){ S0.wait -= dt; let run = false;
+    const pl = NB.walk && !NB.visitor && !NB.dead ? NB.p : null, dp = pl ? Math.hypot(pl.x - S0.x, pl.z - S0.z) : 1e9; NB.calmT -= dt;
+    if (pl && NB.calmT <= 0 && pl.x > NUBC.x0 - 300 && pl.x < NUBC.x1 + 300 && pl.z > NUBC.z0 - 300 && pl.z < NUBC.z1 + 300 && (dp < 170 || (NB.chaseT > 0 && dp < 450))){ NB.chaseT += dt; S0.tx = pl.x; S0.tz = pl.z; run = true; if (NB.chaseT > 28){ NB.chaseT = 0; NB.calmT = 25; } if (dp < 5.5) nubDie(); }
+    else { NB.chaseT = Math.max(0, NB.chaseT - dt); if (Math.hypot(S0.tx - S0.x, S0.tz - S0.z) < 10 && S0.wait <= 0){ const [x, z] = nubRand(NUBC.z0, (NUBC.z0 + NUBC.z1)/2); S0.tx = x; S0.tz = z; S0.wait = 10 + Math.random()*25; } }
+    const d = Math.hypot(S0.tx - S0.x, S0.tz - S0.z), sp = run ? 9.5 : d > 10 ? 2.4 : 0;
+    if (sp){ S0.x += (S0.tx - S0.x)/d*sp*dt; S0.z += (S0.tz - S0.z)/d*sp*dt; const hh = Math.atan2(S0.tx - S0.x, S0.tz - S0.z); S0.h += Math.atan2(Math.sin(hh - S0.h), Math.cos(hh - S0.h))*Math.min(1, dt*3); }
+    if (!NB.dead) nubPlay(S0, run ? 'run' : sp ? 'walk' : 'idle'); }
+  for (const D of NB.dinos){ if (D.herd){ const H = D.herd, tx = H.x + D.ox, tz = H.z + D.oz, dx = tx - D.x, dz = tz - D.z, d = Math.hypot(dx, dz);
+      const sp = d > 2 ? Math.min(d, H.mv ? 2.2 : 1.2)*dt : 0; if (sp){ D.x += dx/d*sp; D.z += dz/d*sp; const hh = Math.atan2(dx, dz); D.h += Math.atan2(Math.sin(hh - D.h), Math.cos(hh - D.h))*Math.min(1, dt*2); }
+      nubPlay(D, sp ? (H.flee ? 'run' : 'walk') : 'idle'); }
+    D.g.visible = near; if (!near) continue; D.g.position.set(D.x, terrainH(D.x, D.z), D.z); D.g.rotation.y = D.h; D.mix.update(dt); }
+  for (const P of NB.pteras){ if (P.attack) continue; P.a += P.w*dt; const x = P.cx + Math.cos(P.a)*P.R, z = P.cz + Math.sin(P.a)*P.R, y = P.y + Math.sin(P.a*3)*30;
+    P.g.position.set(x, y, z); P.g.rotation.set(0, Math.atan2(-Math.sin(P.a)*Math.sign(P.w), Math.cos(P.a)*Math.sign(P.w)), -.35*Math.sign(P.w)); P.g.visible = near; if (near) P.mix.update(dt); }
+}
+// attaque des ptéranodons : 2 ou 3 foncent sur l'avion
+function nubAttack(){
+  NB.attack = { t:0, hits:0 }; const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(F.q); const n = 2 + (Math.random() < .5 ? 1 : 0);
+  for (let i = 0; i < n; i++){ const P = NB.pteras[i]; if (!P) break; P.attack = true; P.g.visible = true; P.g.position.copy(F.pos).addScaledVector(fw, 700 + i*120).add(new THREE.Vector3((i - 1)*60, 25 + i*15, 0)); P.av = new THREE.Vector3(); }
+  msg('🦅 Des ptéranodons foncent sur l’avion !'); atcTell(`${CALLSIGN}, attention, activité animale importante au-dessus de l’île !`, `${CALLSIGN}, caution, large birds over the island!`);
+}
+function nubAttackStep(dt){
+  const A = NB.attack; if (!A) return; A.t += dt;
+  for (const P of NB.pteras){ if (!P.attack) continue; P.mix.update(dt);
+    if (P.hit){ P.g.position.addScaledVector(P.av, dt); P.av.y -= 9.8*dt; if (P.g.position.y < terrainH(P.g.position.x, P.g.position.z)){ P.attack = false; P.hit = false; } continue; }
+    const want = F.pos.clone().sub(P.g.position), d = want.length(); P.av.lerp(want.normalize().multiplyScalar(F.vel.length() + 40), Math.min(1, dt*2.5)); P.g.position.addScaledVector(P.av, dt); P.g.lookAt(P.g.position.clone().add(P.av));
+    if (d < 10 + dims.span*.35 && !F.crashed){ P.hit = true; P.av.copy(F.vel).multiplyScalar(.5).add(new THREE.Vector3(0, 6, 0)); A.hits++; hitSfx('thud', 1.2, F.pos.clone()); hitSfx('metal', 1, F.pos.clone()); shakeT = Math.max(shakeT, 1);
+      for (let k = 0; k < 14; k++){ const sp = particle(smokeTex, P.g.position.clone(), new THREE.Vector3((Math.random() - .5)*14, (Math.random() - .5)*8, (Math.random() - .5)*14).add(F.vel.clone().multiplyScalar(.6)), 1.5 + Math.random(), 1.5, 5, false, .8, .8, 0); if (sp) sp.material.color.setHex(0x5a4030); }
+      if (A.hits === 1){ const side = Math.random() < .5 ? 'L' : 'R'; F.eng.forEach((e, k) => { if (k % 2 === (side === 'L' ? 0 : 1)){ e.fire = true; e.run = false; } }); detachPart('wingOut' + side, { up: 4 }); S.lost.add('wingIn' + side); msg('💥 Un ptéranodon a percuté l’aile : moteur en feu !'); }
+      else { F.eng.forEach(e => { e.run = false; }); detachPart(Math.random() < .5 ? 'stabL' : 'fin', { up: 3 }); S.lost.add('fin'); msg('💥 Deuxième impact : l’avion ne répond plus !'); }
+      F.nubDown = true; } }
+}
+// voyant sous l'ADI : PROTÉGÉ / NON PROTÉGÉ (au-dessus de l'île, sous 10 000 ft)
+function nubLampStep(){
+  const el = $('nubLamp'); if (!el || !F || !S) return; const dd = polyDist(F.pos.x, F.pos.z, NUBLAR), on = HM3 && dd < 2500 && S.alt < 10000 && !F.crashed && !NB.walk;
+  el.style.display = on ? 'block' : 'none'; if (!on) return; const t = NB.prot ? '🛡 PROTÉGÉ' : '⚠ NON PROTÉGÉ'; if (el.textContent !== t){ el.textContent = t; el.className = NB.prot ? 'ok' : 'no'; }
+}
+function nubStep(dt){
+  if (!HM3 || !F) return; const cam = camera.position, dc = Math.hypot(cam.x - NUBX.cx, cam.z - NUBX.cz);
+  if (dc < 30000 || NB.walk) nubLoad();
+  F.nubAuth = NB.prot || NB.fleeing;
+  nubLampStep();
+  if (NB.st === 2){ nubDinoStep(dt, dc < 16000 || NB.walk); nubAttackStep(dt);
+    if (!NB.prot && !NB.attack && !NB.walk && S && !F.onGround && !F.crashed && inPoly2(F.pos.x, F.pos.z, NUBLAR) && S.alt < 7000) nubAttack(); }
+  if (NB.fleeing && F && !F.crashed && !F.onGround && polyDist(F.pos.x, F.pos.z, NUBLAR) > 8000){ NB.fleeing = false; nubEnd(1); }
+  if (NB.walk) nubWalkStep(dt);
+  if (NB.cine) nubCineStep(dt);
+}
+// ---- survie à pied ----
+function nubWalkStart(){
+  if (!F) return; NB.walk = true; NB.visitor = !!NB.prot; NB.dead = false; NB.chaseT = 0; NB.calmT = 6; document.body.classList.add('walk'); $('walkHud').style.display = 'block'; $('walkX').style.display = 'block';
+  let x = F.pos.x, z = F.pos.z; for (let k = 0; k < 60 && !nubLand(x, z); k++){ x += (NUBX.cx - x)*.08; z += (NUBX.cz - z)*.08; } for (let k = 0; k < 30 && forestK(x + 25, z + 10); k++){ x += (Math.random() - .5)*60; z += (Math.random() - .5)*60; if (!nubLand(x, z)){ x = F.pos.x; z = F.pos.z; } } x += 25; z += 10;
+  NB.p.set(x, terrainH(x, z) + 1.7, z); NB.start = NB.p.clone(); NB.yaw = Math.atan2(-(NUBX.cx - x), -(NUBX.cz - z)); NB.pitch = 0; stopAllSounds();
+  if (NB.esc && !NB.escObj && NUBB.n){ const o = NUBB.n.t.holder.clone(true); o.position.set(NB.esc.x, terrainH(NB.esc.x, NB.esc.z) + .2, NB.esc.z); o.rotation.y = NB.esc.h; scene.add(o); NB.escObj = o; }
+  msg(NB.visitor ? '🦕 Mode visiteur : tu es protégé, explore Isla Nublar tranquillement' : '🦖 Tu as survécu au crash. Rejoins l’aéroport au sud : un avion t’attend. Évite le centre de l’île, le spinosaure y chasse…');
+  try { renderer.domElement.requestPointerLock(); } catch(e){}
+}
+function nubWalkStop(){ NB.walk = false; document.body.classList.remove('walk'); $('walkHud').style.display = 'none'; $('walkX').style.display = 'none'; try { document.exitPointerLock(); } catch(e){} }
+addEventListener('keydown', e => { if (!NB.walk) return; NB.keys[e.key.toLowerCase()] = true; if (/^(arrow|[zqsdwa ])/.test(e.key.toLowerCase()) || e.key === 'Shift') e.stopPropagation(); }, true);
+addEventListener('keyup', e => { NB.keys[e.key.toLowerCase()] = false; }, true);
+addEventListener('mousemove', e => { if (!NB.walk || document.pointerLockElement !== renderer.domElement) return; NB.yaw -= e.movementX*.0025; NB.pitch = clamp(NB.pitch - e.movementY*.0025, -1.3, 1.3); });
+setTimeout(() => renderer.domElement.addEventListener('click', () => { if (NB.walk && document.pointerLockElement !== renderer.domElement) try { renderer.domElement.requestPointerLock(); } catch(e){} }), 0);
+function nubWalkStep(dt){
+  if (NB.dead || NB.cine) return; const K = NB.keys, pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], gp = pads[0];
+  let f = (K.z || K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0), r = (K.d ? 1 : 0) - (K.q || K.a ? 1 : 0); if (K.arrowleft) NB.yaw += dt*1.8; if (K.arrowright) NB.yaw -= dt*1.8;
+  if (gp){ const ax = i => Math.abs(gp.axes[i] || 0) > .15 ? gp.axes[i] : 0; f -= ax(1); r += ax(0); NB.yaw -= ax(2)*dt*2.2; NB.pitch = clamp(NB.pitch - ax(3)*dt*1.6, -1.3, 1.3); }
+  const run = K.shift || (gp && gp.buttons[0] && gp.buttons[0].pressed), sp = (run ? 7 : 3.2)*dt, sy = Math.sin(NB.yaw), cy = Math.cos(NB.yaw);
+  const nx = NB.p.x + (-sy*f + cy*r)*sp, nz = NB.p.z + (-cy*f - sy*r)*sp;
+  const trunk = (x, z) => { const gx = Math.floor(x/40), gz = Math.floor(z/40); for (let i = gx-1; i <= gx+1; i++) for (let j = gz-1; j <= gz+1; j++){ const a = TREES.grid.get(i + ',' + j); if (a) for (const t of a) if (TREES.h[t] > 0 && Math.hypot(x - TREES.x[t], z - TREES.z[t]) < .9) return true; } return false; };
+  if (terrainH(nx, nz) > .4 && !trunk(nx, nz) && Math.abs(terrainH(nx, nz) - terrainH(NB.p.x, NB.p.z)) < sp*1.6 + .05){ NB.p.x = nx; NB.p.z = nz; } else if (terrainH(nx, NB.p.z) > .4 && !trunk(nx, NB.p.z)){ NB.p.x = nx; }
+  const moving = Math.abs(f) + Math.abs(r) > .1; NB.bob += moving ? dt*(run ? 11 : 7) : 0; NB.p.y = terrainH(NB.p.x, NB.p.z) + 1.7 + (moving ? Math.sin(NB.bob)*.05 : 0);
+  // objectifs
+  const dE = NB.esc ? Math.hypot(NB.esc.x - NB.p.x, NB.esc.z - NB.p.z) : 1e9, dH = Math.hypot(NB.pad.x - NB.p.x, NB.pad.z - NB.p.z), dS = NB.spino ? Math.hypot(NB.spino.x - NB.p.x, NB.spino.z - NB.p.z) : 1e9;
+  const brg = (x, z) => { const a = Math.atan2(x - NB.p.x, -(z - NB.p.z)), y = ((-NB.yaw) % 6.283 + 6.283) % 6.283; const rel = ((a - y)/D2R + 540) % 360 - 180; return rel < -20 ? '⬅' : rel > 20 ? '➡' : '⬆'; };
+  $('walkHud').innerHTML = `${NB.visitor ? '🦕 <b>Mode visiteur</b> · tu es protégé' : '🦖 <b>Survie sur Isla Nublar</b>'}<div class="wh2">✈ Avion qui attend au sud (NUB) : ${brg(NB.esc.x, NB.esc.z)} ${(dE/1000).toFixed(2)} km · 🚁 Héliport à l’ouest : ${brg(NB.pad.x, NB.pad.z)} ${(dH/1000).toFixed(2)} km</div>` +
+    (!NB.visitor && dS < 400 ? `<div class="wh2 dz">⚠ Spinosaure à ${Math.round(dS)} m ${NB.chaseT > 0 ? ': IL TE CHASSE, COURS (Maj) !' : ''}</div>` : '') + `<div class="wh2">Z/W Q S D ou flèches pour marcher · Maj pour courir · souris pour regarder (clique d’abord)</div>`;
+  if (dE < 22 && !NB.done){ NB.done = true; nubEscape(); }
+  if (dH < 16 && !NB.done){ NB.done = true; nubHeliCall(); }
+  for (const H of NB.herds) H.flee = Math.hypot(H.x - NB.p.x, H.z - NB.p.z) < 40;
+}
+function nubCam(){
+  if (NB.cine || NB.freeCam) return true; if (!NB.walk) return false;
+  if (camera.view && camera.view.enabled) camera.clearViewOffset(); camera.up.set(0, 1, 0); camera.position.copy(NB.p); camera.rotation.order = 'YXZ'; camera.rotation.set(NB.pitch, NB.yaw, 0);
+  if (NB.dead && NB.spino){ camera.lookAt(NB.spino.x, terrainH(NB.spino.x, NB.spino.z) + 6, NB.spino.z); } return true;
+}
+function nubDie(){ if (NB.dead) return; NB.dead = true; nubPlay(NB.spino, 'kill', .15); setTimeout(() => { $('nubDeadT').textContent = 'Le spinosaure t’a attrapé…'; $('nubDead').style.display = 'flex'; try { document.exitPointerLock(); } catch(e){} }, 1600); }
+$('nubRetry').onclick = () => { $('nubDead').style.display = 'none'; NB.dead = false; NB.chaseT = 0; NB.calmT = 30; if (NB.start) NB.p.copy(NB.start); const [x, z] = nubRand(NUBC.z0, (NUBC.z0 + NUBC.z1)/2); if (NB.spino){ NB.spino.x = NB.spino.tx = x; NB.spino.z = NB.spino.tz = z; } try { renderer.domElement.requestPointerLock(); } catch(e){} };
+$('nubMenu').onclick = () => { $('nubDead').style.display = 'none'; nubReset(); showChooser(true); };
+$('crashNub').onclick = () => { $('crash').style.display = 'none'; nubWalkStart(); };
+function nubReset(){ nubWalkStop(); NB.dead = false; NB.done = false; NB.fleeing = false; NB.attack = null; for (const P of NB.pteras){ P.attack = false; P.hit = false; } document.body.classList.remove('cine'); $('nubFade').style.opacity = 0; $('cred').style.display = 'none';
+  if (NB.heli){ scene.remove(NB.heli.g); NB.heli = null; } if (NB.cine){ NB.cine = null; } if (NB.todSave != null){ tod = NB.todSave; NB.todSave = null; } }
+// fin n°1 : l'avion qui attend au sud → on décolle pour fuir l'île
+async function nubEscape(){
+  $('nubFade').style.opacity = 1; msg('✈ Tu montes dans l’avion… Décolle et fuis Isla Nublar !'); await new Promise(r => setTimeout(r, 1400));
+  nubWalkStop(); const p = PLANES.find(x => x.id === 'e120') || planeCfg; const st = STARTS.find(x => !x.air && x.label.startsWith('NUB ')); if (st) START = st;
+  if (p !== planeCfg){ chosen = p; PK.loadedEmb = p.embedded; await selectPlane(p); } else resetFlight(); NB.fleeing = true; NB.attack = null; NB.done = false; for (const P of NB.pteras){ P.attack = false; P.hit = false; }
+  $('nubFade').style.opacity = 0; atcTell(`${CALLSIGN}, piste libre, décollez immédiatement et quittez l’espace d’Isla Nublar !`, `${CALLSIGN}, runway clear, take off immediately and leave Isla Nublar airspace!`);
+}
+// fin n°2 : l'hélicoptère de l'héliport, cinématique au coucher du soleil
+function nubHeliCall(){
+  msg('🚁 Un hélicoptère arrive à l’héliport !'); const g = nubFit(NB.M.ec135.scene, 12, true), H = Object.assign({ g, t:0, ph:'in' }, nubMix(g, NB.M.ec135, { rot:/./ })); if (H.A.rot){ H.A.rot.play(); H.A.rot.timeScale = 3; }
+  NB.heli = H; H.y0 = NB.padObj ? NB.padObj.position.y + 2.6 : terrainH(NB.pad.x, NB.pad.z) + 3; musEnsure();
+}
+function nubHeliStep(dt){
+  const H = NB.heli; if (!H || NB.cine) return; H.t += dt; H.mix.update(dt); const P = NB.pad;
+  if (H.ph === 'in'){ const k = clamp(H.t/11, 0, 1), e = 1 - Math.pow(1 - k, 2.2); H.g.position.set(P.x - 900*(1 - e), H.y0 + 320*(1 - e)*(1 - e), P.z + 120*(1 - e)); H.g.rotation.y = Math.PI + (1 - e)*.3;
+    if (k >= 1 && H.t > 12.5 && !H.fade){ H.fade = true; $('nubFade').style.opacity = 1; setTimeout(nubCineStart, 1500); } }
+}
+const MUS = { buf:null, asked:false, el:null };
+function idb(){ return new Promise((ok, ko) => { const r = indexedDB.open('sl3d', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
+async function musGet(){ try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('f').objectStore('f').get('jp'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch(e){ return null; } }
+async function musPut(b){ try { const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').put(b, 'jp'); } catch(e){} }
+async function musEnsure(){ MUS.blob = await musGet(); if (MUS.blob || localStorage.getItem('sl3d_noMus')) return; try { document.exitPointerLock(); } catch(e){} openModal('mMus'); }
+$('musFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; MUS.blob = f; await musPut(f); closeModals(); msg('🎵 Musique enregistrée dans ton navigateur'); };
+$('musNo').onclick = () => { localStorage.setItem('sl3d_noMus', '1'); closeModals(); };
+function musPlay(){ if (!MUS.blob) return; const a = new Audio(URL.createObjectURL(MUS.blob)); a.currentTime = 73; a.volume = .9; a.play().catch(() => {}); MUS.el = a;
+  setTimeout(() => { const t0 = performance.now(), f = () => { const k = (performance.now() - t0)/2500; a.volume = Math.max(0, .9*(1 - k)); if (k < 1) requestAnimationFrame(f); else a.pause(); }; f(); }, 32500); }
+function nubCineStart(){
+  nubWalkStop(); document.body.classList.add('cine'); NB.todSave = tod; tod = 17.3; musPlay();
+  const H = NB.heli, dir = new THREE.Vector3(-1, 0, .25).normalize(); const y0 = Math.max(terrainH(NB.pad.x - 300, NB.pad.z + 60), terrainH(NB.pad.x, NB.pad.z), 0) + 110; NB.cine = { t:0, H, dir, y0, p0: new THREE.Vector3(NB.pad.x - 300, y0, NB.pad.z + 60) };
+  H.g.position.copy(NB.cine.p0); H.g.rotation.y = Math.atan2(dir.z, -dir.x);   // le nez du modèle EC135 est sur −x setTimeout(() => $('nubFade').style.opacity = 0, 200);
+}
+function nubCineStep(dt){
+  const C = NB.cine; if (!C) return; C.t += dt; const H = C.H; H.mix.update(dt);
+  H.g.position.copy(C.p0).addScaledVector(C.dir, 38*C.t); H.g.position.y = Math.max(C.y0 + C.t*4, terrainH(H.g.position.x, H.g.position.z) + 60) + Math.sin(C.t*.8)*2; H.g.rotation.z = Math.sin(C.t*.5)*.04;
+  const side = new THREE.Vector3(-C.dir.z, 0, C.dir.x); camera.position.copy(H.g.position).addScaledVector(C.dir, 34 - C.t*.6).addScaledVector(side, 12).add(new THREE.Vector3(0, 4 + C.t*.25, 0));
+  camera.up.set(0, 1, 0); camera.lookAt(H.g.position.x, H.g.position.y + 1, H.g.position.z);
+  if (C.t > 15 && !C.end){ C.end = true; $('nubFade').style.opacity = 1; setTimeout(() => nubCredits(2), 1300); }
+}
+function nubEnd(n){ $('nubFade').style.opacity = 1; if (n === 1) musEnsure().then(() => { if (!document.querySelector('#mMus.on')) { musPlay(); setTimeout(() => nubCredits(1), 1300); } else { const w = setInterval(() => { if (!document.querySelector('#mMus.on')){ clearInterval(w); musPlay(); nubCredits(1); } }, 300); } }); }
+function nubCredits(n){
+  NB.cine = null; if (NB.heli){ scene.remove(NB.heli.g); NB.heli = null; } const R = $('credRoll');
+  R.innerHTML = `<h1>ISLA NUBLAR</h1><div class="q">« L’aviation, c’est avant tout l’exploration.<br>Notre exploration nous a menés jusqu’à l’île de Jurassic Park…<br>et nous avons failli y laisser la vie. »</div>
+    <small>${n === 1 ? 'Fin n°1 : la fuite par les airs' : 'Fin n°2 : l’hélicoptère du coucher du soleil'}</small><br><br>
+    SKY LINE 3D<small>un rêve d’enfance de ${esc(MP.name || 'Mimine')}</small><br>Pilote<small>${esc(MP.name || '')} · vol ${esc(CALLSIGN)}</small><br>
+    Spinosaure<small>FlimflamSB (Sketchfab)</small>Tricératops et parasaurolophus<small>Ziggertron (Sketchfab)</small>Ptéranodon<small>LasquetiSpice (Sketchfab)</small>Hélicoptère EC135<small>GRIP420 (Sketchfab)</small>
+    Musique<small>Welcome to Jurassic Park, John Williams (ton fichier)</small><br><br>Merci d’avoir volé avec nous.`;
+  const C = $('cred'); C.style.display = 'block'; $('nubFade').style.opacity = 0; R.style.transition = 'none'; R.style.transform = 'translateY(0)'; R.offsetHeight;
+  R.style.transition = 'transform 17s linear'; R.style.transform = `translateY(-${R.scrollHeight + innerHeight}px)`;
+  setTimeout(() => { C.style.display = 'none'; nubReset(); if (!paused) $('bPause').click(); homeShow(true); }, 18500);
+}
+// protection décidée par le contrôleur (salon en ligne) : rooms/…/ctl/prot/<uid> = true
+function nubProtRecv(v){ RADAR.prot = v || {}; const was = NB.prot; NB.prot = !!(v && NET && v[NET.uid]); if (was !== NB.prot && F && HM3) msg(NB.prot ? '🛡 Le contrôleur te protège au-dessus d’Isla Nublar' : '⚠ Le contrôleur a retiré ta protection au-dessus d’Isla Nublar'); }
+function nubProtSet(uid, on){ if (uid === 'me' || (NET && uid === NET.uid)){ NB.prot = on; } if (MP.on && uid !== 'me') NET.set(`rooms/${MP.room}/ctl/prot/${uid}`, on ? true : null); msg(on ? '🛡 Protection accordée' : 'Protection retirée'); }
+
 function showChooser(fromGame, fromHome){
   let step = 'plane'; if (fromGame) chosen = planeCfg;
   if (!fromHome){ let toMap = false; try { toMap = sessionStorage.getItem('skStep') === 'map'; } catch(e){} if (!toMap){ homeShow(fromGame); return; } }
@@ -6651,13 +6980,13 @@ function loop(now){
   if (held('thrUp')){ F.eng.forEach(e=>e.lever=clamp(e.lever+dt*.5,0,1)); syncTQ(); }
   if (held('thrDn')){ F.eng.forEach(e=>e.lever=clamp(e.lever-dt*.5,0,1)); syncTQ(); }
   if (slowMo > 0){ slowMo -= dt; dt *= 0.35; }
-  if (!paused){ const n = 4; if (!CO.ok) for (let i=0;i<n;i++) step(dt/n); if (npcReady){ updNpcs(dt); npcCollision(); } updRadio(dt); logTick(dt); if (!fdrFrozen || !F.crashed) fdrSample(dt); }
+  if (!paused){ const n = 4; if (!CO.ok && !NB.walk && !NB.cine) for (let i=0;i<n;i++) step(dt/n); if (npcReady){ updNpcs(dt); npcCollision(); } updRadio(dt); logTick(dt); if (!fdrFrozen || !F.crashed) fdrSample(dt); }
   // visuel de l'avion
   plane.position.copy(F.pos); plane.position.y += 0.18; plane.quaternion.copy(F.q); plane.visible = !CO.ok; updGearAnim(); if (!paused) engineFireFx(dt);
   if (modelRoot){ blinkT += dt; const s = modelRoot.userData.strobe; s[2].visible = (blinkT%1.2) < .08; modelRoot.userData.beacon.visible = F.eng.some(e=>e.n1>5) && (blinkT%1) < .15; }
   const gh = Math.max(terrainH(F.pos.x,F.pos.z), 0); shadow.position.set(F.pos.x, gh+0.3, F.pos.z); const hs = (F.pos.y-gh); shadow.visible = !F.crashed;
   shadow.scale.set(dims.span*1.05, dims.len*1.05, 1); shadow.rotation.z = new THREE.Euler().setFromQuaternion(F.q,'YXZ').y; shadow.material.opacity = clamp(1 - hs/300, 0, 1)*.9;
-  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); altFog(); weatherStep(paused ? 0 : dt); updPapi(); CVR.paused = paused; qualStep(paused ? 0 : dt);
+  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } if (!paused){ nubStep(dt); nubHeliStep(dt); } if (!nubCam()) updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); altFog(); forestStream(); weatherStep(paused ? 0 : dt); updPapi(); CVR.paused = paused; qualStep(paused ? 0 : dt);
   if (F.bodyPart){ F.bodyPart.updateMatrixWorld(true); F.bodyPlanes[0].forEach((pl,k)=>F.bodyPlanes[1][k].copy(pl).applyMatrix4(F.bodyPart.matrixWorld)); }
   if (shakeT > 0){ shakeT -= dt; const a = shakeT*shakeT*0.6; camera.position.add(new THREE.Vector3((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a)); }
   renderer.render(scene, camera);
