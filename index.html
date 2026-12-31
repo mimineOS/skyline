@@ -6098,7 +6098,7 @@ function nubMix(g, gltf, names){ const mix = new THREE.AnimationMixer(g), A = {}
 function nubPlay(d, k, fade = .4){ if (d.cur === k || !d.A[k]) return; const n = d.A[k]; n.reset().fadeIn(fade).play(); if (d.cur && d.A[d.cur]) d.A[d.cur].fadeOut(fade); d.cur = k; }
 function nubLoad(){
   if (NB.st || NB.fail > 2) return; NB.st = 1; const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
-  Promise.all(['spino', 'tri', 'para', 'ptera', 'heliport', 'ec135'].map(n => L.loadAsync('assets/nublar/' + n + '.glb').then(g => NB.M[n] = g)))
+  Promise.all(['spino', 'tri', 'para', 'ptera', 'heliport', 'ec135'].map(n => ($('nub_' + n) ? new Promise((ok, ko) => L.parse(b64ToBufSync($('nub_' + n).textContent.trim()), '', ok, ko)) : L.loadAsync('assets/nublar/' + n + '.glb')).then(g => NB.M[n] = g)))
     .then(nubSpawn).catch(e => { console.warn('Isla Nublar', e); NB.st = 0; NB.fail = (NB.fail || 0) + 1; });
 }
 function nubSpawn(){
@@ -6234,10 +6234,10 @@ const MUS = { buf:null, asked:false, el:null };
 function idb(){ return new Promise((ok, ko) => { const r = indexedDB.open('sl3d', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
 async function musGet(){ try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('f').objectStore('f').get('jp'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch(e){ return null; } }
 async function musPut(b){ try { const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').put(b, 'jp'); } catch(e){} }
-async function musEnsure(){ MUS.blob = await musGet(); if (MUS.blob || localStorage.getItem('sl3d_noMus')) return; try { document.exitPointerLock(); } catch(e){} openModal('mMus'); }
+async function musEnsure(){ if ($('musjp')){ MUS.blob = new Blob([b64ToBufSync($('musjp').textContent.trim())], { type:'audio/mpeg' }); MUS.cut = true; return; } MUS.blob = await musGet(); if (MUS.blob || localStorage.getItem('sl3d_noMus')) return; try { document.exitPointerLock(); } catch(e){} openModal('mMus'); }
 $('musFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; MUS.blob = f; await musPut(f); closeModals(); msg('🎵 Musique enregistrée dans ton navigateur'); };
 $('musNo').onclick = () => { localStorage.setItem('sl3d_noMus', '1'); closeModals(); };
-function musPlay(){ if (!MUS.blob) return; const a = new Audio(URL.createObjectURL(MUS.blob)); a.currentTime = 73; a.volume = .9; a.play().catch(() => {}); MUS.el = a;
+function musPlay(){ if (!MUS.blob) return; const a = new Audio(URL.createObjectURL(MUS.blob)); a.currentTime = MUS.cut ? 0 : 73; a.volume = .9; a.play().catch(() => {}); MUS.el = a;
   setTimeout(() => { const t0 = performance.now(), f = () => { const k = (performance.now() - t0)/2500; a.volume = Math.max(0, .9*(1 - k)); if (k < 1) requestAnimationFrame(f); else a.pause(); }; f(); }, 32500); }
 function nubCineStart(){
   nubWalkStop(); document.body.classList.add('cine'); NB.todSave = tod; tod = 17.3; musPlay();
