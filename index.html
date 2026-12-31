@@ -414,7 +414,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
   <div id="atcChat"><button id="atcMic" title="Maintenir pour parler à l'ATC au micro (touche réglable dans les commandes, ² par défaut)">🎙 Maintenir pour parler (²)</button><input id="atcIn" maxlength="160" autocomplete="off" placeholder="Message à l'ATC… (Entrée)"><button id="atcSend" title="Envoyer">➤</button></div>
   <div id="atcChips"></div><div id="atcLog"></div><div id="pttDot">● ÉMISSION</div></div>
  <button id="endCvr" class="glass" style="display:none;position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:25;padding:12px 20px;border-radius:12px;background:#ff5a4f;color:#fff;font-weight:900;font-size:15px;border:0;cursor:pointer">■ END CVR</button>
- <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashNub" style="display:none;background:#e8c66a;color:#1a1200;border:0;border-radius:10px;padding:8px 12px;font-weight:900;margin-right:6px">🦖 Survivre sur Isla Nublar</button><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
+ <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashNub" style="display:none;background:#e8c66a;color:#1a1200;border:0;border-radius:10px;padding:8px 12px;font-weight:900;margin-right:6px">🦖 Survivre sur Isla Nublar</button><span style="display:block;font-size:11px;opacity:.75;margin:4px 0">Touche 1 : aller directement devant l’héliport</span><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
 </div>
 
 <div id="toast"></div>
@@ -610,6 +610,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'31/12', title:'Enquêtes réparées, Isla Nublar plus vivante', body:"• Le bureau des enquêtes (lecture des CVR et FDR) était cassé depuis le nouvel archipel : il marche de nouveau, et les boîtes noires envoyées arrivent.<br>• Isla Nublar : 5 grandes plaines au centre avec des mares, 31 dinosaures (3 troupeaux de tricératops, 3 de parasaurolophus, le spinosaure) et 10 ptéranodons.<br>• ATC : chaque dinosaure est un carré rouge avec son code (SPN, TRC 1, PRS 1, PTR 1…), et l’héliport est affiché sur les cartes.<br>• Après un crash, touche 1 : tu te retrouves devant l’héliport." },
   { date:'31/12', title:'ATC : calque dinosaures, plus d’effet radar', body:"• Nouveau calque 🦖 Dinos dans l’écran du contrôleur : le spinosaure, les troupeaux de tricératops et de parasaurolophus, les ptéranodons, avec la trace de leurs déplacements.<br>• Plus de balayage ni de cercles radar : la carte est propre.<br>• Les troupeaux sont mieux répartis au centre de l’île." },
   { date:'31/12', title:'Isla Nublar, nouvel écran ATC, grandes forêts', body:"• Isla Nublar : un spinosaure, 6 tricératops, 5 parasaurolophus et des ptéranodons au centre de l’île. Aucun avion n’y va sauf le Brasilia qui en fait le tour.<br>• Sous l’ADI, au-dessus de l’île sous 10 000 ft : voyant PROTÉGÉ / NON PROTÉGÉ, c’est le contrôleur qui décide.<br>• Non protégé sous 7 000 ft : les ptéranodons attaquent. Après le crash, bouton « Survivre sur Isla Nublar » : à pied, rejoins l’avion au sud (fin n°1) ou l’héliport à l’ouest (fin n°2, cinématique au coucher du soleil). Attention au spinosaure.<br>• Protégé : vol à basse altitude, et si tu t’écrases, mode visiteur.<br>• Nouvel écran ATC : carte sur 80 % de l’écran, mer bleu foncé, terre sombre, balayage radar, calques vent / nuages / température, missiles sur un ou plusieurs avions.<br>• Touche M ou bouton 🗺 CARTE : la carte du jeu pour les pilotes.<br>• Vraies grandes forêts denses dans les zones du plan.<br>• Plus de vitesse minimum pour aller d’une île à l’autre." },
   { date:'31/12', title:'Explosions refaites, nouvel accueil, carnet de vol, vrais nuages et orages', body:"• Crashs et explosions façon « Archipel of disaster » : éclair, boule de feu, fumée noire qui reste, étincelles, morceaux enflammés qui laissent une traînée, kérosène qui brûle au sol en laissant des traces noires, réservoirs et moteurs qui explosent après coup.<br>• Nouvel accueil : Jouer, Carnet de vol, Enquêtes.<br>• Avions en grille de 2 (fais défiler vers le bas).<br>• Carte de tout l’archipel : clique un aéroport pour décoller ou commencer en finale, et trace ta route avec des waypoints (le pilote auto la suit).<br>• Carnet de vol : chaque vol avec ses heures et minutes en vol.<br>• Enquêtes : lecteur CVR + FDR dans le jeu, code 1907.<br>• Vrais nuages en volume, température, l’heure avance toute seule (60 min = 24 h).<br>• Le contrôleur règle les nuages et la température, crée des orages (turbulences, pluie, éclairs, tonnerre) et les déplace sur le radar." },
@@ -1215,10 +1216,15 @@ let terrainMesh;
 // forêts du plan : masque (0..1) pour teinter le sol en canopée et planter des arbres serrés autour de la caméra
 const FOR_BB = ARCH_FOREST.map(P => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of P){ a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } return [a, b, c, d]; });
 function inPolyF(x, z, P){ let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi)*(z - zi)/(zj - zi) + xi) c = !c; } return c; }
+// Isla Nublar : grandes plaines au centre (pas d'arbres, herbe claire) où broutent les troupeaux
+const NUB_PL = (() => { const xs = NUBLAR.map(p => p[0]), zs = NUBLAR.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs))/2, cz = (Math.min(...zs) + Math.max(...zs))/2;
+  return [[cx - 1150, cz + 450, 750], [cx + 950, cz - 250, 700], [cx + 150, cz + 1550, 600], [cx - 350, cz - 1450, 560], [cx + 1300, cz + 1100, 450]]; })();
+const inPlain = (x, z) => { for (const [a, b, r] of NUB_PL){ const d = Math.hypot(x - a, z - b); if (d < r) return 1 - Math.max(0, (d - r*.75)/(r*.25)); } return 0; };
 function forestK(x, z){
   if (MAPID === 'la') return 0;
-  if (HM3){ for (let i = 0; i < ARCH_FOREST.length; i++){ const B = FOR_BB[i]; if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) continue; if (inPolyF(x, z, ARCH_FOREST[i])) return fbm(x*.004 + 2, z*.004 - 3) > .3 ? 1 : .6; }
-    if (x > -30500 && x < -19500 && z > 31500 && z < 44500 && inPolyF(x, z, NUBLAR)) return fbm(x*.0012 + 9, z*.0012 + 1) > .42 ? 1 : 0;   // jungle d'Isla Nublar
+  if (HM3){ if (x > -30500 && x < -19500 && z > 31500 && z < 44500 && inPlain(x, z) > 0) return 0;
+    for (let i = 0; i < ARCH_FOREST.length; i++){ const B = FOR_BB[i]; if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) continue; if (inPolyF(x, z, ARCH_FOREST[i])) return fbm(x*.004 + 2, z*.004 - 3) > .3 ? 1 : .6; }
+    if (x > -30500 && x < -19500 && z > 31500 && z < 44500 && inPolyF(x, z, NUBLAR)) return inPlain(x, z) > 0 ? 0 : fbm(x*.0012 + 9, z*.0012 + 1) > .38 ? 1 : 0;   // jungle d'Isla Nublar
     if (x < -15200 || z > 13200) return 0; }
   return fbm(x*6e-4 + 3, z*6e-4 + 11) > .47 ? .8 : 0;
 }
@@ -1240,6 +1246,7 @@ function buildTerrain(M, NS){
     else if (slope > .07 || h > 380) c.setRGB(.36+n*.12,.40+n*.1,.24);          // chaparral des collines
     else { const urbM = clamp(u*1.1 + (h<300?0.25:0) - slope*4, 0, 1); mu = clamp(urbM*1.4 - 0.25, 0, 1);         // bassin urbanisé
       c.setRGB(lerp(.40,.47,urbM)+n*.07, lerp(.46,.45,urbM)+n*.06, lerp(.27,.40,urbM)+n*.05); }
+    if (HM3 && h > 3 && x > -30500 && x < -19500 && z > 31500 && z < 44500){ const pk = inPlain(x, z); if (pk > 0){ c.lerp(new THREE.Color(.46 + n*.08, .58 + n*.06, .25), pk*.85); mr *= 1 - pk*.8; } }
     { const fk = h > 4 && h < 900 && slope < .5 && u < .35 && am < .2 ? forestK(x, z) : 0; if (fk > 0){ c.setRGB(.13 + n*.06, .24 + n*.07, .1 + n*.03).lerp(c, 1 - fk*.92); mr *= .4; mu = 0; } }
     if (am > .3){ c.lerp(new THREE.Color(.52,.56,.40), (am-.3)); mu *= Math.max(0, 1-(am-.3)*3); }
     col.set([c.r,c.g,c.b], i*3); mix.set([mu, mr, 0], i*3);
@@ -1508,8 +1515,8 @@ const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:
     // 3) le nouvel archipel : tes zones de forêt (très denses) + des bois ailleurs
     if (HM3){ const inP = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi)*(z - zi)/(zj - zi) + xi) c = !c; } return c; };
       for (const P of ARCH_FOREST){ let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of P){ a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); }
-        const want = Math.min(2500, (b - a)*(d - c)/9000); let got = 0; for (let t = 0; t < want*6 && got < want && n < MAXT; t++){ const x = a + Math.random()*(b - a), z = c + Math.random()*(d - c); if (inP(x, z, P) && add(x, z)) got++; } }
-      for (let t = 0; t < 260000 && n < MAXT; t++){ const x = MAP3.X0 + Math.random()*(MAP3.X1 - MAP3.X0), z = MAP3.Z0 + Math.random()*(MAP3.Z1 - MAP3.Z0); if (fbm(x*6e-4 + 7, z*6e-4 - 5) < .45) continue; add(x, z); } }
+        const want = Math.min(2500, (b - a)*(d - c)/9000); let got = 0; for (let t = 0; t < want*6 && got < want && n < MAXT; t++){ const x = a + Math.random()*(b - a), z = c + Math.random()*(d - c); if (inP(x, z, P) && !inPlain(x, z) && add(x, z)) got++; } }
+      for (let t = 0; t < 260000 && n < MAXT; t++){ const x = MAP3.X0 + Math.random()*(MAP3.X1 - MAP3.X0), z = MAP3.Z0 + Math.random()*(MAP3.Z1 - MAP3.Z0); if (fbm(x*6e-4 + 7, z*6e-4 - 5) < .45 || inPlain(x, z) > 0) continue; add(x, z); } }
   } else {
     for (let i = 0; i < MAXT*6 && n < MAXT; i++){ const x = MAP.X0 + Math.random()*(MAP.X1 - MAP.X0), z = MAP.Z0 + Math.random()*(MAP.Z1 - MAP.Z0), h = baseH(x, z);
       if (h < 60 || h > 1700 || urban(x, z) > .5 || airportMask(x, z)[0] > 0) continue; add(x, z); }
@@ -1537,7 +1544,7 @@ function ftBuild(i, j){
   const S = FTILE.S, rnd = ftRand(i*73856093 ^ j*19349663), x0 = i*S, z0 = j*S, cx = x0 + S/2, cz = z0 + S/2;
   if (!forestK(cx, cz) && !forestK(x0, z0) && !forestK(x0 + S, z0 + S) && !forestK(x0 + S, z0) && !forestK(x0, z0 + S)) return { ids:[], ims:[] };
   const pts = [], tries = S*S/85;
-  for (let k = 0; k < tries; k++){ const x = x0 + rnd()*S, z = z0 + rnd()*S, fk = forestK(x, z); if (!fk || rnd() > fk) continue; const h = terrainH(x, z); if (h < 4 || h > 900) continue;
+  for (let k = 0; k < tries; k++){ const x = x0 + rnd()*S, z = z0 + rnd()*S, fk = forestK(x, z); if (!fk || rnd() > fk) continue; if (FTILE.hole && Math.hypot(x - FTILE.hole[0], z - FTILE.hole[1]) < FTILE.hole[2]) continue; const h = terrainH(x, z); if (h < 4 || h > 900) continue;
     if (airportMask(x, z)[0] > .05 || urban(x, z) > .35) continue; pts.push([x, z, h, .8 + rnd()*.6, rnd() < .55 ? 1 : 0, rnd()*6.28, .8 + rnd()*.4]); }
   const ims = [0, 1].map(k => new THREE.InstancedMesh(TREES.geos[k], TREES.mat, Math.max(1, pts.filter(p => p[4] === k).length))), cnt = [0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(), ids = [];
   for (const [x, z, h, s, k, a, v] of pts){ const H = 15*s + rnd()*7, j2 = cnt[k]++; Q.setFromAxisAngle(_ftUp, a); M.compose(new THREE.Vector3(x, h - .5, z), Q, new THREE.Vector3(H*.95, H, H*.95)); ims[k].setMatrixAt(j2, M); c.setRGB(v*.9, v, v*.85); ims[k].setColorAt(j2, c);
@@ -5118,6 +5125,7 @@ function drawRadar(){
     g.fillStyle = col; g.fillRect(X - 3, Z - 3, 6, 6); if (sel){ g.strokeRect(X - 8, Z - 8, 16, 16); }
     g.font = (sel ? 'bold ' : '') + '11px ui-monospace,monospace'; if (sel || t.human || t.em || RADAR.many < 26 || RADAR.zoom >= 3) { g.fillText(t.call, X + 9, Z - 4); g.fillText(t.gnd ? t.gnd.slice(2) : `${String(Math.round(t.alt/100)).padStart(3, '0')} ${t.kt}`, X + 9, Z + 9); }
     t.sx = X; t.sz = Z; RADAR.lastT = RADAR.lastT || {}; RADAR.lastT[t.id] = t; }
+  if (HM3 && NB.pad) drawHelipad(g, sx(NB.pad.x), sz(NB.pad.z));
   if (RADAR.lay.dino) radarDinos(g, sx, sz, px);
 }
 function radarWx(g, sx, sz, px, W, H){
@@ -5166,17 +5174,14 @@ function radarTemp(g, sx, sz, px, W, H){
 
 // calque ATC : les dinosaures d'Isla Nublar et leurs déplacements (traces des 2 dernières minutes)
 function radarDinos(g, sx, sz, px){
-  if (!HM3) return; if (NB.st !== 2){ g.fillStyle = '#ffd36a'; g.font = '12px system-ui'; g.textAlign = 'center'; g.fillText('🦖 Chargement des dinosaures…', sx(NUBX.cx), sz(NUBX.cz)); return; }
-  const now = performance.now(), C = { spino:'#ff4b4b', tri:'#7fe36a', para:'#4fc3ff' }, N = { spino:'Spinosaure', tri:'Tricératops', para:'Parasaurolophus' };
-  for (const D of NB.dinos){ D.trail = D.trail || []; if (!D.trailT || now - D.trailT > 2000){ D.trailT = now; D.trail.push([D.x, D.z]); if (D.trail.length > 60) D.trail.shift(); }
-    const col = C[D.kind] || '#fff'; g.strokeStyle = col; g.globalAlpha = .45; g.lineWidth = 1.5; g.beginPath(); D.trail.forEach(([x, z], i) => i ? g.lineTo(sx(x), sz(z)) : g.moveTo(sx(x), sz(z))); g.lineTo(sx(D.x), sz(D.z)); g.stroke(); g.globalAlpha = 1;
-    const X = sx(D.x), Z = sz(D.z), r = D.kind === 'spino' ? 6 : 4; g.fillStyle = col; g.beginPath(); g.arc(X, Z, r, 0, 6.283); g.fill(); g.strokeStyle = '#061016'; g.lineWidth = 1; g.stroke();
-    g.strokeStyle = col; g.beginPath(); g.moveTo(X, Z); g.lineTo(X + Math.sin(D.h)*r*2.4, Z + Math.cos(D.h)*r*2.4); g.stroke(); }
-  for (const H of NB.herds){ const k = H.kind, n = NB.dinos.filter(d => d.herd === H).length; g.fillStyle = C[k]; g.font = 'bold 11px system-ui'; g.textAlign = 'left'; g.fillText(`${N[k]} ×${n}${H.mv ? ' ➜' : ''}`, sx(H.x) + 12, sz(H.z) - 10); }
-  if (NB.spino){ const S0 = NB.spino; g.fillStyle = C.spino; g.font = 'bold 12px system-ui'; g.textAlign = 'left'; g.fillText(`🦖 Spinosaure${NB.chaseT > 0 ? ' : CHASSE !' : ''}`, sx(S0.x) + 12, sz(S0.z) + 4); }
-  for (const P of NB.pteras){ const p = P.g.position; g.fillStyle = '#e0c3ff'; g.font = '12px system-ui'; g.textAlign = 'center'; g.fillText('🦅', sx(p.x), sz(p.z) + 4); }
-  if (NB.walk){ g.fillStyle = '#ffd36a'; g.beginPath(); g.arc(sx(NB.p.x), sz(NB.p.z), 5, 0, 6.283); g.fill(); g.font = 'bold 11px system-ui'; g.textAlign = 'left'; g.fillText('🚶 ' + CALLSIGN, sx(NB.p.x) + 8, sz(NB.p.z) + 4); }
+  if (!HM3) return; if (NB.st !== 2){ g.fillStyle = '#ff3b30'; g.font = '12px system-ui'; g.textAlign = 'center'; g.fillText('Chargement des dinosaures…', sx(NUBX.cx), sz(NUBX.cz)); return; }
+  const tag = (x, z, t) => { const X = sx(x), Z = sz(z); g.fillStyle = '#ff2b2b'; g.fillRect(X - 4, Z - 4, 8, 8); g.font = 'bold 11px ui-monospace,monospace'; g.textAlign = 'left'; g.fillText(t, X + 7, Z - 5); };
+  const k = { tri:0, para:0 }; for (const D of NB.dinos){ if (D.kind === 'spino') tag(D.x, D.z, 'SPN'); else tag(D.x, D.z, (D.kind === 'tri' ? 'TRC ' : 'PRS ') + (++k[D.kind])); }
+  NB.pteras.forEach((P, i) => tag(P.g.position.x, P.g.position.z, 'PTR ' + (i + 1)));
+  if (NB.walk){ g.fillStyle = '#ffd36a'; g.fillRect(sx(NB.p.x) - 4, sz(NB.p.z) - 4, 8, 8); g.font = 'bold 11px ui-monospace,monospace'; g.textAlign = 'left'; g.fillText('🚶 ' + CALLSIGN, sx(NB.p.x) + 7, sz(NB.p.z) - 5); }
 }
+// héliport d'Isla Nublar : un H dans un cercle, sur toutes les cartes
+function drawHelipad(g, X, Z, r = 9){ g.fillStyle = '#0b1f28'; g.strokeStyle = '#ffd36a'; g.lineWidth = 2; g.beginPath(); g.arc(X, Z, r, 0, 6.283); g.fill(); g.stroke(); g.fillStyle = '#ffd36a'; g.font = `bold ${Math.round(r*1.3)}px Arial`; g.textAlign = 'center'; g.fillText('H', X, Z + r*.45); g.font = 'bold 11px Arial'; g.textAlign = 'left'; g.fillText('Héliport', X + r + 4, Z + 4); g.lineWidth = 1; }
 function rdLayersRender(){
   const L = RADAR.lay; $('rdLayers').innerHTML = `<b>🌦 Météo sur la carte</b><div class="ly"><button data-ly="vent" class="${L.vent ? 'on' : ''}">🧭 Vent</button><button data-ly="nuage" class="${L.nuage ? 'on' : ''}">☁ Nuages</button><button data-ly="temp" class="${L.temp ? 'on' : ''}">🌡 Temp.</button><button data-ly="dino" class="${L.dino ? 'on' : ''}">🦖 Dinos</button></div>
     <div class="wxs">Vent ${String(WX.dir).padStart(3, '0')}° ${WX.kt} kt · ☁ ${Math.round(WXG.cover*100)} % · ${Math.round(tempAt(0))} °C au sol · ⛈ ${WXG.storms.length}</div>`;
@@ -5199,6 +5204,7 @@ function gameMapDraw(){
   if (!$('gmap').classList.contains('on')) return; if (!mapImg) drawStartMap(); const c = $('gmapC'), g = c.getContext('2d'), W = c.width, H = c.height;
   g.drawImage(mapImg, 0, 0, W, H); const P = (x, z) => mapToPx(x, z, W, H);
   for (const ap of AIRPORTS){ if (ap.forbidden) continue; const [cx, cz] = apCenter(ap), [x, y] = P(cx, cz); g.fillStyle = ap.size === 'big' ? '#ffb020' : '#7fd4ff'; g.beginPath(); g.arc(x, y, ap.size === 'big' ? 7 : 5, 0, 7); g.fill(); g.font = 'bold 12px Arial'; g.textAlign = 'left'; g.lineWidth = 3; g.strokeStyle = '#061016'; g.strokeText(ap.code, x + 9, y - 6); g.fillStyle = '#fff'; g.fillText(ap.code, x + 9, y - 6); }
+  if (HM3 && NB.pad){ const [X, Y] = P(NB.pad.x, NB.pad.z); drawHelipad(g, X, Y, 7); }
   for (const st of WXG.storms){ const [x, z] = stormPos(st), [X, Y] = P(x, z), r = st.r/(SM.X1 - SM.X0)*W; g.fillStyle = 'rgba(255,60,60,.3)'; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillText('⛈', X - 6, Y + 4); }
   if (AP.route && AP.route.length){ g.strokeStyle = '#ff4fd8'; g.setLineDash([8, 6]); g.lineWidth = 2.5; g.beginPath(); const [a, b] = P(F.pos.x, F.pos.z); g.moveTo(a, b); for (const w of AP.route){ const [x, y] = P(w.x, w.z); g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
   for (const [uid, st] of Object.entries(MP.list || {})){ if (!st || (NET && uid === NET.uid) || st.role === 'atc' || Date.now() - (st.t || 0) > 30000) continue; const [x, y] = P(st.x, st.z); g.fillStyle = st.c ? '#ff3b30' : '#7fe3d6'; g.fillRect(x - 4, y - 4, 8, 8); g.font = '11px Arial'; g.fillStyle = '#fff'; g.fillText(st.cs || st.n || '', x + 7, y + 4); }
@@ -5902,6 +5908,7 @@ function drawStartMap(){
     g.beginPath(); g.moveTo(0, -18); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.font = 'bold 13px Arial'; g.textAlign = 'left'; g.lineWidth = 3; g.strokeStyle = '#061016'; const t = Math.round(FREE.y/.3048/100)*100 + ' ft'; g.strokeText(t, px + 14, pz + 4); g.fillStyle = '#fff'; g.fillText(t, px + 14, pz + 4); }
   routeDraw(g, W, H);
+  if (HM3 && typeof NB !== 'undefined' && NB.pad && mapSel === MAPID){ const [X, Y] = mapToPx(NB.pad.x, NB.pad.z, W, H); drawHelipad(g, X, Y, 7); }
   if (START && START.land){ const [px, pz] = mapToPx(START.x, START.z, W, H); g.fillStyle = '#ffb020'; g.font = 'bold 18px Arial'; g.textAlign = 'center'; g.fillText('🛬', px, pz + 6); }
   for (const st of STARTS) if (st.air){ const [px,pz] = mapToPx(st.x, st.z, W, H); g.fillStyle = st === START ? '#39e1c8' : 'rgba(255,255,255,.85)'; g.font = '16px Arial'; g.textAlign = 'center'; g.fillText('✈', px, pz+5); }
 }
@@ -6094,7 +6101,7 @@ function logRender(){
 }
 $('logClr').onclick = () => { if (confirm('Effacer tout le carnet de vol ?')){ localStorage.removeItem(LOGK); logRender(); } };
 /* ===================== ISLA NUBLAR : dinosaures, protection décidée par l'ATC, ptéranodons, survie à pied, deux fins ===================== */
-const NB = { st:0, M:{}, dinos:[], pteras:[], herds:[], attack:null, walk:false, visitor:false, prot:false, yaw:0, pitch:0, keys:{}, p:new THREE.Vector3(), bob:0,
+const NB = { st:0, M:{}, dinos:[], pteras:[], herds:[], ponds:[], attack:null, walk:false, visitor:false, prot:false, yaw:0, pitch:0, keys:{}, p:new THREE.Vector3(), bob:0,
   esc:null, pad:null, heli:null, cine:null, fleeing:false, dead:false, spino:null, chaseT:0, calmT:0, done:false };
 const NUBX = (() => { const xs = NUBLAR.map(p => p[0]), zs = NUBLAR.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; })();
 NUBX.cx = (NUBX.x0 + NUBX.x1)/2; NUBX.cz = (NUBX.z0 + NUBX.z1)/2;
@@ -6102,8 +6109,13 @@ const nubLand = (x, z, m = 0) => inPoly2(x, z, NUBLAR) && terrainH(x, z) > 3 && 
 // les dinosaures restent au centre de l'île
 const NUBC = { x0: NUBX.x0 + (NUBX.x1 - NUBX.x0)*.27, x1: NUBX.x1 - (NUBX.x1 - NUBX.x0)*.27, z0: NUBX.z0 + (NUBX.z1 - NUBX.z0)*.27, z1: NUBX.z1 - (NUBX.z1 - NUBX.z0)*.27 };
 function nubRand(zA = NUBC.z0, zB = NUBC.z1, clear = true){ zA = Math.max(zA, NUBC.z0); zB = Math.min(zB, NUBC.z1); if (zB - zA < 200){ zA = NUBC.z0; zB = NUBC.z1; } for (let k = 0; k < 600; k++){ const x = NUBC.x0 + Math.random()*(NUBC.x1 - NUBC.x0), z = zA + Math.random()*(zB - zA); const h = terrainH(x, z), sl = Math.abs(terrainH(x + 15, z) - terrainH(x - 15, z)) + Math.abs(terrainH(x, z + 15) - terrainH(x, z - 15)); if (nubLand(x, z) && h < (k < 300 ? 450 : 1200) && sl < (k < 450 ? 18 : 60) && (!clear || k > 300 || !forestK(x, z))) return [x, z]; } return [NUBX.cx, NUBX.cz]; }
-// héliport : à l'ouest, au centre de l'île
-(() => { const z = NUBX.cz; for (let x = NUBX.x0; x < NUBX.x1; x += 40) if (nubLand(x, z)){ let xx = x + 700; for (let k = 0; k < 40 && !nubLand(xx, z); k++) xx += 50; NB.pad = { x: xx, z }; break; } if (!NB.pad) NB.pad = { x: NUBX.cx, z: NUBX.cz }; })();
+// héliport : à l'ouest, au centre de l'île, sur l'endroit le plus plat
+(() => { let best = null, bs = 1e9; const xw = (() => { for (let x = NUBX.x0; x < NUBX.x1; x += 40) if (nubLand(x, NUBX.cz)) return x; return NUBX.cx; })();
+  for (let x = xw + 300; x < xw + 3200; x += 60) for (let z = NUBX.cz - 1600; z <= NUBX.cz + 1600; z += 60){ if (!nubLand(x, z)) continue; let lo = 1e9, hi = -1e9;
+    for (const [a, c] of [[0,0],[30,0],[-30,0],[0,30],[0,-30],[60,0],[-60,0],[0,60],[0,-60]]){ const h = terrainH(x + a, z + c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+    if (lo < 4) continue; const sc = (hi - lo) + Math.abs(z - NUBX.cz)*.004 + (x - xw)*.002; if (sc < bs){ bs = sc; best = { x, z }; } }
+  NB.pad = best || { x: NUBX.cx, z: NUBX.cz }; })();
+(() => { FTILE.hole = [NB.pad.x + 20, NB.pad.z, 90]; const M = new THREE.Matrix4().makeScale(0, 0, 0); for (let t = 0; t < TREES.n; t++) if (Math.hypot(TREES.x[t] - NB.pad.x - 20, TREES.z[t] - NB.pad.z) < 90){ TREES.h[t] = 0; TREES.ims[TREES.kind[t]].setMatrixAt(TREES.slot[t], M); } TREES.ims.forEach(im => im.instanceMatrix.needsUpdate = true); })();
 // avion qui attend au sud, au bord de la piste de NUB
 (() => { const r = RUNWAYS.find(r => r.ap && r.ap.code === 'NUB'); if (!r) return; const L = Math.hypot(r.x2 - r.x1, r.z2 - r.z1), dx = (r.x2 - r.x1)/L, dz = (r.z2 - r.z1)/L;
   NB.esc = { x: r.x1 + dx*160 - dz*70, z: r.z1 + dz*160 + dx*70, h: Math.atan2(dx, dz), r }; })();
@@ -6117,26 +6129,40 @@ function nubLoad(){
   Promise.all(['spino', 'tri', 'para', 'ptera', 'heliport', 'ec135'].map(n => ($('nub_' + n) ? new Promise((ok, ko) => L.parse(b64ToBufSync($('nub_' + n).textContent.trim()), '', ok, ko)) : L.loadAsync('assets/nublar/' + n + '.glb')).then(g => NB.M[n] = g)))
     .then(nubSpawn).catch(e => { console.warn('Isla Nublar', e); NB.st = 0; NB.fail = (NB.fail || 0) + 1; });
 }
+function nubPlainPt(i){ const P = NUB_PL[i % NUB_PL.length]; for (let k = 0; k < 80; k++){ const a = Math.random()*6.283, r = Math.sqrt(Math.random())*P[2]*.7, x = P[0] + Math.cos(a)*r, z = P[1] + Math.sin(a)*r; if (nubLand(x, z) && !NB.ponds.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 8)) return [x, z]; } return nubRand(); }
+// points d'eau : une mare dans chaque plaine, à l'endroit le plus plat
+function nubPonds(){
+  const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 20, 64, 64, 64); gr.addColorStop(0, 'rgba(40,95,110,.95)'); gr.addColorStop(.8, 'rgba(55,110,105,.9)'); gr.addColorStop(1, 'rgba(70,90,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  for (const [a, b, R] of NUB_PL){ let best = null, bs = 1e9;
+    for (let k = 0; k < 300; k++){ const x = a + (Math.random() - .5)*R, z = b + (Math.random() - .5)*R; if (!nubLand(x, z)) continue; let lo = 1e9, hi = -1e9; for (let i = 0; i < 12; i++) for (const rr of [20, 40]){ const h = terrainH(x + Math.cos(i*.524)*rr, z + Math.sin(i*.524)*rr); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo < bs){ bs = hi - lo; best = [x, z, hi]; } }
+    if (!best) continue; const r = 28 + Math.random()*18, m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshPhongMaterial({ map:tex, transparent:true, shininess:90, specular:0x99bbcc, depthWrite:false }));
+    m.rotation.x = -Math.PI/2; m.scale.y = .7 + Math.random()*.5; m.position.set(best[0], best[2] + .2, best[1]); m.renderOrder = 1; scene.add(m); NB.ponds.push({ x: best[0], z: best[1], r, m }); }
+}
 function nubSpawn(){
-  const M = NB.M;
+  const M = NB.M; NB.ponds = NB.ponds || []; nubPonds();
   const mk = (kind, len, names, x, z, extra = {}) => { const g = nubFit(M[kind].scene, len), d = Object.assign({ kind, g, x, z, h: Math.random()*6.283, v: 0, cur: null }, nubMix(g, M[kind], names), extra); NB.dinos.push(d); nubPlay(d, 'idle', 0); return d; };
   // spinosaure seul au nord
   { const [x, z] = nubRand(NUBC.z0, (NUBC.z0 + NUBC.z1)/2); NB.spino = mk('spino', 15, { idle:/^Idle$/, walk:/^Walk$/, run:/^Run$/, kill:/^Kill$/ }, x, z, { herd:null, tx:x, tz:z, wait:0 }); }
   // troupeaux : 6 tricératops et 5 parasaurolophus
-  for (const [kind, n, len, names, zf] of [['tri', 6, 8, { idle:/idle_triceratops$/, walk:/walk$/, run:/run$/ }, .62], ['para', 5, 9.5, { idle:/eating$/, walk:/walk$/, run:/run$/ }, .45]]){
-    const [x, z] = nubRand(NUBC.z0 + (NUBC.z1 - NUBC.z0)*(zf - .2), NUBC.z0 + (NUBC.z1 - NUBC.z0)*(zf + .2)), H = { x, z, tx:x, tz:z, wait: 5 + Math.random()*20, kind }; NB.herds.push(H);
+  const TRI = { idle:/idle_triceratops$/, walk:/walk$/, run:/run$/ }, PARA = { idle:/eating$/, walk:/walk$/, run:/run$/ };
+  for (const [kind, n, len, names, pi] of [['tri', 6, 8, TRI, 0], ['tri', 6, 8, TRI, 2], ['tri', 4, 8, TRI, 4], ['para', 5, 9.5, PARA, 1], ['para', 5, 9.5, PARA, 3], ['para', 4, 9.5, PARA, 0]]){
+    const [x, z] = nubPlainPt(pi), H = { x, z, tx:x, tz:z, wait: 5 + Math.random()*20, kind, pi }; NB.herds.push(H);
     for (let i = 0; i < n; i++){ const a = i/n*6.283, r = 14 + Math.random()*16; mk(kind, len*(.9 + Math.random()*.2), names, x + Math.cos(a)*r, z + Math.sin(a)*r, { herd:H, ox: Math.cos(a)*r, oz: Math.sin(a)*r }); } }
   // ptéranodons qui tournent au-dessus de l'île
-  for (let i = 0; i < 6; i++){ const g = nubFit(M.ptera.scene, 7, true), d = Object.assign({ g, a: Math.random()*6.283, R: 600 + Math.random()*1300, y: 260 + Math.random()*420, w: (.025 + Math.random()*.02)*(Math.random() < .5 ? -1 : 1), cx: NUBX.cx + (Math.random() - .5)*1200, cz: NUBX.cz + (Math.random() - .5)*1500 }, nubMix(g, M.ptera, { fly:/./ }));
+  for (let i = 0; i < 10; i++){ const g = nubFit(M.ptera.scene, 7, true), d = Object.assign({ g, a: Math.random()*6.283, R: 600 + Math.random()*1300, y: 260 + Math.random()*420, w: (.025 + Math.random()*.02)*(Math.random() < .5 ? -1 : 1), cx: NUBX.cx + (Math.random() - .5)*1200, cz: NUBX.cz + (Math.random() - .5)*1500 }, nubMix(g, M.ptera, { fly:/./ }));
     d.A.fly.play(); d.A.fly.time = Math.random()*2; NB.pteras.push(d); }
   // héliport
-  { const g = nubFit(M.heliport.scene, 32, true); g.position.set(NB.pad.x, Math.max(...[[0,0],[14,0],[-14,0],[0,14],[0,-14]].map(([a, b]) => terrainH(NB.pad.x + a, NB.pad.z + b))) - .3, NB.pad.z); NB.padObj = g; }
+  { const g = nubFit(M.heliport.scene, 32, true); g.traverse(m => { if (!m.isMesh) return; if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); m.material = [].concat(m.material).map(mt => new THREE.MeshLambertMaterial({ map: mt.map || null, color: mt.map ? 0xffffff : 0x9aa0a6, side: THREE.DoubleSide })); if (m.material.length === 1) m.material = m.material[0]; }); g.position.set(NB.pad.x, Math.max(...[[0,0],[14,0],[-14,0],[0,14],[0,-14]].map(([a, b]) => terrainH(NB.pad.x + a, NB.pad.z + b))) - .3, NB.pad.z); NB.padObj = g;
+    const b = new THREE.Box3().setFromObject(g), cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+    x.fillStyle = '#3a3f44'; x.beginPath(); x.arc(128, 128, 126, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 10; x.beginPath(); x.arc(128, 128, 100, 0, 7); x.stroke(); x.fillStyle = '#ffd200'; x.font = 'bold 150px Arial'; x.textAlign = 'center'; x.fillText('H', 128, 182);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const d = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshLambertMaterial({ map:t, polygonOffset:true, polygonOffsetFactor:-2 }));
+    d.rotation.x = -Math.PI/2; d.position.set(NB.pad.x, b.max.y + .06, NB.pad.z); scene.add(d); }
   NB.st = 2;
 }
 const _nv = new THREE.Vector3();
 function nubDinoStep(dt, near){
   for (const H of NB.herds){ H.wait -= dt; const d = Math.hypot(H.tx - H.x, H.tz - H.z);
-    if (d < 8){ if (H.wait <= 0){ const [x, z] = nubRand(H.z - 900, H.z + 900); if (Math.hypot(x - H.x, z - H.z) < 1500){ H.tx = x; H.tz = z; H.wait = 12 + Math.random()*30; } } H.mv = false; }
+    if (d < 8){ if (H.wait <= 0){ if (Math.random() < .15) H.pi = Math.floor(Math.random()*NUB_PL.length); const [x, z] = nubPlainPt(H.pi); H.tx = x; H.tz = z; H.wait = 15 + Math.random()*35; } H.mv = false; }
     else { const sp = (H.flee ? 6 : 1.6)*dt; H.x += (H.tx - H.x)/d*sp; H.z += (H.tz - H.z)/d*sp; H.mv = true; } }
   const S0 = NB.spino;
   if (S0){ S0.wait -= dt; let run = false;
@@ -6198,6 +6224,15 @@ function nubWalkStart(){
 function nubWalkStop(){ NB.walk = false; document.body.classList.remove('walk'); $('walkHud').style.display = 'none'; $('walkX').style.display = 'none'; try { document.exitPointerLock(); } catch(e){} }
 addEventListener('keydown', e => { if (!NB.walk) return; NB.keys[e.key.toLowerCase()] = true; if (/^(arrow|[zqsdwa ])/.test(e.key.toLowerCase()) || e.key === 'Shift') e.stopPropagation(); }, true);
 addEventListener('keyup', e => { NB.keys[e.key.toLowerCase()] = false; }, true);
+// touche 1 après un crash (ou à pied) : on se retrouve devant l'héliport d'Isla Nublar
+addEventListener('keydown', e => { if (e.key !== '1' && e.code !== 'Digit1' && e.code !== 'Numpad1') return; if (!HM3 || !F || NB.cine || NB.dead || !(F.crashed || NB.walk)) return; if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  e.preventDefault(); e.stopPropagation(); nubToHelipad(); }, true);
+function nubToHelipad(){
+  $('crash').style.display = 'none'; if (!NB.walk) nubWalkStart(); NB.done = false;
+  let x = NB.pad.x + 45, z = NB.pad.z; for (let k = 0; k < 20 && !nubLand(x, z); k++) x -= 5;
+  NB.p.set(x, terrainH(x, z) + 1.7, z); NB.start = NB.p.clone(); NB.yaw = Math.atan2(-(NB.pad.x - x), -(NB.pad.z - z)); NB.pitch = clamp(Math.atan2((NB.padObj ? NB.padObj.position.y : terrainH(NB.pad.x, NB.pad.z)) - NB.p.y, 45), -.6, .2);
+  msg('🚁 Tu es devant l’héliport : avance dessus pour appeler l’hélicoptère');
+}
 addEventListener('mousemove', e => { if (!NB.walk || document.pointerLockElement !== renderer.domElement) return; NB.yaw -= e.movementX*.0025; NB.pitch = clamp(NB.pitch - e.movementY*.0025, -1.3, 1.3); });
 setTimeout(() => renderer.domElement.addEventListener('click', () => { if (NB.walk && document.pointerLockElement !== renderer.domElement) try { renderer.domElement.requestPointerLock(); } catch(e){} }), 0);
 function nubWalkStep(dt){
@@ -6213,7 +6248,7 @@ function nubWalkStep(dt){
   const dE = NB.esc ? Math.hypot(NB.esc.x - NB.p.x, NB.esc.z - NB.p.z) : 1e9, dH = Math.hypot(NB.pad.x - NB.p.x, NB.pad.z - NB.p.z), dS = NB.spino ? Math.hypot(NB.spino.x - NB.p.x, NB.spino.z - NB.p.z) : 1e9;
   const brg = (x, z) => { const a = Math.atan2(x - NB.p.x, -(z - NB.p.z)), y = ((-NB.yaw) % 6.283 + 6.283) % 6.283; const rel = ((a - y)/D2R + 540) % 360 - 180; return rel < -20 ? '⬅' : rel > 20 ? '➡' : '⬆'; };
   $('walkHud').innerHTML = `${NB.visitor ? '🦕 <b>Mode visiteur</b> · tu es protégé' : '🦖 <b>Survie sur Isla Nublar</b>'}<div class="wh2">✈ Avion qui attend au sud (NUB) : ${brg(NB.esc.x, NB.esc.z)} ${(dE/1000).toFixed(2)} km · 🚁 Héliport à l’ouest : ${brg(NB.pad.x, NB.pad.z)} ${(dH/1000).toFixed(2)} km</div>` +
-    (!NB.visitor && dS < 400 ? `<div class="wh2 dz">⚠ Spinosaure à ${Math.round(dS)} m ${NB.chaseT > 0 ? ': IL TE CHASSE, COURS (Maj) !' : ''}</div>` : '') + `<div class="wh2">Z/W Q S D ou flèches pour marcher · Maj pour courir · souris pour regarder (clique d’abord)</div>`;
+    (!NB.visitor && dS < 400 ? `<div class="wh2 dz">⚠ Spinosaure à ${Math.round(dS)} m ${NB.chaseT > 0 ? ': IL TE CHASSE, COURS (Maj) !' : ''}</div>` : '') + `<div class="wh2">Z/W Q S D ou flèches pour marcher · Maj pour courir · souris pour regarder (clique d’abord) · 1 : aller à l’héliport</div>`;
   if (dE < 22 && !NB.done){ NB.done = true; nubEscape(); }
   if (dH < 16 && !NB.done){ NB.done = true; nubHeliCall(); }
   for (const H of NB.herds) H.flee = Math.hypot(H.x - NB.p.x, H.z - NB.p.z) < 40;
