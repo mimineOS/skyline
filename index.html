@@ -3480,7 +3480,7 @@ function spawnCrash(kind, sev='heavy', opts={}){
     for (let i=0;i<25;i++){ const d=new THREE.Vector3(Math.random()-.5, .4+Math.random()*.6, Math.random()-.5).normalize(); particle(smokeTex, p.clone().add(new THREE.Vector3(0,3,0)), d.multiplyScalar(4+Math.random()*6), 5+Math.random()*4, 10, 45, false, .6, .5, 1.5); }
     for (let i=0;i<10;i++) particle(fireTex, p.clone().add(new THREE.Vector3((Math.random()-.5)*dims.span*.5, 2, (Math.random()-.5)*dims.len*.4)), new THREE.Vector3(0,5,0), 1+Math.random(), 4, 12, true, .7, .5, 2);
     wreck.forEach(w => { if (!w.clod) w.burn = (medium || !boom) && !light ? 12 + Math.random()*10 : 5 + Math.random()*6; });
-    if (medium || !light) for (let i=0;i<20;i++){ const d=new THREE.Vector3(Math.random()-.5, Math.random()*.7, Math.random()-.5).normalize(); particle(fireTex, p.clone().add(new THREE.Vector3(0,2,0)), d.multiplyScalar(5+Math.random()*10), 1+Math.random(), 6, 22, true, .6, .8, 3); }
+    if (medium || !light){ fuelSpill(p, light ? 2 : 4); for (let i=0;i<20;i++){ const d=new THREE.Vector3(Math.random()-.5, Math.random()*.7, Math.random()-.5).normalize(); particle(fireTex, p.clone().add(new THREE.Vector3(0,2,0)), d.multiplyScalar(5+Math.random()*10), 1+Math.random(), 6, 22, true, .6, .8, 3); } }
     return;
   }
   if (water){
@@ -3492,13 +3492,12 @@ function spawnCrash(kind, sev='heavy', opts={}){
     return;
   }
   // éclair + boule de feu + champignon (le kérosène qui s'enflamme monte en colonne et s'étale en chapeau)
-  flash = new THREE.PointLight(0xffaa55, 8, 900, 1.6); flash.position.copy(p).add(new THREE.Vector3(0,15,0)); scene.add(flash);
-  spawnBlast(p.clone().add(new THREE.Vector3(0, 2, 0)), clamp(dims.len*.75, 14, 50));
-  mushroom(crush ? crush.nose : p, clamp(dims.len/35, .5, 1.8)); addFire(p, 150, clamp(dims.len/30, .6, 2));
-  for (let i=0;i<40;i++){ const d=new THREE.Vector3(Math.random()-.5, Math.random()*.9, Math.random()-.5).normalize();
-    particle(fireTex, p.clone().addScaledVector(d, Math.random()*8).add(new THREE.Vector3(0,3,0)), d.multiplyScalar(12+Math.random()*26).add(F.vel.clone().multiplyScalar(.25)), 1.1+Math.random()*1.4, 10+Math.random()*10, 40+Math.random()*30, true, .55, .9, 4); }
-  for (let i=0;i<30;i++){ const d=new THREE.Vector3(Math.random()-.5, .3+Math.random()*.7, Math.random()-.5).normalize();
-    particle(smokeTex, p.clone().add(new THREE.Vector3(0,6,0)), d.multiplyScalar(6+Math.random()*12), 6+Math.random()*6, 18, 80, false, .8, .5, 2); }
+  const kB = clamp(dims.len*.75, 14, 50);
+  spawnBlast(p.clone().add(new THREE.Vector3(0, 2, 0)), kB, { vel: F.vel });
+  if (eKt > 260 || vImp > 45) mushroom(crush ? crush.nose : p, clamp(dims.len/35, .5, 1.8)); addFire(p, 150, clamp(dims.len/30, .6, 2));
+  fuelSpill(p, Math.round(clamp(dims.len/6, 4, 9)));
+  // explosions secondaires : réservoirs des ailes puis moteurs, là où les pièces ont été projetées
+  for (const id of Object.keys(PARTS)) if (/^(wingIn|eng)/.test(id) && Math.random() < .8) blastLater(() => PARTS[id] ? partWorld(id) : null, .18 + Math.random()*1.5, kB*(.42 + Math.random()*.3));
   // débris
   const N = 70, geo = new THREE.BoxGeometry(1,1,1); debris = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color:0xcfd2d5, roughness:.6, metalness:.4}), N); debrisData = [];
   const cols = [0xe8e8e8, 0xb0b4b8, 0x8a1c14, 0x303234];
@@ -3515,7 +3514,7 @@ function spawnCrash(kind, sev='heavy', opts={}){
    (jaune au cœur, orange puis rouge sombre sur les bords) qui gonflent, s'assombrissent en fumée noire éclairée par le soleil
    et montent en colonne ; poussière soulevée au sol, éclats incandescents. Inspiré de « Stylized Explosion FX » de Binbun3D (CC0),
    avec au cœur l'explosion animée « Animated Explosion FX » d'adarose (Sketchfab, CC-BY-NC-SA 4.0). ===================== */
-const EXPL = { list:[], jelly:null, jellyClip:null, loading:false };
+const EXPL = { list:[], later:[], jelly:null, jellyClip:null, loading:false };
 const NOISE_GLSL = `
 float h3(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
 float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3. - 2.*f);
@@ -3561,52 +3560,63 @@ function explLoadJelly(){
     l.parse(b64ToBufSync($('glbexpl').textContent.trim()), '', g => { g.scene.traverse(o => { if (o.isMesh){ o.frustumCulled = false; o.material.toneMapped = false; } }); EXPL.jelly = g.scene; EXPL.jellyClip = g.animations[0]; }, e => console.warn('explosion animée', e)); } catch(e){ console.warn(e); }
 }
 // size = rayon de la boule de feu (m) ; opt.air : en vol (pas de poussière au sol) ; opt.small : moins de bouffées
+// Explosion façon « Archipel of disaster » : éclair bref + onde de choc, boule de feu faite de bouffées,
+// colonne qui monte, fumée noire qui reste, gerbe d'étincelles, anneau de poussière au sol, morceaux enflammés qui laissent une traînée.
+// size ≈ rayon de l'éclair (m) ; k = size/17
+const _shockGeo = new THREE.SphereGeometry(1, 20, 14);
+const sparkTex = mkTex([[0,'rgba(255,250,220,1)'],[.3,'rgba(255,200,90,.9)'],[1,'rgba(255,120,20,0)']]);
 function spawnBlast(pos, size = 25, opt = {}){
-  explLoadJelly();
+  const k = Math.max(.15, size/17), sq = Math.sqrt(k), vel = opt.vel || new THREE.Vector3(), dv = vel.clone().multiplyScalar(.35), q = opt.small ? .35 : .72;
+  const gy = Math.max(terrainH(pos.x, pos.z), 0), low = !opt.air && pos.y - gy < 14*k, water = terrainH(pos.x, pos.z) < 0;
   const G = new THREE.Group(); G.position.copy(pos); scene.add(G);
-  const E = { G, t:0, size, parts:[], life:0 };
-  const core = new THREE.Mesh(_explGeo, new THREE.MeshBasicMaterial({ color:0xfff3d0, transparent:true, opacity:.9, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false }));
-  G.add(core); E.parts.push({ m:core, kind:'core' });
-  const nP = opt.small ? 12 : 26;
-  for (let i = 0; i < nP; i++){
-    const m = new THREE.Mesh(_explGeo, explMat()), late = i > nP*.55;
-    const d = new THREE.Vector3(Math.random() - .5, opt.air ? Math.random() - .5 : Math.random()*.8 + .05, Math.random() - .5).normalize();
-    const u = { d, r: size*(late ? .5 + Math.random()*.6 : .2 + Math.random()*.9), s: size*(.35 + Math.random()*.4), off: late ? .15 + Math.random()*.5 : Math.random()*.08,
-      rise: size*(late ? .16 + Math.random()*.1 : .05 + Math.random()*.08), cool: 1.1 + Math.random()*1.4, life: 12 + Math.random()*10, spin: (Math.random() - .5)*.3 };
-    if (late){ u.d.x *= .45; u.d.z *= .45; }   // les bouffées tardives forment la colonne qui monte
-    m.userData = u; m.rotation.set(Math.random()*6, Math.random()*6, Math.random()*6); m.visible = false; G.add(m); E.parts.push({ m, kind:'puff' }); E.life = Math.max(E.life, u.off + u.life);
-  }
-  if (!opt.air){ for (let i = 0; i < 8; i++){   // poussière soulevée tout autour au ras du sol
-    const m = new THREE.Mesh(_explGeo, explMat()); const a = i/8*Math.PI*2 + Math.random()*.4;
-    m.userData = { d:new THREE.Vector3(Math.cos(a), .02, Math.sin(a)), r:size*(1.6 + Math.random()*.8), s:size*.45, off:.05, rise:size*.015, cool:.05, life:6 + Math.random()*4, spin:0, dust:true, sy:.45 };
-    m.material.uniforms.uFire.value = 0; m.visible = false; G.add(m); E.parts.push({ m, kind:'puff' }); } }
-  const nB = opt.small ? 14 : 34;
-  for (let i = 0; i < nB; i++){ const m = new THREE.Mesh(_bitGeo, new THREE.MeshBasicMaterial({ color:0xffc070, transparent:true, toneMapped:false }));
-    const v = new THREE.Vector3(Math.random() - .5, Math.random()*.9 + .2, Math.random() - .5).normalize().multiplyScalar(size*(1 + Math.random()*1.8));
-    m.userData = { v, p:new THREE.Vector3() }; m.scale.setScalar(size*.1); G.add(m); E.parts.push({ m, kind:'bit' }); }
-  if (EXPL.jelly){ const j = EXPL.jelly.clone(true); j.scale.setScalar(size/3.2); G.add(j); const mix = new THREE.AnimationMixer(j); const a = mix.clipAction(EXPL.jellyClip); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.play(); E.jelly = { j, mix }; }
-  const L = new THREE.PointLight(0xff9a40, 14, size*45, 1.6); L.position.y = size*.6; G.add(L); E.light = L;
+  const E = { G, t:0, size, parts:[], life:2.5, trails:[] };
+  const shock = (R, life, a, col, y) => { const m = new THREE.Mesh(_shockGeo, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:a, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false }));
+    if (y != null){ m.position.y = y - pos.y; m.scale.y = .25; } m.userData = { R, life, a, flat: y != null }; G.add(m); E.parts.push({ m, kind:'shock' }); };
+  if (k > .3){ shock(17*k*.7, .24, .95, 0xfff0c8); shock(38*k*.7, .55, .14, 0xbfd0f2); if (low) shock(44*k*.7, .9, .2, 0x9e9a8c, gy + .6); }
+  const N = n => Math.max(2, Math.round(n*q)), dir = () => new THREE.Vector3(Math.random() - .5, Math.random()*.9 - .12, Math.random() - .5).normalize();
+  for (let i = N(46); i--;){ const d = dir(), sp = (5 + Math.random()*11)*sq, s0 = (2.6 + Math.random()*2.6)*k*2.4, life = 1.1 + Math.random()*1.5;
+    particle(fireTex, pos.clone().addScaledVector(d, 1.2*k), d.multiplyScalar(sp).add(dv), life, s0, s0 + 3.3*k*life*2.4, true, .97, .9, 1.8); }
+  for (let i = N(22); i--;){ const d = dir(), s0 = (3 + Math.random()*2.6)*k*2.2, life = 1.9 + Math.random()*1.7;
+    particle(fireTex, pos.clone().addScaledVector(d, .5*k), d.multiplyScalar(3*k).add(dv).add(new THREE.Vector3(0, 5 + Math.random()*7, 0)), life, s0, s0 + 2.6*k*life*1.6, true, .9, .6, 3.2); }
+  for (let i = N(40); i--;){ const d = dir(), s0 = (3 + Math.random()*3)*k*2.6, life = 7 + Math.random()*9;
+    const sp = particle(smokeTex, pos.clone().addScaledVector(d, 2*k), d.multiplyScalar((3 + Math.random()*5)*sq).add(dv).add(new THREE.Vector3(0, 2 + Math.random()*7, 0)), life, s0, s0 + 1.7*k*life*2.6, false, .85, .6, 1.2);
+    if (sp) sp.material.color.setHex(0x1c1a18); }
+  for (let i = N(60); i--;){ const d = dir(); particle(sparkTex, pos.clone(), d.multiplyScalar((16 + Math.random()*42)*sq).add(dv), .6 + Math.random()*2, .5*sq, .25*sq, true, 1, .3, -9.8); }
+  if (low) for (let i = N(34); i--;){ const a = Math.random()*6.283, r = (11 + Math.random()*12)*sq;
+    const sp = particle(smokeTex, new THREE.Vector3(pos.x + Math.cos(a)*2*k, gy + .6, pos.z + Math.sin(a)*2*k), new THREE.Vector3(Math.cos(a)*r, .8 + Math.random()*2, Math.sin(a)*r), 2.4 + Math.random()*2.4, 1.5*k*2, 1.5*k*2 + 2.6*k*4, false, .5, .5, .1);
+    if (sp) sp.material.color.setHex(water ? 0xdde6ea : 0x85705a); }
+  if (!opt.small) for (let i = N(9); i--;){ const d = dir(); E.trails.push({ p: pos.clone(), v: d.multiplyScalar((14 + Math.random()*24)*sq).add(dv).add(new THREE.Vector3(0, 8, 0)), t: 1.6 + Math.random()*2.6, s: .35*k, e:0 }); }
+  const L = new THREE.PointLight(0xff9a40, 10*Math.min(2, k), 60*k + 40, 1.6); L.position.y = 4*k; G.add(L); E.light = L; E.k = k;
   EXPL.list.push(E); return E;
 }
+// explosions secondaires (réservoirs d'aile puis moteurs) : se déclenchent sur les pièces là où elles sont
+function blastLater(getPos, delay, size){ EXPL.later.push({ getPos, t: delay, size }); }
 function updExpl(dt){
-  for (let k = EXPL.list.length - 1; k >= 0; k--){ const E = EXPL.list[k], S0 = E.size; E.t += dt; const t = E.t;
-    for (const P of E.parts){ const m = P.m, u = m.userData;
-      if (P.kind === 'core'){ m.scale.setScalar(S0*(.35 + .5*clamp(t/.12, 0, 1))); m.material.opacity = .9*clamp(1 - t/.28, 0, 1); m.visible = m.material.opacity > 0; }
-      else if (P.kind === 'puff'){ const tt = t - u.off; m.visible = tt > 0 && tt < u.life; if (!m.visible) continue;
-        const g = 1 - Math.exp(-tt*(u.dust ? 2.2 : 4.5)), grow = 1 + tt*(u.dust ? .1 : .07);
-        m.scale.set(u.s*(.3 + .9*g)*grow, u.s*(.3 + .9*g)*grow*(u.sy || 1), u.s*(.3 + .9*g)*grow);
-        m.position.copy(u.d).multiplyScalar(u.r*g); m.position.y += u.rise*tt*(1 + tt*.05) + (u.dust ? 0 : u.s*.3);
-        m.rotation.y += u.spin*dt;
-        const U = m.material.uniforms; U.uT.value = t; if (!u.dust) U.uFire.value = clamp(1.15 - tt/u.cool, 0, 1);
-        U.uAlpha.value = (u.dust ? .5 : .95)*clamp(1 - (tt - u.life*.55)/(u.life*.45), 0, 1); U.uDiss.value = clamp((tt - u.life*.35)/(u.life*.65), 0, 1)*.7; }
-      else if (P.kind === 'bit'){ u.v.y -= 9.81*dt*1.4; u.p.addScaledVector(u.v, dt); m.position.copy(u.p); m.lookAt(_explV.copy(u.p).add(u.v).add(E.G.position)); m.material.opacity = clamp(1.5 - t/1.6, 0, 1); m.visible = m.material.opacity > 0; }
-    }
-    if (E.jelly){ E.jelly.mix.update(dt); if (t > 1.9) E.jelly.j.visible = false; }
-    E.light.intensity = 14*Math.max(0, 1 - t/1.5);
-    if (t > E.life + .5){ scene.remove(E.G); E.parts.forEach(P => P.m.material.dispose()); EXPL.list.splice(k, 1); }
+  for (let i = EXPL.later.length - 1; i >= 0; i--){ const b = EXPL.later[i]; b.t -= dt; if (b.t > 0) continue; EXPL.later.splice(i, 1); const p = b.getPos(); if (p){ spawnBlast(p, b.size); shakeT = Math.max(shakeT, .6); hitSfx('metal', .9, p, .7); } }
+  for (let k = EXPL.list.length - 1; k >= 0; k--){ const E = EXPL.list[k]; E.t += dt; const t = E.t;
+    for (const P of E.parts){ const m = P.m, u = m.userData; if (P.kind !== 'shock') continue;
+      const f = clamp(t/u.life, 0, 1); const r = u.R*(1 - Math.pow(1 - f, 3)); m.scale.set(r, u.flat ? r*.25 : r, r); m.material.opacity = u.a*(1 - f)*(1 - f); m.visible = f < 1; }
+    for (const T of E.trails){ if (T.t <= 0) continue; T.t -= dt; T.v.y -= 9.81*dt*.8; T.v.multiplyScalar(Math.exp(-dt*.25)); T.p.addScaledVector(T.v, dt);
+      const g = Math.max(terrainH(T.p.x, T.p.z), 0); if (T.p.y < g){ T.p.y = g + .1; T.v.set(T.v.x*.3, Math.abs(T.v.y)*.25, T.v.z*.3); }
+      T.e += dt*18; while (T.e > 1){ T.e--; particle(fireTex, T.p.clone(), T.v.clone().multiplyScalar(.12), .35 + Math.random()*.4, T.s*3, T.s*6, true, .95, .5, .6);
+        if (Math.random() < .5){ const sp = particle(smokeTex, T.p.clone(), T.v.clone().multiplyScalar(.06), 2.4 + Math.random()*2.2, T.s*4, T.s*12, false, .6, .4, .4); if (sp) sp.material.color.setHex(0x22201e); } } }
+    E.light.intensity = 10*Math.min(2, E.k)*Math.max(0, 1 - t/1.2)*(.85 + Math.random()*.3);
+    if (t > E.life && E.trails.every(T => T.t <= 0)){ scene.remove(E.G); E.parts.forEach(P => P.m.material.dispose()); EXPL.list.splice(k, 1); }
   }
 }
-function clearExpl(){ for (const E of EXPL.list){ scene.remove(E.G); E.parts.forEach(P => P.m.material.dispose()); } EXPL.list.length = 0; }
+// carburant répandu : flaques qui brûlent un moment, puis fument, et laissent une trace noire
+const POOLS = [], SCORCH = [];
+const scorchTex = mkTex([[0,'rgba(6,5,4,.92)'],[.55,'rgba(14,11,8,.7)'],[.8,'rgba(25,20,15,.35)'],[1,'rgba(30,25,20,0)']]);
+function addScorch(x, z, r){ if (terrainH(x, z) < 0 || SCORCH.length > 30) return;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(1, 18), new THREE.MeshBasicMaterial({ map:scorchTex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-6, polygonOffsetUnits:-12 }));
+  m.rotation.x = -Math.PI/2; m.rotation.z = Math.random()*6; m.scale.set(r*(.8 + Math.random()*.5), r*(.8 + Math.random()*.5), 1); m.position.set(x, terrainH(x, z) + .15, z); scene.add(m); SCORCH.push(m); }
+function fuelSpill(p, n){ for (let i = 0; i < n; i++){ const x = p.x + (Math.random() - .5)*n*2.4*1.5, z = p.z + (Math.random() - .5)*n*2.4*1.5, g = terrainH(x, z);
+  if (g < 0 || p.y - g > 8 || POOLS.length > 14) continue; const s = .45 + Math.random()*.7; POOLS.push({ p: new THREE.Vector3(x, g + .2, z), t: 25 + Math.random()*30, size: s, delay: Math.random()*2.5 }); addScorch(x, z, 1.4 + s*2.6*2); } }
+function poolStep(dt){ for (let i = POOLS.length - 1; i >= 0; i--){ const f = POOLS[i]; if ((f.delay -= dt) > 0) continue; f.t -= dt; if (f.t <= 0){ POOLS.splice(i, 1); continue; }
+  const smoke = f.t < 6, s = f.size*(smoke ? .8 : Math.min(1, f.t/15))*2;
+  if (!smoke) for (let n = dt*(s > 1.6 ? 16 : 10); n > 0; n--) if (Math.random() < n) particle(fireTex, f.p.clone().add(new THREE.Vector3((Math.random() - .5)*s*2.6, s*.3, (Math.random() - .5)*s*2.6)), new THREE.Vector3(0, 2.2 + Math.random()*2.4*s, 0), .5 + Math.random()*.9, s*1.6, s*3.2, true, .9, .3, 2.6);
+  if (Math.random() < dt*(smoke ? 5 : 7)){ const sp = particle(smokeTex, f.p.clone().add(new THREE.Vector3(0, smoke ? .2 : s*2.2, 0)), new THREE.Vector3(0, smoke ? 2.6 : 4 + s*1.6, 0), 7 + Math.random()*7, s*2 + .4, s*2 + .4 + (s*1.25 + .3)*14, false, smoke ? .45 : .8, .3, .7); if (sp) sp.material.color.setHex(smoke ? 0x575859 : 0x161412); } } }
+function clearExpl(){ for (const E of EXPL.list){ scene.remove(E.G); E.parts.forEach(P => P.m.material.dispose()); } EXPL.list.length = 0; EXPL.later.length = 0; POOLS.length = 0; for (const m of SCORCH.splice(0)){ scene.remove(m); m.geometry.dispose(); m.material.dispose(); } }
 
 function clearCrashFx(){
   clearExpl();
@@ -3620,7 +3630,7 @@ function clearCrashFx(){
 }
 const _M = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3();
 function updFx(dt){
-  updFires(dt); updExpl(dt); vjFireFx(dt);
+  updFires(dt); updExpl(dt); poolStep(dt); vjFireFx(dt);
   // particules
   for (let i=fx.length-1;i>=0;i--){ const s=fx[i], u=s.userData; u.life+=dt; const t=u.life/u.max;
     if (t>=1){ scene.remove(s); s.material.dispose(); fx.splice(i,1); continue; }
@@ -5209,8 +5219,8 @@ function missileStep(dt){
   for (let i = AZ.missiles.length - 1; i >= 0; i--){ const M = AZ.missiles[i]; M.t += dt; const tp = M.target === 'me' ? F.pos : M.target.obj ? M.target.obj.position : null;
     if (!tp || M.t > 40 || (M.target === 'me' && F.crashed)){ scene.remove(M.m); AZ.missiles.splice(i, 1); continue; }
     const want = tp.clone().sub(M.m.position), d = want.length(); const sp = Math.min(680, 220 + M.t*180); want.normalize().multiplyScalar(sp); M.v.lerp(want, Math.min(1, dt*3)); M.m.position.addScaledVector(M.v, dt); M.m.lookAt(M.m.position.clone().sub(M.v));
-    M.trail -= dt; if (M.trail <= 0 && typeof spawnBlast === 'function'){ M.trail = .12; spawnBlast(M.m.position.clone(), 2.5, { small:true, air:true }); }
-    if (d < 28){ scene.remove(M.m); AZ.missiles.splice(i, 1); spawnBlast(tp.clone(), 26, { air:true });
+    M.trail -= dt; if (M.trail <= 0){ M.trail = .05; particle(fireTex, M.m.position.clone(), M.v.clone().multiplyScalar(-.05), .25, 1.6, 3, true, .9, .5, 0); const sp = particle(smokeTex, M.m.position.clone(), new THREE.Vector3(0, .5, 0), 4 + Math.random()*2, 1.5, 7, false, .55, .5, .2); if (sp) sp.material.color.setHex(0xd8d8d8); }
+    if (d < 28){ scene.remove(M.m); AZ.missiles.splice(i, 1); spawnBlast(tp.clone().addScaledVector(M.v, -.02), 9, { air:true, vel: M.target === 'me' ? F.vel : undefined }); explosionSound(false);
       if (M.target === 'me'){ const side = Math.random() < .5 ? 'L' : 'R'; detachPart('wingOut' + side, { up: 6 }); S.lost.add('wingIn' + side); F.eng.forEach((e, k) => { if (k % 2 === (side === 'L' ? 0 : 1)){ e.fire = true; e.run = false; } }); msg('💥 Touché par un missile sol-air ! L’aile est arrachée, l’avion part en vrille.'); }
       else if (M.target.obj && typeof npcCrash === 'function') npcCrash(M.target, true); } }
 }
