@@ -311,7 +311,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
  <div id="cvrDot" title="Enregistreur CVR actif (micro + alarmes)">● CVR</div>
  <button id="bCvr" title="Couper / remettre l’enregistrement du CVR (touche réglable dans les commandes, 9 par défaut)">● CVR ON</button>
  <button id="bFail" title="Déclencher une panne">PANNES</button>
- <button id="bWx" title="Météo et état de la piste">MÉTÉO</button>
+ <button id="bWx" title="Météo et état de la piste">MÉTÉO</button><span id="wxTemp" style="position:absolute;left:78px;top:81px;font-size:9px;font-weight:700;color:#cfe3e8;text-shadow:0 1px 2px #000;white-space:nowrap"></span>
  <button id="fTam" title="?">·</button>
  <div id="annun">
   <div class="row"><div class="mw" id="mWarn">MASTER<br>WARNING</div><div class="mw c" id="mCaut">MASTER<br>CAUTION</div></div>
@@ -488,7 +488,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
  <label><input type="checkbox" id="oInv"> Inverser la profondeur (manche)</label>
  <h4 style="margin:16px 0 4px">Heure du jour <span id="todLab" style="color:var(--acc)"></span></h4>
  <div class="grid2"><div><input type="range" id="oTod" min="0" max="24" step="0.25"></div>
-  <div><select id="oTodRate"><option value="0">Heure fixe</option><option value="1">Temps réel</option><option value="60">1 minute = 1 heure</option><option value="600">Accéléré (×600)</option></select></div></div>
+  <div><select id="oTodRate"><option value="24">Automatique (60 min = 24 h)</option><option value="0">Heure fixe</option><option value="1">Temps réel</option><option value="60">1 minute = 1 heure</option><option value="600">Accéléré (×600)</option></select></div></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button data-tod="6.2" class="todB">Lever du soleil</button><button data-tod="13" class="todB">Midi</button><button data-tod="18.6" class="todB">Coucher</button><button data-tod="23" class="todB">Nuit</button></div>
  <h4 style="margin:16px 0 4px">Écran et boîte noire</h4>
  <div class="grid2"><div><label>Qualité graphique</label><select id="oQual"><option value="auto">Automatique (selon la fluidité)</option><option value="2">Haute</option><option value="1">Moyenne</option><option value="0">Basse (PC lent)</option></select></div><div id="oFps" style="font-size:12px;color:var(--dim);align-self:end"></div></div>
@@ -587,6 +587,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'31/12', title:'Explosions refaites, nouvel accueil, carnet de vol, vrais nuages et orages', body:"• Crashs et explosions façon « Archipel of disaster » : éclair, boule de feu, fumée noire qui reste, étincelles, morceaux enflammés qui laissent une traînée, kérosène qui brûle au sol en laissant des traces noires, réservoirs et moteurs qui explosent après coup.<br>• Nouvel accueil : Jouer, Carnet de vol, Enquêtes.<br>• Avions en grille de 2 (fais défiler vers le bas).<br>• Carte de tout l’archipel : clique un aéroport pour décoller ou commencer en finale, et trace ta route avec des waypoints (le pilote auto la suit).<br>• Carnet de vol : chaque vol avec ses heures et minutes en vol.<br>• Enquêtes : lecteur CVR + FDR dans le jeu, code 1907.<br>• Vrais nuages en volume, température, l’heure avance toute seule (60 min = 24 h).<br>• Le contrôleur règle les nuages et la température, crée des orages (turbulences, pluie, éclairs, tonnerre) et les déplace sur le radar." },
   { d:'31/12', t:'Nouvel archipel (ton plan) au sud-ouest : Grande-Ville International (6 pistes), Ville, Île du Sud International, piste d’urgence, altiports, Isla Nublar (espace réglementé : l’ATC te déroute) et l’île interdite (l’ATC te dit de faire demi-tour… et si tu y entres, un missile part). L’ancienne île est au nord-est. Un Brasilia fait le tour de Nublar en boucle.' },
   { d:'31/12', t:'Survitesse : l’avion ne commence à se disloquer qu’à 720 kt. Plus de chat ATC : micro uniquement (bouton ou touche ² réglable). Panne AF447 : sondes Pitot givrées, décrochage ailes à plat. Piqué corrigé (l’avion ne part plus dans tous les sens). Pilote + copilote dans le même avion (🌍 → Devenir son copilote), les deux manches enregistrés dans le FDR.' },
   { d:'30/12', t:'Nouvelle vue « Instruments » (bouton caméra) avec le vrai tableau de bord du DC-9, MD-80, DC-10, A320 et 757/767 : horizon, vitesse, altitude, variomètre, compas, écrans, manette de train et MASTER WARNING/CAUTION qui marchent. Alarmes de l’A320 refaites avec ta vidéo. Plus aucun bip ou alarme inventés, et plus de texte d’alarme à l’écran.' },
@@ -1565,7 +1566,7 @@ function treeStrike(dt){
   const cv=document.createElement('canvas'); cv.width=cv.height=128; const g=cv.getContext('2d');
   for(let i=0;i<14;i++){ const x=30+Math.random()*68, y=50+Math.random()*30, r=18+Math.random()*26, gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128); }
   const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
-  for (let i=0;i<90;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, opacity:.8})); NIGHT.clouds.push(s.material);
+  for (let i=0;i<0;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, opacity:.8})); NIGHT.clouds.push(s.material);
     const sc=1200+Math.random()*2200; s.scale.set(sc, sc*.5, 1); s.position.set(MAP.X0+Math.random()*(MAP.X1-MAP.X0), 2200+Math.random()*1500, MAP.Z0+Math.random()*(MAP.Z1-MAP.Z0)); scene.add(s); }
 }
 // lumières de la ville la nuit (rues, maisons, immeubles)
@@ -1584,7 +1585,8 @@ function treeStrike(dt){
   const pts = new THREE.Points(g, pm); pts.frustumCulled = false; scene.add(pts); NIGHT.pts.push([pm, .95]);
 }
 // ===================== CYCLE JOUR / NUIT =====================
-let tod = +(localStorage.getItem('sl3d_tod') ?? 13), todRate = +(localStorage.getItem('sl3d_todRate') ?? 0);
+if (!localStorage.getItem('sl3d_todAuto')){ localStorage.setItem('sl3d_todAuto', '1'); localStorage.setItem('sl3d_todRate', '24'); }   // l'heure avance toute seule : 60 min = 24 h
+let tod = +(localStorage.getItem('sl3d_tod') ?? 13), todRate = +(localStorage.getItem('sl3d_todRate') ?? 24);
 if (!isFinite(tod)) tod = 13; if (!isFinite(todRate)) todRate = 0;
 const _sunDir = new THREE.Vector3(), _cD = new THREE.Color(), _cN = new THREE.Color();
 let dayK = 1;
@@ -3045,11 +3047,16 @@ $('radarX').onclick = () => radarClose();
   cv.addEventListener('wheel', e => { e.preventDefault(); RADAR.zoom = clamp(RADAR.zoom*(e.deltaY < 0 ? 1.2 : 1/1.2), .4, 40); }, { passive:false });
   cv.style.touchAction = 'none'; const pts = new Map();
   document.querySelectorAll('#rdZoom [data-z]').forEach(b => b.onclick = () => { const z = b.dataset.z; if (z === 'c'){ RADAR.zoom = 1; RADAR.cx = 0; RADAR.cz = 0; } else RADAR.zoom = clamp(RADAR.zoom*(+z), .4, 40); });
-  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (pts.size === 2){ const [a, b] = [...pts.values()]; RADAR.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: RADAR.zoom }; RADAR.drag = null; return; } RADAR.drag = { x:e.clientX, y:e.clientY, cx:RADAR.cx, cz:RADAR.cz, moved:false }; });
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (pts.size === 2){ const [a, b] = [...pts.values()]; RADAR.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: RADAR.zoom }; RADAR.drag = null; return; } RADAR.drag = { x:e.clientX, y:e.clientY, cx:RADAR.cx, cz:RADAR.cz, moved:false };
+    { const r = cv.getBoundingClientRect(), px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom, wx = RADAR.cx + (e.clientX - r.left - cv.clientWidth/2)/px, wz = RADAR.cz + (e.clientY - r.top - cv.clientHeight/2)/px;
+      for (const st of WXG.storms){ const [x, z] = stormPos(st); if (Math.hypot(wx - x, wz - z) < Math.max(st.r*.35, 14/px)){ RADAR.drag.storm = st.id; break; } } } });
   cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (RADAR.pinch && pts.size === 2){ const [a, b] = [...pts.values()]; RADAR.zoom = clamp(RADAR.pinch.z*Math.hypot(a.x - b.x, a.y - b.y)/Math.max(10, RADAR.pinch.d), .4, 40); } });
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) RADAR.pinch = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('pointermove', e => { const d = RADAR.drag; if (!d) return; const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom; if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true; RADAR.cx = d.cx - (e.clientX - d.x)/px; RADAR.cz = d.cz - (e.clientY - d.y)/px; });
-  cv.addEventListener('pointerup', e => { const d = RADAR.drag; RADAR.drag = null; if (d && d.moved) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  cv.addEventListener('pointermove', e => { const d = RADAR.drag; if (!d) return; const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom; if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true;
+    if (d.storm){ const st = WXG.storms.find(x => x.id === d.storm); if (st){ const r = cv.getBoundingClientRect(); st.x = RADAR.cx + (e.clientX - r.left - cv.clientWidth/2)/px; st.z = RADAR.cz + (e.clientY - r.top - cv.clientHeight/2)/px; st.t0 = Date.now(); } return; }
+    RADAR.cx = d.cx - (e.clientX - d.x)/px; RADAR.cz = d.cz - (e.clientY - d.y)/px; });
+  cv.addEventListener('pointerup', e => { const d = RADAR.drag; RADAR.drag = null; if (d && d.storm && d.moved){ wxgSend(); return; } if (d && d.moved) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (RADAR.placeStorm){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom; RADAR.placeStorm = false; cv.style.cursor = ''; stormAdd(RADAR.cx + (mx - cv.clientWidth/2)/px, RADAR.cz + (my - cv.clientHeight/2)/px); renderRadarSide(); return; }
     if (ATCN.placing){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom, o = ATCN.placing; ATCN.placing = false; cv.style.cursor = ''; atcSpawn(RADAR.cx + (mx - cv.clientWidth/2)/px, RADAR.cz + (my - cv.clientHeight/2)/px, o).then(() => renderRadarSide()).catch(err => msg('Création impossible : ' + err.message)); return; }
     let best = null, bd = 25; for (const t of Object.values(RADAR.lastT || {})){ const dd = Math.hypot(t.sx - mx, t.sz - my); if (dd < bd){ bd = dd; best = t; } } RADAR.sel = best ? best.id : null; renderRadarSide(); }); }
 setInterval(() => { if (RADAR.on && !$('radarSide').contains(document.activeElement)) renderRadarSide(); }, 2500);
@@ -4906,7 +4913,7 @@ async function mpJoin(){
   NET.onAdd(`rooms/${MP.room}/radio`, (k, m) => { if (!MP.on || !m || !m.txt || m.u === NET.uid || m.t < MP.joinT - 2000) return;
     if (RADAR.on){ RADAR.log.push({ who: m.role === 'atc' ? m.n + ' (ATC)' : (m.cs || m.n), txt: m.txt }); renderRadarSide(); }
     if (m.role === 'atc') radioTx(`${m.n} (ATC)`, m.txt, '', 'atc', null, m.audio, true); else radioTx(`${m.cs || m.n}`, m.txt, '', 'traffic', null, m.audio, true); }, 5);
-  NET.on(`rooms/${MP.room}/ctl/gs`, groundStopRecv); NET.on(`rooms/${MP.room}/ctl/wx`, wxRecv); NET.on(`rooms/${MP.room}/npc`, shareRecv); NET.onAdd(`rooms/${MP.room}/clr`, clrRecv, 3);
+  NET.on(`rooms/${MP.room}/ctl/gs`, groundStopRecv); NET.on(`rooms/${MP.room}/ctl/wx`, wxRecv); NET.on(`rooms/${MP.room}/ctl/wxg`, wxgRecv); NET.on(`rooms/${MP.room}/npc`, shareRecv); NET.onAdd(`rooms/${MP.room}/clr`, clrRecv, 3);
   msg(`🌍 Tu es en ligne dans le salon « ${MP.room} » (${NET.kind === 'firebase' ? 'Firebase' : 'mode local, même navigateur'})`); $('bMP').classList.add('hot'); renderMP();
 }
 function mpLeave(){ if (!MP.on) return; NET.remove(`rooms/${MP.room}/p/${NET.uid}`); MP.on = false; for (const [, r] of MP.remote){ scene.remove(r.obj); } MP.remote.clear(); $('bMP').classList.remove('hot'); renderMP(); msg('Multijoueur : déconnecté'); }
@@ -5026,6 +5033,7 @@ function drawRadar(){
   if (HM2){ if (!RADAR.isle2){ const c = document.createElement('canvas'); c.width = MAP2.NC; c.height = MAP2.NR; const x = c.getContext('2d'), im = x.createImageData(c.width, c.height);
       for (let i = 0; i < MAP2.NC*MAP2.NR; i++){ const h = HM2[i]/4, o = i*4; if (h > 0){ const k = Math.min(1, h/1600); im.data[o] = 70 + 120*k; im.data[o+1] = 95 + 80*k; im.data[o+2] = 60 + 90*k; im.data[o+3] = 255; } } x.putImageData(im, 0, 0); RADAR.isle2 = c; }
     g.globalAlpha = .75; g.drawImage(RADAR.isle2, W/2 + (MAP2.X0 - RADAR.cx)*Math.min(W, H)/34000*RADAR.zoom, H/2 + (MAP2.Z0 - RADAR.cz)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.X1 - MAP2.X0)*Math.min(W, H)/34000*RADAR.zoom, (MAP2.Z1 - MAP2.Z0)*Math.min(W, H)/34000*RADAR.zoom); g.globalAlpha = 1; } g.globalAlpha = .75; g.imageSmoothingEnabled = true; g.drawImage(M.cv, sx(-M.S/2), sz(-M.S/2), M.S*px, M.S*px); g.globalAlpha = 1;
+  radarWx(g, sx, sz, px, W, H);
   // cercles de distance (5 NM) autour de l'aéroport le plus proche du centre
   const [ap] = nearestAirport(RADAR.cx, RADAR.cz); const ar = RUNWAYS.find(r => r.ap === ap);
   if (ar){ const ax = (ar.x1 + ar.x2)/2, az = (ar.z1 + ar.z2)/2; g.strokeStyle = 'rgba(127,227,214,.18)'; for (let k = 1; k <= 6; k++){ g.beginPath(); g.arc(sx(ax), sz(az), k*9260*px, 0, 6.283); g.stroke(); } }
@@ -5042,6 +5050,14 @@ function drawRadar(){
     g.fillStyle = col; g.fillRect(X - 3, Z - 3, 6, 6); if (sel){ g.strokeRect(X - 8, Z - 8, 16, 16); }
     g.font = (sel ? 'bold ' : '') + '11px ui-monospace,monospace'; if (sel || t.human || t.em || RADAR.many < 26 || RADAR.zoom >= 3) { g.fillText(t.call, X + 9, Z - 4); g.fillText(t.gnd ? t.gnd.slice(2) : `${String(Math.round(t.alt/100)).padStart(3, '0')} ${t.kt}`, X + 9, Z + 9); }
     t.sx = X; t.sz = Z; RADAR.lastT = RADAR.lastT || {}; RADAR.lastT[t.id] = t; }
+}
+function radarWx(g, sx, sz, px, W, H){
+  if (RADAR.wxC !== false){ const cov = CLD.mat ? CLD.mat.uniforms.uCover.value : WXG.cover; g.fillStyle = 'rgba(200,210,225,.13)';
+    for (const k of CLD.cl){ if (k.cov > cov) continue; const X = sx(k.x), Z = sz(k.z); if (X < -200 || Z < -200 || X > W + 200 || Z > H + 200) continue; g.beginPath(); g.ellipse(X, Z, k.r*px*.85, k.r*px*.6, 0, 0, 6.283); g.fill(); } }
+  for (const st of WXG.storms){ const [x, z] = stormPos(st), X = sx(x), Z = sz(z), R = st.r*px;
+    const gr = g.createRadialGradient(X, Z, 0, X, Z, R); gr.addColorStop(0, 'rgba(255,40,60,.55)'); gr.addColorStop(.35, 'rgba(255,170,0,.4)'); gr.addColorStop(.7, 'rgba(60,200,80,.28)'); gr.addColorStop(1, 'rgba(60,200,80,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(X, Z, R, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(255,120,120,.8)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X, Z); g.lineTo(X + st.vx*600*px, Z + st.vz*600*px); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#ffd0d0'; g.font = 'bold 12px system-ui'; g.textAlign = 'center'; g.fillText('⛈', X, Z + 4); }
 }
 function rdToolsSync(){
   const b = $('rdTools'); if (!b) return;
@@ -5105,7 +5121,11 @@ function renderRadarSide(){
     <div class="rdCard">
     <div class="rdClr" style="border-color:#3ad6ff"><b style="color:#3ad6ff">🌦 Météo pour tout le monde</b>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px"><input id="wD" type="number" min="0" max="359" step="10" value="${WX.dir}" title="Vent : d’où il vient (°)"><input id="wK" type="number" min="0" max="80" value="${WX.kt}" title="Vent (kt)"><select id="wR">${['Beau temps','Pluie légère','Forte pluie / orage','Neige','Pluie verglaçante'].map((l, i) => `<option value="${i}" ${WX.rain === i ? 'selected' : ''}>${l}</option>`).join('')}</select><label style="font-size:11px"><input type="checkbox" id="wG" ${WX.gust ? 'checked' : ''}> rafales</label></div>
-      <button id="wGo" style="width:100%;margin-top:4px">🌦 Envoyer la météo</button></div>
+      <button id="wGo" style="width:100%;margin-top:4px">🌦 Envoyer la météo</button>
+      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:4px 6px;align-items:center;margin-top:8px;font-size:12px"><span>☁ Nuages</span><input id="wCov" type="range" min="0" max="1" step="0.05" value="${WXG.cover}"><b id="wCovL">${Math.round(WXG.cover*100)} %</b>
+        <span>🌡 Temp.</span><input id="wTmp" type="range" min="-30" max="25" step="1" value="${WXG.temp}"><b id="wTmpL">${Math.round(tempAt(0))} °C</b></div>
+      <button id="wStorm" style="width:100%;margin-top:6px;background:#5b3a8a;color:#fff">⛈ Ajouter un orage (clique sur le radar)</button>
+      ${WXG.storms.length ? `<div style="font-size:11px;margin-top:4px">${WXG.storms.map((st, i) => `<div style="display:flex;gap:4px;align-items:center;margin-top:3px"><span style="flex:1">⛈ Orage ${i + 1} · rayon ${(st.r/1000).toFixed(1)} km · glisse-le sur le radar</span><button data-sr="${esc(st.id)}" title="Plus grand">＋</button><button data-ss="${esc(st.id)}" title="Plus petit">－</button><button data-sd="${esc(st.id)}" title="Supprimer">🗑</button></div>`).join('')}</div>` : ''}</div>
     ${IS_ADMIN ? `<button id="rdGs\" style="width:100%;margin-top:6px;${MP.groundStop ? 'background:#c62828' : ''}">${MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer tout le monde au sol (ground stop)'}</button>` : ''}</div>
     <div class="rdCard"><div class="rdCH">📻 Journal radio</div>
     <div class="rdLog" style="max-height:none">${RADAR.log.slice(-12).reverse().map(m => `<div><b>${esc(m.who)}</b> ${esc(m.txt)}</div>`).join('')}</div>`;
@@ -5117,6 +5137,12 @@ function renderRadarSide(){
   const tw = $('rdTower'); if (tw) tw.onclick = () => towerOpen(sel.id);
   const pv = $('pVGo'); if (pv) pv.onclick = () => { const v = clamp(+$('pV').value, 0, 4500); if (!v) return; if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, spd2: v, by: MP.name || 'ATC', t: Date.now() }); msg(`⚡ ${sel.call} mis à ${v} kt`); };
   $('wGo').onclick = () => { const o = { dir: (+$('wD').value || 0) % 360, kt: +$('wK').value || 0, rain: +$('wR').value || 0, gust: $('wG').checked }; wxSend(o); Object.assign(WX, o); wxSet(); };
+  if ($('wCov')){ const cv = $('wCov'), tp = $('wTmp'); [cv, tp].forEach(x => x.onkeydown = e => e.stopPropagation());
+    cv.oninput = () => { WXG.cover = +cv.value; $('wCovL').textContent = Math.round(WXG.cover*100) + ' %'; }; cv.onchange = () => wxgSend();
+    tp.oninput = () => { WXG.temp = +tp.value; $('wTmpL').textContent = Math.round(tempAt(0)) + ' °C'; }; tp.onchange = () => wxgSend();
+    $('wStorm').onclick = () => { RADAR.placeStorm = true; $('radarCv').style.cursor = 'crosshair'; msg('Clique sur le radar à l’endroit de l’orage'); };
+    document.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => { WXG.storms = WXG.storms.filter(x => x.id !== b.dataset.sd); wxgSend(); renderRadarSide(); });
+    document.querySelectorAll('[data-sr],[data-ss]').forEach(b => b.onclick = () => { const id = b.dataset.sr || b.dataset.ss, st = WXG.storms.find(x => x.id === id); if (!st) return; const [x, z] = stormPos(st); st.x = x; st.z = z; st.t0 = Date.now(); st.r = clamp(st.r*(b.dataset.sr ? 1.25 : .8), 1500, 20000); const m = CLD.storms.get(id); if (m){ scene.remove(m); CLD.storms.delete(id); } wxgSend(); renderRadarSide(); }); }
   const wk = $('wkOne'); if (wk) wk.onclick = () => wreckRemove(sel.id);
   const pa = $('paGo'); if (pa) pa.onclick = () => { if (!MP.on) return msg('Connecte-toi d’abord (🌍)'); const ap = { hdg: +$('paH').value || null, alt: +$('paA').value || null, spd: +$('paS').value || null, dest: $('paD').value || null }; NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, ap, by: MP.name || 'ATC', t: Date.now() }); msg(`🤖 Pilote auto de ${sel.call} réglé`); };
   const po = $('paOff'); if (po) po.onclick = () => { if (MP.on) NET.push(`rooms/${MP.room}/clr`, { to: sel.uid, ap:{ off:true }, by: MP.name || 'ATC', t: Date.now() }); msg(`⏏ Pilote auto de ${sel.call} coupé`); };
@@ -6004,13 +6030,14 @@ function windAt(n){ const w = windAt0(n), d = Math.hypot(n.x, n.y), rq = d > 180
   if (rq > 1){ const k = rq*EI/d; w[0] -= n.x*k; w[1] -= n.y*k; }   // couloir : vent vers l'île principale, il faut voler plus vite que lui
   return w; }
 function windAt0(n){
-  if (!WX.kt && !WX.gust) return [0, 0, 0];
+  if (!WX.kt && !WX.gust && !STORMK) return [0, 0, 0];
   const agl = J ? Math.max(.5, n.h - J.ZREF - phGround(n.x, n.y)) : 300;
   const prof = clamp(.62 + .17*Math.log10(agl), .55, 1.15), t = n.t || 0;
   let k = WX.kt*EI*prof, d = WX.dir*D2R, up = 0;
   if (WX.gust){ const gu = .3*Math.sin(t*.83) + .22*Math.sin(t*2.17 + 1.3) + .12*Math.sin(t*4.9 + .4) + .08*Math.sin(t*9.3);
     k *= 1 + gu; d += (.09*Math.sin(t*.61 + 2) + .05*Math.sin(t*3.1))*(1 + 4/Math.max(4, WX.kt));
     up = (Math.max(6, WX.kt)*.045)*(Math.sin(t*1.9 + .7) + .6*Math.sin(t*5.3)) * clamp(agl/60, .15, 1); }
+  if (STORMK > 0){ const T = t + 3.7; k += STORMK*9*(Math.sin(T*1.3) + .6*Math.sin(T*3.7)); d += STORMK*.35*Math.sin(T*.9); up += STORMK*(9*Math.sin(T*2.1 + .4) + 6*Math.sin(T*5.3) + 4*Math.sin(T*11.1)); }
   return [-k*Math.sin(d), -k*Math.cos(d), up];
 }
 let rain = null, rainSnd = null, rainN = 0; const _cGray = new THREE.Color();
@@ -6068,6 +6095,89 @@ function wxUI(){
   $('bWx').textContent = 'MÉTÉO' + (WX.rain || WX.kt >= 15 || su ? ' ' + (['','☂','⛈','❄','🧊'][WX.rain] || '') + (WX.kt >= 15 ? ' ' + WX.kt + 'kt' : '') : '');
 }
 const wxSet = () => { saveWx(); wxUI(); if (!WX.rain){ scene.fog.near = FOG_DEF.near; scene.fog.far = FOG_DEF.far; } };
+
+/* ===================== MÉTÉO RÉELLE : nuages en volume, couverture, température, orages que le contrôleur crée et déplace ===================== */
+const WXG = Object.assign({ cover:.35, temp:0, storms:[] }, (() => { try { return JSON.parse(localStorage.getItem('sl3d_wxg') || '{}'); } catch(e){ return {}; } })());
+const saveWxg = () => { try { localStorage.setItem('sl3d_wxg', JSON.stringify(WXG)); } catch(e){} };
+let STORMK = 0, stormPrev = null;
+function stormPos(st, now = Date.now()){ const k = Math.min(7200, (now - st.t0)/1000); return [st.x + st.vx*k, st.z + st.vz*k]; }
+function tempAt(altFt){ return 15 + WXG.temp + 5*Math.cos((tod - 15)/24*Math.PI*2) - altFt*.00198 - (WX.rain === 2 ? 4 : WX.rain ? 2 : 0) - WXG.cover*2; }
+const CLD = { mesh:null, cl:[], storms:new Map(), flash:0, nextL:4 };
+{
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  for (let i = 0; i < 26; i++){ const a = Math.random()*6.283, r0 = Math.random()*30, x = 64 + Math.cos(a)*r0, y = 64 + Math.sin(a)*r0*.8, r = 16 + Math.random()*26, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.6, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, fog:true,
+    uniforms: Object.assign({ map:{ value:tex }, uCover:{ value:.35 }, uSun:{ value:new THREE.Color(1, 1, 1) }, uLow:{ value:new THREE.Color(.55, .58, .64) }, uFlash:{ value:0 } }, THREE.UniformsLib.fog),
+    vertexShader: `attribute vec3 iPos; attribute vec4 iD; varying vec2 vUv; varying float vSh; uniform float uCover;
+      #include <fog_pars_vertex>
+      void main(){ vUv = uv; vSh = iD.y; float s = iD.x*clamp((uCover - iD.z)/.06, 0., 1.);
+        vec4 mvPosition = modelViewMatrix*vec4(iPos, 1.); float c = cos(iD.w), sn = sin(iD.w); vec2 p = vec2(c*position.x - sn*position.y, sn*position.x + c*position.y);
+        mvPosition.xy += p*s; gl_Position = projectionMatrix*mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 uSun, uLow; uniform float uFlash; varying vec2 vUv; varying float vSh;
+      #include <fog_pars_fragment>
+      void main(){ vec4 t = texture2D(map, vUv); if (t.a < .01) discard; vec3 col = mix(uLow, uSun, smoothstep(0., 1., vSh)) + uFlash*vec3(.8, .85, 1.)*(1. - vSh*.3);
+        gl_FragColor = vec4(col, t.a*1.25);
+        #include <fog_fragment>
+      }` });
+  CLD.mat = mat;
+  const B = HM3 ? { X0: MAP3.X0 - 6000, X1: MAP.X1 + 6000, Z0: MAP.Z0 - 6000, Z1: MAP3.Z1 + 6000 } : { X0: MAP.X0 - 6000, X1: MAP.X1 + 6000, Z0: MAP.Z0 - 6000, Z1: MAP.Z1 + 6000 };
+  const P = [], D = [], nC = Math.round((B.X1 - B.X0)*(B.Z1 - B.Z0)/1.1e7);
+  for (let c = 0; c < nC; c++){
+    const cx = B.X0 + Math.random()*(B.X1 - B.X0), cz = B.Z0 + Math.random()*(B.Z1 - B.Z0), base = 950 + Math.random()*650, W = 500 + Math.random()*1100, cov = Math.random()*.97, n = 8 + Math.floor(W/90);
+    CLD.cl.push({ x:cx, z:cz, y0:base, y1:base + W*.75, r:W, cov });
+    for (let i = 0; i < n; i++){ const a = Math.random()*6.283, rr = Math.sqrt(Math.random())*W*.85, x = cx + Math.cos(a)*rr, z = cz + Math.sin(a)*rr*.7;
+      const dome = Math.sqrt(Math.max(0, 1 - (rr/W)**2)), y = base + Math.random()*W*.75*dome, sz = (160 + Math.random()*260)*(.6 + .6*dome);
+      P.push(x, y, z); D.push(sz, clamp((y - base)/(W*.75) + .1, 0, 1), cov, Math.random()*6.283); } }
+  const geo = new THREE.InstancedBufferGeometry(); const q = new THREE.PlaneGeometry(2, 2); geo.index = q.index; geo.setAttribute('position', q.attributes.position); geo.setAttribute('uv', q.attributes.uv);
+  geo.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(P), 3)); geo.setAttribute('iD', new THREE.InstancedBufferAttribute(new Float32Array(D), 4)); geo.instanceCount = P.length/3;
+  CLD.mesh = new THREE.Mesh(geo, mat); CLD.mesh.frustumCulled = false; CLD.mesh.renderOrder = 2; scene.add(CLD.mesh);
+  CLD.light = new THREE.AmbientLight(0xdfe6ff, 0); scene.add(CLD.light);
+}
+// cumulonimbus : une tour de nuages de 800 m à 10 km avec son enclume, déplacée avec l'orage
+function stormMesh(st){
+  const P = [], D = [], r = st.r;
+  for (let i = 0; i < 420; i++){ const h = Math.random(), y = 700 + h*9500, anvil = h > .82, rad = anvil ? r*(1.1 + (h - .82)*4) : r*(.45 + .25*Math.sin(h*9)), a = Math.random()*6.283, rr = Math.sqrt(Math.random())*rad;
+    P.push(Math.cos(a)*rr, y + (anvil ? (Math.random() - .5)*500 : 0), Math.sin(a)*rr); D.push((anvil ? 700 : 550) + Math.random()*700, clamp(h*.75, .02, .7), -1, Math.random()*6.283); }
+  const geo = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(2, 2); geo.index = q.index; geo.setAttribute('position', q.attributes.position); geo.setAttribute('uv', q.attributes.uv);
+  geo.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(P), 3)); geo.setAttribute('iD', new THREE.InstancedBufferAttribute(new Float32Array(D), 4)); geo.instanceCount = P.length/3;
+  const m = new THREE.Mesh(geo, CLD.mat); m.frustumCulled = false; m.renderOrder = 2; scene.add(m); return m;
+}
+function thunder(dist){ if (!AC || !master) return; const src = AC.createBufferSource(); src.buffer = noiseBuf('pink'); const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = dist < 3000 ? 900 : 260; const g = AC.createGain(), t = AC.currentTime + Math.min(12, dist/343);
+  const v = clamp(1.4 - dist/20000, .08, 1.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .05); g.gain.setTargetAtTime(v*.5, t + .3, .4); g.gain.setTargetAtTime(0, t + 1.2, 1.2); src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + 6); }
+function weatherStep(dt){
+  if (!CLD.mesh) return;
+  const U = CLD.mat.uniforms; U.uCover.value += (WXG.cover - U.uCover.value)*Math.min(1, dt*.5);
+  const sc = sun.color, dk = dayK; U.uSun.value.setRGB(lerp(.2, 1, dk)*(.75 + .25*sc.r), lerp(.22, 1, dk)*(.75 + .25*sc.g), lerp(.3, 1, dk)*(.75 + .25*sc.b));
+  U.uLow.value.setRGB(lerp(.08, .5, dk), lerp(.09, .53, dk), lerp(.12, .6, dk)).multiplyScalar(WX.rain === 2 ? .7 : 1);
+  // orages : position qui avance avec le temps, tour de nuages qui suit
+  const now = Date.now(), seen = new Set(); STORMK = 0; let near = 1e9;
+  for (const st of WXG.storms){ seen.add(st.id); let m = CLD.storms.get(st.id); if (!m){ m = stormMesh(st); CLD.storms.set(st.id, m); }
+    const [x, z] = stormPos(st, now); m.position.set(x, 0, z); if (F){ const d = Math.hypot(F.pos.x - x, F.pos.z - z); near = Math.min(near, d); if (F.pos.y < 11000) STORMK = Math.max(STORMK, clamp(1.15 - d/st.r, 0, 1)); } }
+  for (const [id, m] of CLD.storms) if (!seen.has(id)){ scene.remove(m); m.geometry.dispose(); CLD.storms.delete(id); }
+  if (STORMK > .05 && WX.rain < 2 && stormPrev == null){ stormPrev = WX.rain; WX.rain = 2; } else if (STORMK <= .02 && stormPrev != null){ WX.rain = stormPrev; stormPrev = null; }
+  // éclairs (et tonnerre qui arrive avec le retard du son)
+  CLD.nextL -= dt; if (WXG.storms.length && near < 30000 && CLD.nextL <= 0){ CLD.nextL = 2 + Math.random()*(near < 8000 ? 4 : 9); CLD.flash = 1; thunder(Math.max(300, near*(.6 + Math.random()*.6))); }
+  CLD.flash = Math.max(0, CLD.flash - dt*7); const fl = CLD.flash > 0 ? CLD.flash*(Math.random() < .5 ? 1 : .35) : 0; U.uFlash.value = fl*.9; CLD.light.intensity = fl*(near < 12000 ? 2.5 : .8);
+  if (F && STORMK > .1 && !F.onGround && !F.crashed && Math.random() < dt*.04*STORMK) msg('⛈ Orage : fortes turbulences');
+  // dans un nuage : on ne voit plus rien
+  if (F && camera && START.scenario !== 'cfit'){ const c = camera.position; let inC = 0;
+    for (const k of CLD.cl){ if (k.cov > U.uCover.value || c.y < k.y0 || c.y > k.y1) continue; const d = Math.hypot(c.x - k.x, (c.z - k.z)/.7); if (d < k.r*.75) inC = Math.max(inC, 1 - d/(k.r*.75)); }
+    for (const st of WXG.storms){ const [x, z] = stormPos(st, now); const d = Math.hypot(c.x - x, c.z - z); if (d < st.r*.6 && c.y > 700 && c.y < 10000) inC = Math.max(inC, 1 - d/(st.r*.6)); }
+    if (inC > 0){ const k = clamp(inC*3, 0, 1); scene.fog.near = lerp(scene.fog.near, 5, k); scene.fog.far = lerp(scene.fog.far, 260, k); } }
+  CLD.sv = (CLD.sv || 0) + dt; if (CLD.sv > 10 && todRate){ CLD.sv = 0; try { localStorage.setItem('sl3d_tod', tod.toFixed(2)); } catch(e){} }
+  const tl = $('wxTemp'); if (tl && F && S){ CLD.tT = (CLD.tT || 0) - dt; if (CLD.tT <= 0){ CLD.tT = 1; tl.textContent = `${String(Math.floor(tod)).padStart(2, '0')}:${String(Math.floor(tod%1*60)).padStart(2, '0')} · ${Math.round(tempAt(S.alt || 0))} °C · ☁ ${Math.round(WXG.cover*100)} %${STORMK > .05 ? ' · ⛈' : ''}`; } }
+}
+// l'ATC ajoute un orage (au centre du radar ou là où il clique), le déplace, le supprime
+function wxgSend(){ saveWxg(); if (MP.on) NET.set(`rooms/${MP.room}/ctl/wxg`, { cover: WXG.cover, temp: WXG.temp, storms: WXG.storms, by: MP.name || 'ATC', t: Date.now() }); }
+function wxgRecv(v){ if (!v || !v.t || v.t === MP.wxgT) return; MP.wxgT = v.t; if (Date.now() - v.t > 6*3600e3) return; WXG.cover = clamp(+v.cover || 0, 0, 1); WXG.temp = +v.temp || 0; WXG.storms = Array.isArray(v.storms) ? v.storms : Object.values(v.storms || {}); saveWxg(); if (RADAR.on) renderRadarSide(); }
+function stormAdd(x, z){ const d = (WX.dir + 180)*D2R, sp = Math.max(4, WX.kt*EI*.6); WXG.storms.push({ id: 's' + Date.now().toString(36), x, z, r: 4500, vx: Math.sin(d)*sp, vz: -Math.cos(d)*sp, t0: Date.now() }); wxgSend();
+  atcSend(RADIO.lang === 'fr' ? 'À toutes les stations : cellule orageuse active, évitez-la.' : 'All stations, active thunderstorm cell, avoid.'); }
+function stormMove(id, x, z){ const st = WXG.storms.find(s => s.id === id); if (!st) return; st.x = x; st.z = z; st.t0 = Date.now(); wxgSend(); }
+
 $('oWDir').oninput = e => { WX.dir = +e.target.value; wxSet(); };
 $('oWKt').oninput = e => { WX.kt = +e.target.value; wxSet(); };
 $('oRain').onchange = e => { WX.rain = +e.target.value; wxSet(); };
@@ -6547,7 +6657,7 @@ function loop(now){
   if (modelRoot){ blinkT += dt; const s = modelRoot.userData.strobe; s[2].visible = (blinkT%1.2) < .08; modelRoot.userData.beacon.visible = F.eng.some(e=>e.n1>5) && (blinkT%1) < .15; }
   const gh = Math.max(terrainH(F.pos.x,F.pos.z), 0); shadow.position.set(F.pos.x, gh+0.3, F.pos.z); const hs = (F.pos.y-gh); shadow.visible = !F.crashed;
   shadow.scale.set(dims.span*1.05, dims.len*1.05, 1); shadow.rotation.z = new THREE.Euler().setFromQuaternion(F.q,'YXZ').y; shadow.material.opacity = clamp(1 - hs/300, 0, 1)*.9;
-  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); altFog(); updPapi(); CVR.paused = paused; qualStep(paused ? 0 : dt);
+  if (!paused){ updFx(dt); updPeople(dt); vspdStep(); } updCamera(dt); updDayNight(paused ? 0 : dt); updRain(paused ? 0 : dt); altFog(); weatherStep(paused ? 0 : dt); updPapi(); CVR.paused = paused; qualStep(paused ? 0 : dt);
   if (F.bodyPart){ F.bodyPart.updateMatrixWorld(true); F.bodyPlanes[0].forEach((pl,k)=>F.bodyPlanes[1][k].copy(pl).applyMatrix4(F.bodyPart.matrixWorld)); }
   if (shakeT > 0){ shakeT -= dt; const a = shakeT*shakeT*0.6; camera.position.add(new THREE.Vector3((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a)); }
   renderer.render(scene, camera);
