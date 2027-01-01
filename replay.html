@@ -256,7 +256,7 @@ const AL = {
   //  R = alerte GPWS/décrochage rouge (sans voyant master, comme sur 737)   A = alerte GPWS ambre (sans voyant)
   pullup:['R',1,'PULL UP'], stall:['R',2,'STALL'], pusher:['R',1.95,'STICK PUSHER'], spin:['R',2.1,'SPIN'], flatspin:['R',2.05,'FLAT SPIN'], deepstall:['R',2.2,'DEEP STALL'], rudder:['W',2.3,'RUDDER / FIN LOST'], overspeed:['W',3,'OVERSPEED'], terrain:['R',4,'TERRAIN'],
   gear:['A',5,'TOO LOW GEAR'], flaps:['A',6,'TOO LOW FLAPS'], sinkrate:['A',7,'SINK RATE'], dontsink:['A',8,"DON'T SINK"], bank:['A',9,'BANK ANGLE'],
-  fire:['W',2,'ENG FIRE'], smoke:['W',2.45,'CARGO FIRE / SMOKE'], radalt:['C',7.3,'RADIO ALT · TOO FAST'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'], rwyshort:['A',6,'RUNWAY TOO SHORT'],
+  fire:['W',2,'ENG FIRE'], smoke:['W',2.45,'CARGO FIRE / SMOKE'], radalt:['C',7.3,'RADIO ALT · TOO FAST'], apufire:['W',2.4,'APU FIRE'], cabin:['W',2.6,'CABIN ALTITUDE'], hyd:['C',11,'HYD PRESS LOW'], gearfail:['C',11,'GEAR UNSAFE'], lowfuel:['C',10.5,'FUEL LOW'], config:['W',10,'TAKEOFF CONFIG'], gearhorn:['W',10,'LANDING GEAR'], rwyshort:['A',6,'RUNWAY TOO SHORT'],
   traffic:['A',8.5,'TRAFFIC'], tahead:['A',3.5,'CAUTION TERRAIN'], taheadpu:['R',.9,'TERRAIN AHEAD PULL UP'], windshear:['W',1.5,'WINDSHEAR'], glideslope:['A',7.5,'GLIDESLOPE'], retard:['A',9.5,'RETARD'], rev:['C',11,'REVERSER'], engout:['C',11,'ENG FAIL'], flapover:['C',11,'FLAP OVERSPEED'], park:['C',11,'PARKING BRAKE'], tail:['C',11,'TAIL STRIKE'], spdbrk:['C',11,'SPEEDBRAKE EXT']
 };
 const isRed = k => AL[k] ? (AL[k][0] === 'W' || AL[k][0] === 'R') : /pull|stall|fire|terrain|over/.test(k);
