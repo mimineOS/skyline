@@ -431,7 +431,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
  <button id="svOut">🚪 Sortir de l’avion</button>
  <div id="fuelG" class="glass" title="Carburant (consommation accélérée 10 fois)">CARB.<div class="bar"><i id="fuelI"></i></div><span id="fuelT"></span></div><button id="fuelB">⛽ Faire le plein (X)</button>
  <button id="endCvr" class="glass" style="display:none;position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:25;padding:12px 20px;border-radius:12px;background:#ff5a4f;color:#fff;font-weight:900;font-size:15px;border:0;cursor:pointer">■ END CVR</button>
- <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashNub" style="display:none;background:#e8c66a;color:#1a1200;border:0;border-radius:10px;padding:8px 12px;font-weight:900;margin-right:6px">🦖 Survivre sur Isla Nublar</button><span style="display:block;font-size:11px;opacity:.75;margin:4px 0">Touche 1 : aller directement devant l’héliport</span><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
+ <div id="crash" class="glass"><h2>CRASH</h2><p id="crashWhy"></p><button id="crashNub" style="background:#e8c66a;color:#1a1200;border:0;border-radius:10px;padding:8px 12px;font-weight:900;margin-right:6px">🦖 Survivre sur Isla Nublar</button><span style="display:block;font-size:11px;opacity:.75;margin:4px 0">Touche 1 : aller directement devant l’héliport</span><button id="crashReset">Recommencer</button><button id="crashFdr" style="margin-left:6px;background:#ffb020;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">FDR</button><button id="crashSend" title="Envoie le FDR et le CVR aux enquêteurs (tu ne pourras pas les lire toi-même avant leur rapport)" style="margin-left:6px;background:#7fe3d6;color:#062024;border:0;border-radius:10px;padding:8px 12px;font-weight:900">📤 Envoyer la boîte noire</button><button id="crashAsk" title="Envoie le FDR et le CVR et demande aux enquêteurs l’autorisation de les lire toi-même" style="margin-left:6px;background:#ffd36a;color:#1a1000;border:0;border-radius:10px;padding:8px 12px;font-weight:900">🙋 Envoyer + demander à la lire</button></div>
 </div>
 
 <div id="toast"></div>
@@ -637,6 +637,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'01/01', title:'Le mode survie remarche', body:"Après un crash, le bouton « Survivre sur Isla Nublar » (ou « Survivre » ailleurs) est de nouveau affiché." },
   { date:'01/01', title:'Ports, yachts, volière et météo au pinceau', body:"Deux hôtels et un port au sud d'Isla Nublar, des ports sur les îles avec des yachts à piloter, et une traversée animée vers Isla Nublar. Les ptéranodons vivent dans une volière au pied de la montagne, que les voitures de la visite traversent. Une cabane dans les arbres sert de refuge. Sur la carte ATC : clique sur une île pour la voir seule, remets les clôtures et les dinosaures à leur place, et peins le brouillard, les nuages, la pluie et la tempête au pinceau." },
   { date:'01/01', title:'Nouvelle Isla Nublar, à l’est : hautes montagnes, T-rex et ankylosaures', body:"• L’île a la forme de ton plan et se trouve maintenant à l’est de la carte. L’ancienne a disparu. • Montagnes refaites : jusqu’à 2 200 m, parois vertes plissées qui tombent dans la mer, vallées plates au milieu. • Deux T-rex dans leur enclos : n’y va pas à pied, ils chargent. Pendant une panne, ils sortent eux aussi. • Neuf ankylosaures. • Six enclos, chemins refaits en pente douce, visite en voiture et en avion adaptées à la nouvelle île." },
   { date:'01/01', title:'Visite du parc en voiture, grande porte, enclos, tour radio, avion de visite', body:"• Les voitures du parc roulent toutes seules : départ devant le centre des visiteurs (E pour monter), passage sous la grande porte, quatre enclos, puis retour. Sans courant, elles s’arrêtent net. • Nouvelle tour radio (ton modèle) : messages à l’ATC et à tous les avions, et balise. • Clôtures et portails automatiques autour des dinosaures. Pendant une tempête, tout tombe en panne, ils s’échappent et le spinosaure te chasse. • Piste en terre à côté du centre des visiteurs : le NUB 120 passe bas au-dessus du parc, on peut monter dedans. • Aéroport du sud en béton, chemins de terre et terrains pour les hôtels. • On peut se poser sur la terre sans s’écraser si le terrain n’est pas trop raide. • Les manches bougent dans les cockpits, et en cas de crash on garde le point de vue choisi. • DC-9 : deuxième alarme de décrochage. • Balise : 20 secondes d’émission, 30 de recharge, en boucle, visible par l’ATC. • Bruits des véhicules, des dinosaures, des pas et des portails." },
@@ -2025,12 +2026,14 @@ function crash(why, opts={}){
   peopleOnCrash(sv, opts);
   if (F.slide && F.slide.npc){ scene.attach(F.slide.npc.obj); F.slide.npc.obj.position.y = Math.max(F.slide.npc.obj.position.y, terrainH(F.pos.x,F.pos.z)); }
   $('crashWhy').innerHTML = `${esc(why)}<br><b style="color:${sv.surv/sv.total>.5?'#39e17a':sv.surv?'#ffb020':'#ff5a4f'}">Survivants : ${sv.surv} / ${sv.total}</b>`;
-  $('crashNub').textContent = HM3 && polyDist(F.pos.x, F.pos.z, NUBLAR) < 600 ? '🦖 Survivre sur Isla Nublar' : '🏝 Survivre'; $('svOut').style.display = 'none';
+  crashNubShow(); $('svOut').style.display = 'none';
   setTimeout(()=>{ if (F.crashed && !NB.walk) $('crash').style.display='flex'; }, 3200);
   stopAllSounds(); F.eng.forEach(e=>{e.run=false; e.n1=0;});
   if (customSounds.evac && sv.surv > 0) [4500, 7000, 9500].forEach(t => setTimeout(() => { if (F.crashed) playCustom('evac', false); }, t));
   spawnCrash(terrainH(F.pos.x,F.pos.z) < 0 ? 'water' : 'ground', sv.f > 0.6 ? 'light' : sv.f > 0.25 ? 'medium' : 'heavy', opts);
 }
+// le bouton de survie, toujours visible sur l'écran de fin
+function crashNubShow(){ const b = $('crashNub'); b.style.display = ''; b.textContent = HM3 && polyDist(F.pos.x, F.pos.z, NUBLAR) < 600 ? '🦖 Survivre sur Isla Nublar' : '🏝 Survivre'; }
 function endCvr(){
   if (!F.stopped || F.stopEnded) return; F.stopEnded = true; $('endCvr').style.display = 'none'; $('svOut').style.display = 'none';
   fdrT = 1; fdrSample(0); fdrFrozen = FDR.slice();
@@ -2038,7 +2041,7 @@ function endCvr(){
   stopAllSounds(); F.eng.forEach(e => { e.run = false; e.n1 = 0; });
   const sv = F.surv; $('crash').querySelector('h2').textContent = 'FIN DU VOL';
   $('crashWhy').innerHTML = `${esc(F.crashedWhy)}<br><b style="color:${sv.surv/sv.total>.5?'#39e17a':sv.surv?'#ffb020':'#ff5a4f'}">Survivants : ${sv.surv} / ${sv.total}</b>`;
-  $('crash').style.display = 'flex'; msg('CVR et FDR arrêtés');
+  crashNubShow(); $('crash').style.display = 'flex'; msg('CVR et FDR arrêtés');
 }
 const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
 /* =====================================================================================
