@@ -486,7 +486,7 @@ body.ip #pfdWrap,body.ip #annun,body.ip #gear,body.ip #mcp,body.ip #rud{display:
 <div id="wErr"></div><button id="wGo">C'est parti 🛫</button></div></div>
 <div id="rpBar"><span id="rpTxt">🕹</span><label><input type="checkbox" id="rpAp" checked> AP</label><input id="rpH" type="number" title="Cap (°)"><input id="rpA" type="number" step="500" title="Altitude (ft)"><input id="rpS" type="number" step="10" title="Vitesse (kt)"><button id="rpGo">➤</button><button id="rpM">−</button><button id="rpP">+</button><button id="rpX">📡 Radar</button></div><div id="towerBar"><button id="twPrev">◀</button><span id="towerTxt">🗼</span><button id="twNext">▶</button><button id="twBack">📡 Retour au radar</button></div>
 <div id="gsBanner">⛔ GROUND STOP : interdiction de décoller</div><div id="clrBox"></div>
-<div id="radar"><canvas id="radarCv"></canvas><div id="rdTabs"><button data-tb="tr" class="on">✈ Trafic</button><button data-tb="wx">🌦 Météo</button></div><div id="rdWx"><h4>🌦 Météo</h4><div id="rdWxS"></div><div id="rdLayers"></div></div><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><div id="radarList"></div><div id="rdTools"><span id="rtN"></span><button id="rtMass">➕ 50 avions</button><button id="rtAuto">🔁 Tous autonomes</button><button id="rtCap">🛬 Tous à CAP</button><button id="rtGs">⛔ Clouer au sol</button><button id="rtInc">🚧 Incursions auto</button><button id="rtMsl" style="background:#7a1f1f;color:#fff">🚀 Tirer sur les avions cochés</button><button id="rtSar" style="background:#8a1f4b;color:#fff">🚁 Secours (clic carte)</button><button id="rtZone" style="background:#8a1f4b;color:#fff">🔍 Chercher dans une zone</button><button id="rtDino">🏝 Isla Nublar</button><button id="rtWreck">🧹 Retirer les épaves</button><button id="rtDel">🗑 Tous mes avions</button></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
+<div id="radar"><canvas id="radarCv"></canvas><div id="rdTabs"><button data-tb="tr" class="on">✈ Trafic</button><button data-tb="wx">🌦 Météo</button></div><div id="rdWx"><h4>🌦 Météo</h4><div id="rdWxS"></div><div id="rdLayers"></div></div><div id="rdZoom"><button data-z="1.5">＋</button><button data-z="0.667">－</button><button data-z="c" title="Recentrer sur l’île">⌂</button><span id="rdZl">×1</span></div><div id="radarSide"></div><div id="radarList"></div><div id="rdTools"><span id="rtN"></span><button id="rtMass">➕ 50 avions</button><button id="rtAuto">🔁 Tous autonomes</button><button id="rtCap">🛬 Tous à CAP</button><button id="rtGs">⛔ Clouer au sol</button><button id="rtInc">🚧 Incursions auto</button><button id="rtMsl" style="background:#7a1f1f;color:#fff">🚀 Tirer sur les avions cochés</button><button id="rtMslP" style="background:#7a1f1f;color:#fff">🎯 Missile sur la carte</button><button id="rtSar" style="background:#8a1f4b;color:#fff">🚁 Secours (clic carte)</button><button id="rtZone" style="background:#8a1f4b;color:#fff">🔍 Chercher dans une zone</button><button id="rtDino">🏝 Isla Nublar</button><button id="rtWreck">🧹 Retirer les épaves</button><button id="rtDel">🗑 Tous mes avions</button></div><button id="radarX" title="Quitter la carte ATC">✕ Quitter le poste de contrôle</button></div>
 <div class="modal" id="mMP"><div class="box"><h3>Multijoueur <button data-close>✕</button></h3><div id="mpBody"></div></div></div>
 <div class="modal" id="mRt"><div class="box"><h3>📻 Tour radio d’Isla Nublar <button data-close>✕</button></h3>
  <p style="margin:4px 0 8px;opacity:.8">Ton message est envoyé à l’ATC et à tous les avions.</p><div id="rtLog" style="height:min(34vh,240px);overflow:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:8px"></div>
@@ -637,6 +637,7 @@ const b64ToBuf = async b64 => (await fetch('data:application/octet-stream;base64
    image : facultatif (un lien data:image/... ou une image du dépôt, ex. "img/info1.jpg")
    ============================================================================ */
 const NEWS = [
+  { date:'02/01', title:'Beaucoup moins de lag, plongée dans le lagon, missiles partout', body:"⚡ Gros travail sur les ralentissements : moins de choses dessinées, fini les blocages quand des lumières s’allument, l’image s’adapte mieux au PC.<br>🤿 On peut plonger dans le lagon : en avion, en jeep lancée à fond, ou à pied (E au bord). Espace pour monter, W ou Ctrl pour descendre, 60 secondes d’air, et le mosasaure chasse au milieu.<br>🚝 Le monorail traverse le lagon sur de simples piliers. L’ATC a un bouton « Arrêt au port seulement ».<br>🎯 L’ATC peut tirer un missile n’importe où : bouton « Missile sur la carte », puis clique.<br>🦖 Les dinosaures échappés vont partout, jusqu’aux hôtels et au port, et restent dehors tant que l’ATC ne les ramène pas.<br>🎧 Bouton « Contrôleur ATC » sur l’accueil." },
   { date:'02/01', title:'Monorail de service dans le tunnel d’urgence', body:"🚝 Deux petits monorails font des allers-retours dans le tunnel, chacun sur sa voie, entre l’héliport et le quai d’urgence. Les portes s’ouvrent toutes seules ; la jeep et les piétons passent au milieu.<br>🔋 Quand il n’y a plus de courant, ils s’arrêtent : appuie sur le bouton rouge à l’entrée du tunnel (ou dans la cabine) pour les relancer sur batteries." },
   { date:'02/01', title:'L’ATC gère le parc, galerie sous le lagon, tunnel d’urgence', body:"🎧 Depuis la carte d’Isla Nublar, l’ATC coupe l’électricité (monorail arrêté en 4 secondes, lumières éteintes, clôtures hors service), règle la vitesse du monorail et lance l’évacuation : les visiteurs rejoignent le port, les bateaux partent et les avions se posent.<br>🚝 Les portes du monorail s’ouvrent toutes seules : on entre et on sort en marchant. La voie passe maintenant sur un grand pont au-dessus du lagon.<br>🌊 Galerie panoramique sous le lagon, entrée à côté des tribunes.<br>🚨 Près de l’héliport, un tunnel traverse la montagne jusqu’à un quai avec un bateau d’urgence (une jeep t’attend à chaque bout).<br>💡 Éclairage du port, de la place et des hôtels, chemins refaits, carte plus claire.<br>🦖 Bouton « Isla Nublar » à l’accueil. Une journée dure 4 heures. La balise émet 5 fois au maximum." },
   { date:'02/01', title:'Monorail, zone visiteurs au bord de l’eau, 4 avions à Nublar', body:"🚝 Un monorail fait le tour de l’île par l’intérieur, le long des montagnes : port, lagon, volière, héliport. Un train toutes les 40 secondes. Monte à une gare (E), promène-toi d’une voiture à l’autre et va tout devant pour voir la voie.<br>🏨 La place, les hôtels et le départ de la visite sont maintenant juste derrière le port, au bord de l’eau.<br>⚓ L’arrivée en bateau ne saute plus, et la musique du voyage s’arrête au premier enclos.<br>🔦 Phares la nuit pour le monorail et les voitures de la visite, qui ne tremblent plus.<br>🛩 Quatre avions tournent sur l’île : deux en l’air, un qui se pose et un qui décolle." },
@@ -958,15 +959,44 @@ const QLV0 = (() => { const m = localStorage.getItem('sl3d_qual'); if (m && m !=
   try { const g = document.createElement('canvas').getContext('webgl'), e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext();
     return /HD Graphics|UHD Graphics|llvmpipe|softpipe|Mali|PowerVR|Adreno \(TM\) [3-6]/i.test(n) ? 0 : /Intel|Radeon\(TM\) (Vega|Graphics)|Adreno/i.test(n) ? 1 : 2; } catch(e){ return 1; } })();
 const renderer = new THREE.WebGLRenderer({canvas, antialias: QLV0 > 0, powerPreference:'high-performance', logarithmicDepthBuffer:true, stencil:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.debug.checkShaderErrors = false; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 const FOG = new THREE.Color(0xc4d4e0); scene.fog = new THREE.Fog(FOG, 9000, 75000);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 160000);
 const hemi = new THREE.HemisphereLight(0xdfefff, 0x4a5a3a, 1.0); scene.add(hemi);
-const moon = new THREE.DirectionalLight(0x8fa8d8, 0); scene.add(moon);
+
 const NIGHT = { mats:[], pts:[], clouds:[] };   // ce qui change entre le jour et la nuit
 const sun = new THREE.DirectionalLight(0xfff3df, 2.4); sun.position.set(-30000, 50000, 20000); scene.add(sun);
+/* ===================== FLUIDITÉ =====================
+   1) les lumières : chaque lumière ajoutée ou retirée oblige la carte graphique à recompiler tous les effets (gros blocages).
+      On garde donc toujours le même petit nombre de vraies lumières, prêtées aux sources les plus utiles à l'image. */
+const LPOOL = { L:new Set(), s:[], p:[] };
+class LightP extends THREE.Object3D { constructor(k, color, intensity = 1, distance = 0, a = 2, b = 0, c = 2){ super(); this.k = k; this.color = new THREE.Color(color); this.intensity = intensity; this.distance = distance; if (k === 's'){ this.angle = a; this.penumbra = b; this.decay = c; this.target = new THREE.Object3D(); } else this.decay = a; LPOOL.L.add(this); } dispose(){ LPOOL.L.delete(this); } }
+for (let i = 0; i < (QLV0 > 0 ? 2 : 1); i++){ const s = new THREE.SpotLight(0xffffff, 0, 100, .4, .5, 1), p = new THREE.PointLight(0xffffff, 0, 30, 1.5); scene.add(s, s.target, p); LPOOL.s.push(s); LPOOL.p.push(p); }
+const _lp = new THREE.Vector3(), _lq = new THREE.Vector3();
+function lightPool(){
+  const A = { s:[], p:[] }, c = camera.position; for (const L of LPOOL.L){ if (!(L.intensity > .001)) continue; let r = L, ok = true; while (r){ if (!r.visible){ ok = false; break; } if (!r.parent) break; r = r.parent; } if (!r || r !== scene || !ok){ if (r !== scene && !L.parent) LPOOL.L.delete(L); continue; } L.updateWorldMatrix(true, false); _lp.setFromMatrixPosition(L.matrixWorld); const d = _lp.distanceTo(c); if (L.distance && d > L.distance + (L.k === 's' ? 500 : 260)) continue; A[L.k].push([L.intensity/(1 + d*d*(L.k === 's' ? .0004 : .004)), L, _lp.x, _lp.y, _lp.z]); }
+  for (const k of ['s', 'p']){ A[k].sort((a, b) => b[0] - a[0]); LPOOL[k].forEach((R, i) => { const a = A[k][i]; if (!a){ R.intensity = 0; return; } const L = a[1]; R.color.copy(L.color); R.intensity = L.intensity; R.distance = L.distance; R.decay = L.decay; R.position.set(a[2], a[3], a[4]); if (k === 's'){ R.angle = L.angle; R.penumbra = L.penumbra; L.target.updateWorldMatrix(true, false); R.target.position.setFromMatrixPosition(L.target.matrixWorld); } }); }
+}
+/* 2) les matrices : on ne recalcule que ce qui a bougé, et rien de ce qui est caché.
+   3) les détails de moins de deux pixels ne sont pas dessinés. */
+const PERF = { px:600, k:1, cut:0 };
+const _pb = new THREE.Vector3();
+function matStep(o, force){
+  if (!o.visible){ o._hid = true; return; } if (o._hid){ o._hid = false; force = true; }
+  if (o.matrixAutoUpdate){ const p = o.position, q = o.quaternion, s = o.scale, c = o._mc; if (!c || c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q._x || c[4] !== q._y || c[5] !== q._z || c[6] !== q._w || c[7] !== s.x || c[8] !== s.y || c[9] !== s.z){ const k = c || (o._mc = new Float64Array(10)); k[0] = p.x; k[1] = p.y; k[2] = p.z; k[3] = q._x; k[4] = q._y; k[5] = q._z; k[6] = q._w; k[7] = s.x; k[8] = s.y; k[9] = s.z; o.matrix.compose(p, q, s); o.matrixWorldNeedsUpdate = true; } }
+  if (o.matrixWorldNeedsUpdate || force){ if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; force = true; if (o.isCamera){ o.matrixWorldInverse.copy(o.matrixWorld).invert(); } else if (o.isSkinnedMesh){ if (o.bindMode === 'attached') o.bindMatrixInverse.copy(o.matrixWorld).invert(); } o._bs = null; }
+  if (o.isMesh && o.frustumCulled && !o.isInstancedMesh && !o.isSkinnedMesh){ let b = o._bs; if (!b){ const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _pb.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); b = o._bs = [_pb.x, _pb.y, _pb.z, (g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis())**2, g]; } else if (b[4] !== o.geometry) o._bs = null;
+    const c = camera.position, dx = b[0] - c.x, dy = b[1] - c.y, dz = b[2] - c.z, small = b[3]*PERF.px < (dx*dx + dy*dy + dz*dz); if (small !== !!o._cut){ o._cut = small; if (small){ o._lm = o.layers.mask; o.layers.mask = 0; } else o.layers.mask = o._lm; } }
+  const ch = o.children; for (let i = 0, l = ch.length; i < l; i++) matStep(ch[i], force);
+}
+function perfPre(){ const h = renderer.domElement.height/renderer.getPixelRatio(), f = h/(2*Math.tan(camera.fov*Math.PI/360)), px = [3.2, 2.1, 1.3][QUAL.lvl]; PERF.px = (f/px)**2; lightPool(); scene.matrixWorldAutoUpdate = false; if (!camera.parent) camera.updateMatrixWorld(); matStep(scene, false); terrLod(); }
+/* 4) profondeur calculée par sommet pour la végétation, la foule et le terrain lointain : la carte graphique peut sauter ce qui est caché derrière. */
+function vlog(m){ const f = m.onBeforeCompile, k = m.customProgramCacheKey.call(m); m.onBeforeCompile = function(sh, r){ if (f) f.call(m, sh, r); const u = '#undef USE_LOGDEPTHBUF_EXT\n'; sh.vertexShader = u + sh.vertexShader; sh.fragmentShader = u + sh.fragmentShader; }; m.customProgramCacheKey = () => 'vl' + k; return m; }
+const TLOD = []; function terrLod(){ if (!TLOD.length) return; const c = camera.position; for (const t of TLOD){ const b = t.b, dx = Math.max(b.min.x - c.x, 0, c.x - b.max.x), dy = Math.max(b.min.y - c.y, 0, c.y - b.max.y), dz = Math.max(b.min.z - c.z, 0, c.z - b.max.z), far = dx*dx + dy*dy + dz*dz > t.d*t.d; if (far !== t.far){ t.far = far; t.m.material = far ? t.mf : t.mn; } t.m.renderOrder = -.9 + Math.min(.05, Math.sqrt(dx*dx + dz*dz)*1e-6); } }
+// 5) effets compilés d'avance, en arrière-plan
+function warm(){ if (PERF.w || !renderer.compileAsync) return PERF.w; PERF.w = renderer.compileAsync(scene, camera).catch(() => {}).then(() => { PERF.w = null; PERF.ok = performance.now(); }); return PERF.w; }
 
 // ===================== CHOIX DE LA CARTE =====================
 // 'arch' = L'Île (1 île, 3 aéroports) · 'la' = Los Angeles. Le choix est gardé pour la session (changer de carte recharge la page).
@@ -1215,14 +1245,15 @@ TEX.taxi = mkCanvasTex(128, 256, (g, W, H) => {
 });
 // matériau du terrain : couleurs + détails (rues, herbe, roche) mélangés par sommet
 const TERRAIN_U = { uSnow:{ value:0 } };
+function nzTex(){ const a = new Uint8Array(128*128*4); for (let i = 0; i < 128*128; i++){ const v = Math.random()*256; a[i*4] = a[i*4 + 1] = a[i*4 + 2] = v; a[i*4 + 3] = 255; } const t = new THREE.DataTexture(a, 128, 128); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 const LAG_GL = `{ vec2 q = vWp.xz - uLc; float d = length(q); if (d < 360.){ float a = atan(q.y, q.x); if (d < 150. + 26.*lgG(a, -2.79) + 18.*lgG(a, -.52) + .6) discard; vec2 p = q - uLa.xy; float s = dot(p, uLa.zw); if (s > 0. && s < uLl.x && abs(p.x*uLa.w - p.y*uLa.z) < 4.6) discard; p = q - uLb.xy; s = dot(p, uLb.zw); if (s > 0. && s < uLl.y && abs(p.x*uLb.w - p.y*uLb.z) < 4.6) discard; } }`;
 function terrainMaterial(lag, cut){
   const mat = new THREE.MeshLambertMaterial({ vertexColors:true }); mat.customProgramCacheKey = () => (lag ? 'sol-lagon' : 'sol') + (cut ? '-m' + cut.length : '');
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uSnow = TERRAIN_U.uSnow; if (cut){ sh.uniforms.uMa = { value:cut.map(c => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; sh.uniforms.uMb = { value:cut.map(c => new THREE.Vector3(c[4], c[5], c[6])) }; } if (lag){ const T = lagTr(), v = t => new THREE.Vector4(t.x - LAG.x, t.z - LAG.z, t.dx, t.dz); sh.uniforms.uLc = { value:new THREE.Vector2(LAG.x, LAG.z) }; sh.uniforms.uLa = { value:v(T[0]) }; sh.uniforms.uLb = { value:v(T[1]) }; sh.uniforms.uLl = { value:new THREE.Vector2(T[0].c, T[1].c) }; } sh.uniforms.tCity = { value: TEX.city }; sh.uniforms.tGrass = { value: TEX.grass }; sh.uniforms.tRock = { value: TEX.rock };
+    sh.uniforms.uSnow = TERRAIN_U.uSnow; if (cut){ sh.uniforms.uMa = { value:cut.map(c => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; sh.uniforms.uMb = { value:cut.map(c => new THREE.Vector3(c[4], c[5], c[6])) }; } if (lag){ const T = lagTr(), v = t => new THREE.Vector4(t.x - LAG.x, t.z - LAG.z, t.dx, t.dz); sh.uniforms.uLc = { value:new THREE.Vector2(LAG.x, LAG.z) }; sh.uniforms.uLa = { value:v(T[0]) }; sh.uniforms.uLb = { value:v(T[1]) }; sh.uniforms.uLl = { value:new THREE.Vector2(T[0].c, T[1].c) }; } sh.uniforms.tCity = { value: TEX.city }; sh.uniforms.tGrass = { value: TEX.grass }; sh.uniforms.tRock = { value: TEX.rock }; sh.uniforms.tNz = { value: TEX.nz || (TEX.nz = nzTex()) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aMix; varying vec3 vMix; varying vec3 vWp;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMix = aMix; vWp = (modelMatrix*vec4(position,1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSnow; uniform sampler2D tCity, tGrass, tRock; varying vec3 vMix; varying vec3 vWp; ' + (cut ? `uniform vec4 uMa[${cut.length}]; uniform vec3 uMb[${cut.length}];` : '') + (lag ? 'uniform vec2 uLc, uLl; uniform vec4 uLa, uLb; float lgG(float a, float c){ float d = atan(sin(a - c), cos(a - c)); return exp(-d*d/.373); }' : '') + '\nfloat dh(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }\nfloat dn(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.-2.*f); return mix(mix(dh(i), dh(i+vec2(1,0)), f.x), mix(dh(i+vec2(0,1)), dh(i+1.), f.x), f.y); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSnow; uniform sampler2D tCity, tGrass, tRock; varying vec3 vMix; varying vec3 vWp; ' + (cut ? `uniform vec4 uMa[${cut.length}]; uniform vec3 uMb[${cut.length}];` : '') + (lag ? 'uniform vec2 uLc, uLl; uniform vec4 uLa, uLb; float lgG(float a, float c){ float d = atan(sin(a - c), cos(a - c)); return exp(-d*d/.373); }' : '') + '\nuniform sampler2D tNz; float dn(vec2 q){ return texture2D(tNz, (q + .5)/128.).r; }')
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${lag ? LAG_GL : ''}
         ${cut ? MONO_GL(cut.length) : ''}
@@ -1273,7 +1304,7 @@ function glowTex(){ if (glowTex.t) return glowTex.t; const cv = document.createE
       float md = dot(vP, -uSun); c += vec3(.85,.88,.95)*smoothstep(.99965,.9999,md)*(1.-uDay);   // lune
       if (uOvc > 0.) c = mix(c, uGray*(h > 0. ? 1. - .25*clamp(h,0.,1.) : .9), uOvc);   // ciel couvert (pluie, neige)
       gl_FragColor = vec4(c, 1.); }`});
-  const sky = new THREE.Mesh(g, m); sky.renderOrder=-1; sky.frustumCulled = false; sky.onBeforeRender = (r, sc, cam) => { sky.position.set(cam.position.x, 0, cam.position.z); sky.updateMatrixWorld(); sky.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, sky.matrixWorld); }; scene.add(sky); NIGHT.sky = m;
+  const sky = new THREE.Mesh(g, m); sky.renderOrder = 50; sky.frustumCulled = false; sky.onBeforeRender = (r, sc, cam) => { sky.position.set(cam.position.x, 0, cam.position.z); sky.updateMatrixWorld(); sky.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, sky.matrixWorld); }; scene.add(sky); NIGHT.sky = m;
 }
 // ---- terrain ----
 // villes de l'Archipel : [nom, x, z, rayon, immeubles, h min, h max]
@@ -1298,7 +1329,7 @@ const lagBed = (x, z) => LAG.bed + .55*Math.sin(x*.061)*Math.cos(z*.053) + .35*M
 const lagRamp = (g, s) => { const k = clamp(s/LAG.L, 0, 1); return lerp(g, LAG.bed + 1.25, k - .22*Math.sin(k*6.28319)/6.28319); };   // hauteur de la route dans la descente
 function lagTr(){ if (LAG.tr) return LAG.tr; return LAG.tr = [LAG.aE, LAG.aX].map(a => { const [x, z] = lagP(a, lagR(a) + LAG.L), g = baseH(x, z), T = { a, x, z, dx:-Math.cos(a), dz:-Math.sin(a), g, c:60 }; while (T.c < 120 && baseH(x + T.dx*T.c, z + T.dz*T.c) - lagRamp(g, T.c) < 7.4) T.c += 2; return T; }); }
 // le sol du jeu : surface de l'eau dans le lagon, route dans les tranchées
-function lagH(x, z){ if (Math.abs(x - LAG.x) > 360 || Math.abs(z - LAG.z) > 360) return null; if (lagIn(x, z)) return LAG.wy - .25; for (const T of lagTr()){ const s = (x - T.x)*T.dx + (z - T.z)*T.dz; if (s > 0 && s < T.c && Math.abs((x - T.x)*T.dz - (z - T.z)*T.dx) < 4.5) return lagRamp(T.g, s); } return null; }
+function lagH(x, z){ if (Math.abs(x - LAG.x) > 360 || Math.abs(z - LAG.z) > 360) return null; if (lagIn(x, z)) return LAG.sub ? lagBed(x, z) : LAG.wy - .25; for (const T of lagTr()){ const s = (x - T.x)*T.dx + (z - T.z)*T.dz; if (s > 0 && s < T.c && Math.abs((x - T.x)*T.dz - (z - T.z)*T.dx) < 4.5) return lagRamp(T.g, s); } return null; }
 const lagNear = (x, z) => { const dx = x - LAG.x, dz = z - LAG.z, d = Math.hypot(dx, dz); if (d > 370) return false; const a = Math.atan2(dz, dx); if (d < lagR(a) + 16) return true; const q = Math.abs(a - LAG.aS); return q < .68 && d < lagR(a) + 62 || [LAG.aE, LAG.aX].some(e => Math.abs(Math.sin(a - e))*d < 15 && Math.cos(a - e) > 0); };
 // le circuit sous l'eau : descente, tour du lagon au pied du mur, remontée
 function lagTour(J, dJ){
@@ -1425,11 +1456,11 @@ function buildTerrain(M, NS, NV = NS){
   if (M === MAP3) for (let i = 0; i < p.count; i++){ const x = p.getX(i), z = p.getZ(i); if (x > NUBM.X0 + 200 && x < NUBM.X1 - 200 && z > NUBM.Z0 + 200 && z < NUBM.Z1 - 200) p.setY(i, Math.min(H[i], 0) - 150); }   // sous Isla Nublar : le maillage fin prend le relais
   if (M === NUBM) NUBM.H = H;
   // en carreaux : seuls ceux devant la caméra sont dessinés, et ceux entièrement sous l'eau sont supprimés
-  const mat = terrainMaterial(M === NUBM), G = new THREE.Group(), T = 10, ix = g.index.array, bx = new THREE.Box3(), v = new THREE.Vector3();
+  const mat = terrainMaterial(M === NUBM), matF = vlog(terrainMaterial(M === NUBM)), G = new THREE.Group(), T = 10, ix = g.index.array, bx = new THREE.Box3(), v = new THREE.Vector3();
   for (let tz = 0; tz < T; tz++) for (let tx = 0; tx < T; tx++){ const x0 = Math.round(tx*NS/T), x1 = Math.round((tx + 1)*NS/T), z0 = Math.round(tz*NV/T), z1 = Math.round((tz + 1)*NV/T), I = new Uint32Array((x1 - x0)*(z1 - z0)*6); let n = 0, hi = -1e9; bx.makeEmpty();
     for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++){ const o = (z*NS + x)*6; let top = -1e9; for (let k = 0; k < 6; k++) top = Math.max(top, p.getY(ix[o + k])); if (top < -12) continue; for (let k = 0; k < 6; k++){ const a = ix[o + k]; I[n++] = a; bx.expandByPoint(v.fromBufferAttribute(p, a)); } }
     if (!n) continue; const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(new THREE.BufferAttribute(I.slice(0, n), 1)); q.boundingBox = bx.clone(); q.boundingSphere = bx.getBoundingSphere(new THREE.Sphere());
-    const cut = M === NUBM ? monoCuts().filter(c => Math.max(c[0], c[2]) > bx.min.x - 5 && Math.min(c[0], c[2]) < bx.max.x + 5 && Math.max(c[1], c[3]) > bx.min.z - 5 && Math.min(c[1], c[3]) < bx.max.z + 5) : []; const m = new THREE.Mesh(q, cut.length ? terrainMaterial(true, cut) : mat); m.renderOrder = -.9; m.matrixAutoUpdate = false; G.add(m); }
+    const cut = M === NUBM ? monoCuts().filter(c => Math.max(c[0], c[2]) > bx.min.x - 5 && Math.min(c[0], c[2]) < bx.max.x + 5 && Math.max(c[1], c[3]) > bx.min.z - 5 && Math.min(c[1], c[3]) < bx.max.z + 5) : []; const m = new THREE.Mesh(q, cut.length ? terrainMaterial(true, cut) : mat); TLOD.push({ m, b:q.boundingBox, d:Math.max(500, step*12), mn:m.material, mf:cut.length ? vlog(terrainMaterial(true, cut)) : matF, far:false }); m.renderOrder = -.9; m.matrixAutoUpdate = false; G.add(m); }
   scene.add(G); return G;
 }
 terrainMesh = buildTerrain(MAP, MAPID === 'la' ? 330 : 280);
@@ -1474,7 +1505,7 @@ vec3 wv(vec2 p){ vec3 r = vec3(0.); float q, c, s;\n` + WAV.D.map(([dx, dz, , a,
   { const N = QLV0 > 1 ? 150 : QLV0 > 0 ? 110 : 76, P = [], I = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++){ const f = k => { const u = k/N*2 - 1; return Math.sign(u)*Math.pow(Math.abs(u), 1.9)*1000; }; P.push(f(i), 0, f(j)); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const a = j*(N + 1) + i; I.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((v, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2), 2)); g.setIndex(I);
-    const m = sea.material.clone(); m.defines = Object.assign({}, m.defines, { SEA_Q: QLV0 }); m.onBeforeCompile = seaHook(true); m.customProgramCacheKey = () => 'vagues' + m.defines.SEA_Q; m.roughness = .3;
+    const m = sea.material.clone(); m.defines = Object.assign({}, m.defines, { SEA_Q: QLV0 }); m.onBeforeCompile = seaHook(true); m.customProgramCacheKey = () => 'vagues' + m.defines.SEA_Q; m.roughness = .3; vlog(m); m.customProgramCacheKey = () => 'vlvagues' + m.defines.SEA_Q;
     SEA.wav = new THREE.Mesh(g, m); SEA.wav.frustumCulled = false; scene.add(SEA.wav); } SEA.mesh = sea;
 }
 // routes d'Isla Nublar : ruban de terre battue qui suit le relief
@@ -1766,8 +1797,8 @@ const TREES = { n:0, x:null, z:null, y:null, h:null, r:null, grid:new Map(), im:
     else { put(new THREE.CylinderGeometry(.012, .02, .9, 4, 1, true).translate(0, .45, 0), [.45, .37, .26]);
       for (let k = 0; k < 8; k++){ const a = k/8*6.283 + .2, c = Math.cos(a), d = Math.sin(a), w = .035, q = (r, y, sd) => [c*r - d*w*sd, y, d*r + c*w*sd]; const A = [0, .9, 0], B1 = q(.16, .95, 1), B2 = q(.16, .95, -1), E = [c*.33, .8, d*.33]; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...A, ...B1, ...B2, ...B1, ...E, ...B2], 3)); put(g, [.24, .43, .14], .12); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; };
-  TREES.jung = [mkJungle(true), mkJungle(false)]; TREES.jmat = new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide });
-  const mat = new THREE.MeshLambertMaterial({ vertexColors:true });
+  TREES.jung = [mkJungle(true), mkJungle(false)]; TREES.jmat = vlog(new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide }));
+  const mat = vlog(new THREE.MeshLambertMaterial({ vertexColors:true }));
   const geos = [mkTree(false), mkTree(true)], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(), cells = new Map(), CS = 3000;
   TREES.slot = new Int32Array(n + POOL); TREES.kind = new Uint8Array(n + POOL); TREES.imRef = []; TREES.im0 = []; TREES.free = []; for (let i = n + POOL - 1; i >= n; i--) TREES.free.push(i); TREES.geos = geos; TREES.mat = mat;
   for (let i = 0; i < n; i++){ const k = (TREES.y[i] > 250 || Math.random() < .45) ? 0 : 1, q = Math.floor(X[i]/CS) + ',' + Math.floor(Z[i]/CS) + ',' + k; TREES.kind[i] = k; let a = cells.get(q); if (!a) cells.set(q, a = []); a.push(i); }
@@ -1919,7 +1950,7 @@ function updDayNight(dt){
   const y = _sunDir.y; dayK = sstep(-.14, .2, y); const dusk = clamp(1 - Math.abs(y)*5, 0, 1);
   NIGHT.sky.uniforms.uSun.value.copy(_sunDir); NIGHT.sky.uniforms.uDay.value = dayK;
   sun.position.copy(_sunDir).multiplyScalar(50000); sun.intensity = 2.4*sstep(-.03, .25, y); sun.color.setRGB(1, lerp(.55, .95, sstep(0,.35,y)), lerp(.3, .87, sstep(0,.35,y)));
-  moon.position.copy(_sunDir).multiplyScalar(-50000); moon.intensity = .35*(1 - dayK);
+  if (y < -.03){ sun.position.multiplyScalar(-1); sun.color.setRGB(.56, .66, .85); sun.position.y = Math.max(sun.position.y, 24000); sun.intensity = .4*(1 - dayK)*sstep(.03, .07, -y); }   // la lune prend le relais avec la même lumière
   hemi.intensity = .1 + .9*dayK; hemi.color.setRGB(lerp(.25, .87, dayK), lerp(.32, .94, dayK), lerp(.5, 1, dayK)); hemi.groundColor.setRGB(lerp(.04, .29, dayK), lerp(.05, .35, dayK), lerp(.07, .23, dayK));
   if (START.scenario !== 'cfit'){ _cD.copy(FOG_DEF.color).lerp(new THREE.Color(.95,.62,.42), dusk*.45); _cN.setRGB(.025,.04,.07); scene.fog.color.copy(_cN).lerp(_cD, dayK); }
   renderer.toneMappingExposure = 1.05 + (1 - dayK)*.45;
@@ -1979,7 +2010,7 @@ let START = STARTS[0];
 
 /* ---- avion ---- */
 const plane = new THREE.Group(); scene.add(plane);
-landLight = new THREE.SpotLight(0xfff4dd, 0, 2500, .3, .5, 1.2); landLight.position.set(0, 2, -10); plane.add(landLight);
+landLight = new LightP('s', 0xfff4dd, 0, 2500, .3, .5, 1.2); landLight.position.set(0, 2, -10); plane.add(landLight);
 { const tg = new THREE.Object3D(); tg.position.set(0, -25, -300); plane.add(tg); landLight.target = tg; }
 let modelRoot = null, dims = {len:39.5, span:35, h:12};
 // modèles livrés sans train : position (fractions de longueur / envergure), rayon des roues, garde au sol
@@ -2605,7 +2636,8 @@ function step(dt){
   if (F.stopped && !F.stopEnded){ for (const e of F.eng){ e.n1 = Math.max(0, (e.n1||0) - dt*(e.n1 > 20 ? 6 : 2.5)); } return; }
   if (F.crashed || !S) return;
   if (F.slide) return slideStep(dt);
-  if (F.ditch) return ditchStep(dt);
+  if (F.ditch) return ditchStep(dt); if (F.dive) return planeDiveStep(dt);
+  if (HM3 && F.pos.y < LAG.wy + 3 - Math.min(0, F.vel.y)*dt*2 && F.pos.y > LAG.wy - 12 && lagIn(F.pos.x, F.pos.z, 2)){ if (F.vel.length() < 235) return planeDive(); lagSplash(F.pos.x, F.pos.z, 2.4); return crash('L’avion s’est désintégré en touchant le lagon à ' + Math.round(F.vel.length()*KT) + ' kt.', { building:true }); }
   const V = F.vel.length(), ne = F.eng.length;
   // moteurs (régime N1 suivant les manettes)
   for (const e of F.eng){
@@ -3497,6 +3529,7 @@ $('radarX').onclick = () => radarClose();
     RADAR.cx = d.cx - (e.clientX - d.x)/px; RADAR.cz = d.cz - (e.clientY - d.y)/px; });
   cv.addEventListener('pointerup', e => { const d = RADAR.drag; RADAR.drag = null; if (d && d.storm && d.moved){ wxgSend(); return; } if (d && d.moved) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     if (RADAR.placeSar){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom; RADAR.placeSar = false; cv.style.cursor = ''; atcSar(RADAR.cx + (mx - cv.clientWidth/2)/px, RADAR.cz + (my - cv.clientHeight/2)/px); return; }
+    if (RADAR.placeMsl){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom; mslPoint(RADAR.cx + (mx - cv.clientWidth/2)/px, RADAR.cz + (my - cv.clientHeight/2)/px); return; }
     if (RADAR.placeStorm){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom; RADAR.placeStorm = false; cv.style.cursor = ''; stormAdd(RADAR.cx + (mx - cv.clientWidth/2)/px, RADAR.cz + (my - cv.clientHeight/2)/px); renderRadarSide(); return; }
     if (ATCN.placing){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom, o = ATCN.placing; ATCN.placing = false; cv.style.cursor = ''; atcSpawn(RADAR.cx + (mx - cv.clientWidth/2)/px, RADAR.cz + (my - cv.clientHeight/2)/px, o).then(() => renderRadarSide()).catch(err => msg('Création impossible : ' + err.message)); return; }
     let best = null, bd = 25; for (const t of Object.values(RADAR.lastT || {})){ const dd = Math.hypot(t.sx - mx, t.sz - my); if (dd < bd){ bd = dd; best = t; } } RADAR.sel = best ? best.id : null; if (!best){ const px = Math.min(cv.clientWidth, cv.clientHeight)/34000*RADAR.zoom, wx = RADAR.cx + (mx - cv.clientWidth/2)/px, wz = RADAR.cz + (my - cv.clientHeight/2)/px; if (RADAR.isle){ if (!inIsle(wx, wz)) isleClose(); } else if (baseH(wx, wz) > .5) isleOpen(wx, wz); } renderRadarSide(); }); }
@@ -4082,7 +4115,7 @@ function spawnBlast(pos, size = 25, opt = {}){
     const sp = particle(smokeTex, new THREE.Vector3(pos.x + Math.cos(a)*2*k, gy + .6, pos.z + Math.sin(a)*2*k), new THREE.Vector3(Math.cos(a)*r, .8 + Math.random()*2, Math.sin(a)*r), 2.4 + Math.random()*2.4, 1.5*k*2, 1.5*k*2 + 2.6*k*4, false, .5, .5, .1);
     if (sp) sp.material.color.setHex(water ? 0xdde6ea : 0x85705a); }
   if (!opt.small) for (let i = N(9); i--;){ const d = dir(); E.trails.push({ p: pos.clone(), v: d.multiplyScalar((14 + Math.random()*24)*sq).add(dv).add(new THREE.Vector3(0, 8, 0)), t: 1.6 + Math.random()*2.6, s: .35*k, e:0 }); }
-  const L = new THREE.PointLight(0xff9a40, 10*Math.min(2, k), 60*k + 40, 1.6); L.position.y = 4*k; G.add(L); E.light = L; E.k = k;
+  const L = new LightP('p', 0xff9a40, 10*Math.min(2, k), 60*k + 40, 1.6); L.position.y = 4*k; G.add(L); E.light = L; E.k = k;
   EXPL.list.push(E); return E;
 }
 // explosions secondaires (réservoirs d'aile puis moteurs) : se déclenchent sur les pièces là où elles sont
@@ -5478,7 +5511,7 @@ function radarOpen(){
   if (MP.on) mpSend(true); renderRadarSide(); msg('🎧 Tu es contrôleur : clique sur un avion pour lui donner un cap, une altitude, une vitesse ou une destination.');
 }
 $('twPrev').onclick = () => towerNext(-1); $('twNext').onclick = () => towerNext(1); $('twBack').onclick = () => towerClose(true);
-function radarClose(){ if (TV.on) towerClose(false); RADAR.on = false; $('radar').classList.remove('on'); if (MP.on) mpSend(true); }
+function radarClose(){ if (TV.on) towerClose(false); RADAR.on = false; if (RADAR.placeMsl) mslAim(); $('radar').classList.remove('on'); if (RADAR.home){ RADAR.home = false; homeShow(false); } if (MP.on) mpSend(true); }
 function radarTargets(){
   const T = [];
   for (const [uid, R] of MP.remote){ const s = R.s; if (!s || s.role === 'atc') continue; if (s.c){ T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: s.x, z: s.z, alt: 0, kt: 0, hdg: 0, human:true, crashed:true }); continue; } if (!R.obj.visible) continue; T.push({ uid, id:'p' + uid, call: s.cs || s.n, who: s.n, x: R.obj.position.x, z: R.obj.position.z, alt: Math.round(s.y/.3048), kt: s.kt, hdg: hdgOfQ(new THREE.Quaternion(s.qx, s.qy, s.qz, s.qw)), human:true, ty: (PLANES.find(p => p.id === s.pl) || {}).short }); }
@@ -5623,7 +5656,7 @@ function rdToolsSync(){
     $('rtAuto').onclick = () => { let k = 0; for (const n of atcList()){ n.auto = true; k++; if (n.mode === 'atc' && !n.target) { n.dest = null; } } msg(`🔁 ${k} avion(s) en vol autonome`); };
     $('rtInc').onclick = () => { RADAR.incAuto = !RADAR.incAuto; rdToolsSync(); msg(RADAR.incAuto ? '🚧 Incursions automatiques : des avions vont parfois s’avancer sur la piste pendant les atterrissages' : 'Incursions automatiques coupées'); };
     $('rtMsl').onclick = () => { if (!RADAR.mark.size) return msg('Coche d’abord des avions dans la liste (case à droite)'); if (confirm(`Tirer un missile sur ${RADAR.mark.size} avion(s) ?`)) atcMissileMany(); };
-    $('rtWreck').onclick = () => wreckRemove(null); $('rtDel').onclick = () => { if (confirm('Retirer tous les avions que tu as créés ?')) atcDelAll(); };
+    $('rtMslP').onclick = mslAim; $('rtWreck').onclick = () => wreckRemove(null); $('rtDel').onclick = () => { if (confirm('Retirer tous les avions que tu as créés ?')) atcDelAll(); };
     const f = $('rdFind'); }
   const L = atcList(); $('rtN').textContent = `✈ ${L.length}/${ATC_MAX} · ${L.filter(n => n.mode === 'atc').length} en vol · ${L.filter(n => n.mode === 'gate').length} aux portes`;
   $('rtGs').style.display = IS_ADMIN ? '' : 'none'; $('rtGs').textContent = MP.groundStop ? '✅ Lever le ground stop' : '⛔ Clouer au sol (tous posés en 1 min 30)'; $('rtGs').classList.toggle('hot', !!MP.groundStop);
@@ -6346,7 +6379,7 @@ canvas.addEventListener('pointerup', e => { if (CK.drag && CK.drag.id === e.poin
 canvas.addEventListener('wheel', e => { const c = ckPick(e.clientX, e.clientY); if (c && c.wh) c.wh(-Math.sign(e.deltaY)); }, { passive:true });
 // image finale ; après un crash, le cockpit est dessiné en dernier pour que ni fumée, ni terre, ni débris ne passent au travers du tableau de bord
 function renderAll(){ popDraw();
-  const M = F && F.fragmented && CK.cur && CK.M[CK.cur]; if (!M || !M.grp.visible) return renderer.render(scene, camera);
+  const M = F && F.fragmented && CK.cur && CK.M[CK.cur]; perfPre(); if (!M || !M.grp.visible) return renderer.render(scene, camera);
   if (!M.lay){ M.lay = true; M.grp.traverse(o => o.layers.enable(3)); } scene.traverse(o => { if (o.isLight) o.layers.enable(3); });
   M.grp.visible = false; renderer.render(scene, camera); M.grp.visible = true; const bg = scene.background, m = camera.layers.mask; scene.background = null; renderer.autoClear = false; renderer.clearDepth(); camera.layers.set(3); renderer.render(scene, camera); camera.layers.mask = m; renderer.autoClear = true; scene.background = bg;
 }
@@ -6770,7 +6803,8 @@ function fenceNear(){ if (!NB.fenceD) return; const c = camera.position, near = 
   for (const q of near){ if (NB.fenceD.some(d => d.on === q)) continue; const d = NB.fenceD.find(d => !d.on); if (!d) break; d.on = q; d.g.matrix.copy(q.m); d.g.matrixWorldNeedsUpdate = true; d.g.visible = true; q.im.setMatrixAt(q.i, Z); q.im.instanceMatrix.needsUpdate = true; } }
 const NB_VC = () => NUB_RD.VC;
 // matériaux Sketchfab trop métalliques (noirs sans reflets) → mats, et des deux côtés pour les hitbox
-function nubMat(g, boost = 1, cut = .5){ g.traverse(m => { if (!m.isMesh) return; for (const t of [].concat(m.material)){ t.metalness = 0; t.roughness = .9; if (t.transmission){ t.transmission = 0; t.transparent = true; t.opacity = .45; t.color.setRGB(.12, .15, .16); } if (t.transparent && t.map){ t.transparent = false; t.depthWrite = true; t.alphaTest = cut; } t.side = THREE.DoubleSide; if (boost !== 1) t.color.multiplyScalar(boost); t.needsUpdate = true; } }); return g; }
+const LAMB = new Map(); function toLam(t){ if (!t.isMeshStandardMaterial) return t; let q = LAMB.get(t); if (q) return q; let tr = t.transparent, op = t.opacity; const c = t.color.clone(); if (t.transmission){ tr = true; op = .45; c.setRGB(.12, .15, .16); } q = new THREE.MeshLambertMaterial({ color:c, map:t.map, emissive:t.emissive, emissiveMap:t.emissiveMap, emissiveIntensity:t.emissiveIntensity, transparent:tr, opacity:op, alphaTest:t.alphaTest, alphaMap:t.alphaMap, side:t.side, vertexColors:t.vertexColors, depthWrite:t.depthWrite }); q.name = t.name; q.userData = t.userData; LAMB.set(t, q); LAMB.set(q, q); return q; }
+function nubMat(g, boost = 1, cut = .5){ g.traverse(m => { if (!m.isMesh) return; m.material = Array.isArray(m.material) ? m.material.map(toLam) : toLam(m.material); for (const t of [].concat(m.material)){ t.metalness = 0; t.roughness = .9; if (t.transmission){ t.transmission = 0; t.transparent = true; t.opacity = .45; t.color.setRGB(.12, .15, .16); } if (t.transparent && t.map){ t.transparent = false; t.depthWrite = true; t.alphaTest = cut; } t.side = THREE.DoubleSide; if (boost !== 1) t.color.multiplyScalar(boost); t.needsUpdate = true; } }); return g; }
 // hitbox exactes : on marche sur les escaliers, les terrasses et l'héliport, et on ne traverse pas les murs
 const _nr = new THREE.Raycaster(); _nr.camera = camera; const _nd = new THREE.Vector3(0, -1, 0);
 const solidNear = (x, z) => NB.solid.filter(o => Math.hypot(o.position.x - x, o.position.z - z) < 75);
@@ -6785,7 +6819,7 @@ function nubTower(x, z){
   // l'intérieur de la cabine : lit, caisse, radio et lampe
   { const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color:c })); m.position.set(-.36 + x, 8.88 + y, -.47 + z); g.add(m); };
     box(.72, .28, 1.85, 0x4a3a28, -.6, .16, .3); box(.68, .12, 1.8, 0x7d8a6a, -.6, .36, .3); box(.5, .1, .32, 0xe8e2d0, -.6, .46, 1); box(.5, .5, .5, 0x6b5434, .65, .25, -.95); box(.3, .2, .16, 0x222a2c, .65, .6, -.95); box(.02, .45, .02, 0x999999, .76, .85, -.95); box(.12, .1, .12, 0xfff0b8, 0, 2.25, 0);
-    const L = new THREE.PointLight(0xffd9a0, 6, 6, 1.6); L.position.set(-.36, 10.9, -.47); g.add(L); } g.updateMatrixWorld(true); NB.tower = g; NB.towerP = { x: tx, z: tz }; NB.solid.push(g);
+    const L = new LightP('p', 0xffd9a0, 6, 6, 1.6); L.position.set(-.36, 10.9, -.47); g.add(L); } g.updateMatrixWorld(true); NB.tower = g; NB.towerP = { x: tx, z: tz }; NB.solid.push(g);
   FTILE.hole2 = [tx, tz, 14]; for (const [k, T] of FTILE.map){ const [i, j] = k.split(',').map(Number); if (Math.abs((i + .5)*FTILE.S - tx) < FTILE.S*.6 + 20 && Math.abs((j + .5)*FTILE.S - tz) < FTILE.S*.6 + 20){ ftFree(T); FTILE.map.delete(k); } }
 }
 // touche E au pied du poste : on monte dans la cabine, E dans la cabine : on redescend
@@ -6803,7 +6837,7 @@ function jeepStep(dt){
   const nx = J.x + Math.sin(J.h)*J.v*dt, nz = J.z + Math.cos(J.h)*J.v*dt; let block = terrainH(nx, nz) < .4;
   { const gx = Math.floor(nx/40), gz = Math.floor(nz/40); for (let i = gx - 1; i <= gx + 1 && !block && evtH(nx, nz) == null; i++) for (let j = gz - 1; j <= gz + 1 && !block; j++){ const a = TREES.grid.get(i + ',' + j); if (a) for (const t of a) if (TREES.h[t] > 0 && Math.hypot(nx - TREES.x[t], nz - TREES.z[t]) < 1.6){ block = true; break; } } }
   for (const D of NB.dinos) if (Math.hypot(nx - D.x, nz - D.z) < (D.kind === 'spino' || D.kind === 'trex' ? 5 : 3.2)) block = true;
-  if (NB.vc && Math.hypot(nx - NB_VC()[0], nz - NB_VC()[1]) < 63) block = true; if (NB.tower && Math.hypot(nx - NB.towerP.x, nz - NB.towerP.z) < 5.5) block = true; if (!NB.out && Math.abs(nz - FENCE.z) < 2.2 && nx > FENCE.x0 && nx < FENCE.x1 || encBlock(nx, nz, 2)) block = true;
+  if (NB.vc && Math.hypot(nx - NB_VC()[0], nz - NB_VC()[1]) < 63) block = true; if (NB.tower && Math.hypot(nx - NB.towerP.x, nz - NB.towerP.z) < 5.5) block = true; if (!NB.out && Math.abs(nz - FENCE.z) < 2.2 && nx > FENCE.x0 && nx < FENCE.x1 || encBlock(nx, nz, 2)) block = true; if (Math.abs(J.v) > 7 && lagIn(nx, nz, -1.5) && LGN.st === 2){ J.x = nx; J.z = nz; return jeepDive(J); }
   if (block){ if (Math.abs(J.v) > 8){ hitSfx('metal', .8, J.g.position.clone()); shakeT = Math.max(shakeT, .4); } J.v *= -.25; } else { J.x = nx; J.z = nz; }
   const hF = gndH(J.x + Math.sin(J.h)*1.6, J.z + Math.cos(J.h)*1.6), hB = gndH(J.x - Math.sin(J.h)*1.6, J.z - Math.cos(J.h)*1.6), rx = Math.cos(J.h), rz = -Math.sin(J.h), hR = gndH(J.x + rx*.9, J.z + rz*.9), hL = gndH(J.x - rx*.9, J.z - rz*.9);
   J.g.position.set(J.x, (hF + hB)/2, J.z); J.g.rotation.set(0, 0, 0); J.g.rotateY(J.h + JEEP_YAW); J.g.rotateX(-Math.atan2(hF - hB, 3.2)*JEEP_PITCH); J.g.rotateZ(Math.atan2(hR - hL, 1.8)*JEEP_PITCH);
@@ -6927,34 +6961,34 @@ function nubLod(){ _fr.setFromProjectionMatrix(_fm.multiplyMatrices(camera.proje
 function nubNearPt(p){ for (let k = 0; k < 30; k++){ const a = Math.random()*6.283, r = 60 + Math.random()*350, x = p.x + Math.cos(a)*r, z = p.z + Math.sin(a)*r; if (nubLand(x, z)) return [x, z]; } return nubRand(); }   // le spinosaure échappé rôde autour de toi
 // T-rex : il rôde dans son enclos, charge celui qui y entre à pied ; sans courant, il chasse partout sur l'île
 function rexStep(S, dt){ if (S.act) return;
-  const R = ENC.R[S.home], pl = NB.walk && !NB.gen && !NB.visitor && !NB.dead && !NB.inTower ? NB.p : null, dp = pl ? Math.hypot(pl.x - S.x, pl.z - S.z) : 1e9; S.wait -= dt; S.calm -= dt; let run = false;
+  const R = ENC.R[S.home], pl = NB.walk && !NB.gen && !NB.visitor && !NB.dead && !NB.inTower ? NB.p : null, dp = pl ? Math.hypot(pl.x - S.x, pl.z - S.z) : 1e9; S.wait -= dt; S.calm -= dt; let run = false; const fr = rexFree(S);
   const inR = pl && encD(R, pl.x, pl.z) < -4;
-  if (pl && S.calm <= 0 && (NB.out || inR) && dp < (S.chase > 0 ? 800 : NB.out ? 450 : 230)){ if (!S.chase){ S.chase = .01; if (dp > 40){ S.roar = 1.6; nubPlay(S, 'roar', .2); } msg('🦖 Le T-rex t’a vu : cours !'); } S.chase += dt; S.tx = pl.x; S.tz = pl.z; run = true; if (S.chase > 40){ S.chase = 0; S.calm = 20; } if (dp < 5) nubDie(S); }
-  else { S.chase = 0; if (Math.hypot(S.tx - S.x, S.tz - S.z) < 8 && S.wait <= 0){ const [x, z] = NB.out ? (pl ? nubNearPt(pl) : nubRand()) : nubPlainPt(S.home); S.tx = x; S.tz = z; S.wait = 4 + Math.random()*10; } }
-  if (S.roar > 0){ S.roar -= dt; return; } const d = Math.hypot(S.tx - S.x, S.tz - S.z), sp = run ? 9 : d > 3 && S.wait < 6 ? 2.6 : 0;
-  if (sp){ const k = Math.min(d, sp*dt)/(d || 1); S.x += (S.tx - S.x)*k; S.z += (S.tz - S.z)*k; if (!NB.out){ const dx = S.x - R.x, dz = S.z - R.z, e = Math.hypot(dx, dz), r0 = encR(R, Math.atan2(dz, dx)); if (e > r0 + 60){ const [x, z] = nubPlainPt(S.home); S.x = S.tx = x; S.z = S.tz = z; } else if (e > r0 - 8){ S.x = R.x + dx/e*(r0 - 8); S.z = R.z + dz/e*(r0 - 8); if (!run) S.tx = S.x; } }
+  if (pl && S.calm <= 0 && (fr || inR) && dp < (S.chase > 0 ? 800 : fr ? 450 : 230)){ if (!S.chase){ S.chase = .01; if (dp > 40){ S.roar = 1.6; nubPlay(S, 'roar', .2); } msg('🦖 Le T-rex t’a vu : cours !'); } S.chase += dt; S.tx = pl.x; S.tz = pl.z; run = true; if (S.chase > 40){ S.chase = 0; S.calm = 20; } if (dp < 5) nubDie(S); }
+  else { S.chase = 0; if (Math.hypot(S.tx - S.x, S.tz - S.z) < 8 && S.wait <= 0){ const [x, z] = fr ? (pl && dp < 1800 ? nubNearPt(pl) : roamPt()) : nubPlainPt(S.home); S.tx = x; S.tz = z; S.wait = 4 + Math.random()*10; } }
+  if (S.roar > 0){ S.roar -= dt; return; } const d = Math.hypot(S.tx - S.x, S.tz - S.z), sp = run ? 9 : d > 3 && S.wait < 6 ? 2.6*roamK(S, fr) : 0;
+  if (sp){ const k = Math.min(d, sp*dt)/(d || 1); S.x += (S.tx - S.x)*k; S.z += (S.tz - S.z)*k; if (fr) dinoAvoid(S); else { const dx = S.x - R.x, dz = S.z - R.z, e = Math.hypot(dx, dz), r0 = encR(R, Math.atan2(dz, dx)); if (e > r0 + 60){ const [x, z] = nubPlainPt(S.home); S.x = S.tx = x; S.z = S.tz = z; } else if (e > r0 - 8){ S.x = R.x + dx/e*(r0 - 8); S.z = R.z + dz/e*(r0 - 8); if (!run) S.tx = S.x; } }
     const hh = Math.atan2(S.tx - S.x, S.tz - S.z); S.h += Math.atan2(Math.sin(hh - S.h), Math.cos(hh - S.h))*Math.min(1, dt*2.6); }
   if (!NB.dead) nubPlay(S, run ? 'run' : sp ? 'walk' : 'idle');
 }
 function nubDinoStep(dt, near){
-  for (const H of NB.herds){ H.wait -= dt; const d = Math.hypot(H.tx - H.x, H.tz - H.z);
-    if (d < 8){ if (H.wait <= 0){ const [x, z] = NB.out ? nubRand() : nubPlainPt(H.pi); H.tx = x; H.tz = z; H.wait = Math.random()*4; } H.mv = false; }
-    else { const sp = (H.flee ? (H.kind === 'brach' ? 3.6 : 6.6) : 1.2)*dt; H.x += (H.tx - H.x)/d*sp; H.z += (H.tz - H.z)/d*sp; H.mv = true; } }
+  for (const H of NB.herds){ H.wait -= dt; const fr = herdFree(H), rk = H.bst = roamK(H, fr), d = Math.hypot(H.tx - H.x, H.tz - H.z);
+    if (d < 8){ if (H.wait <= 0){ const [x, z] = fr ? roamPt() : nubPlainPt(H.pi); H.tx = x; H.tz = z; H.wait = Math.random()*4; } H.mv = false; }
+    else { const sp = Math.min(d, (H.flee ? (H.kind === 'brach' ? 3.6 : 6.6) : 1.2)*rk*dt); H.x += (H.tx - H.x)/d*sp; H.z += (H.tz - H.z)/d*sp; H.mv = true; } }
   const S0 = NB.spino;
-  if (S0 && !S0.act){ S0.wait -= dt; let run = false;
+  if (S0 && !S0.act){ S0.wait -= dt; let run = false; const fr = spinoFree(S0);
     const pl = NB.walk && !NB.visitor && !NB.dead ? NB.p : null, dp = pl ? Math.hypot(pl.x - S0.x, pl.z - S0.z) : 1e9; NB.calmT -= dt;
-    if (pl && NB.calmT <= 0 && !NB.inTower && (NB.out || pl.z < FENCE.z + 30 && S0.z < FENCE.z) && (dp < (NB.out ? 650 : 170) || (NB.chaseT > 0 && dp < (NB.out ? 1100 : 450)))){ NB.chaseT += dt; S0.tx = pl.x; S0.tz = pl.z; run = true; if (NB.chaseT > (NB.out ? 60 : 28)){ NB.chaseT = 0; NB.calmT = NB.out ? 10 : 25; } if (dp < 5.5) nubDie(); }
-    else { NB.chaseT = Math.max(0, NB.chaseT - dt); if (Math.hypot(S0.tx - S0.x, S0.tz - S0.z) < 10 && S0.wait <= 0){ const [x, z] = NB.out ? (pl ? nubNearPt(pl) : nubPlainPt(Math.random()*5 | 0)) : spinoRand(); S0.tx = x; S0.tz = z; S0.wait = Math.random()*3; } }
-    const d = Math.hypot(S0.tx - S0.x, S0.tz - S0.z), sp = run ? 9.5 : d > 2 ? 2.4 : 0;
-    if (sp){ S0.x += (S0.tx - S0.x)/d*sp*dt; S0.z += (S0.tz - S0.z)/d*sp*dt; if (!NB.out && S0.z > FENCE.z && dp > 400){ const [x, z] = spinoRand(); S0.x = S0.tx = x; S0.z = S0.tz = z; } if (!NB.out && S0.z < FENCE.z + 1 && S0.x > FENCE.x0 - 40 && S0.x < FENCE.x1 + 40) S0.z = Math.min(S0.z, FENCE.z - 6); const hh = Math.atan2(S0.tx - S0.x, S0.tz - S0.z); S0.h += Math.atan2(Math.sin(hh - S0.h), Math.cos(hh - S0.h))*Math.min(1, dt*3); }
+    if (pl && NB.calmT <= 0 && !NB.inTower && (fr || pl.z < FENCE.z + 30 && S0.z < FENCE.z) && (dp < (fr ? 650 : 170) || (NB.chaseT > 0 && dp < (fr ? 1100 : 450)))){ NB.chaseT += dt; S0.tx = pl.x; S0.tz = pl.z; run = true; if (NB.chaseT > (NB.out ? 60 : 28)){ NB.chaseT = 0; NB.calmT = NB.out ? 10 : 25; } if (dp < 5.5) nubDie(); }
+    else { NB.chaseT = Math.max(0, NB.chaseT - dt); if (Math.hypot(S0.tx - S0.x, S0.tz - S0.z) < 10 && S0.wait <= 0){ const [x, z] = fr ? (pl && dp < 1800 ? nubNearPt(pl) : roamPt()) : spinoRand(); S0.tx = x; S0.tz = z; S0.wait = Math.random()*3; } }
+    const d = Math.hypot(S0.tx - S0.x, S0.tz - S0.z), sp = run ? 9.5 : d > 2 ? 2.4*roamK(S0, fr) : 0;
+    if (sp){ S0.x += (S0.tx - S0.x)/d*sp*dt; S0.z += (S0.tz - S0.z)/d*sp*dt; if (fr) dinoAvoid(S0); if (!fr && S0.z > FENCE.z && dp > 400){ const [x, z] = spinoRand(); S0.x = S0.tx = x; S0.z = S0.tz = z; } if (!fr && S0.z < FENCE.z + 1 && S0.x > FENCE.x0 - 40 && S0.x < FENCE.x1 + 40) S0.z = Math.min(S0.z, FENCE.z - 6); const hh = Math.atan2(S0.tx - S0.x, S0.tz - S0.z); S0.h += Math.atan2(Math.sin(hh - S0.h), Math.cos(hh - S0.h))*Math.min(1, dt*3); }
     if (!NB.dead) nubPlay(S0, run ? 'run' : sp ? 'walk' : 'idle'); }
   for (const S of NB.rex || []) rexStep(S, dt);
   lifeStep(dt); for (const D of [...NB.dinos]){ if (D.act){ lifeAct(D, dt); if (D.gone) continue; } else if (D.herd){ const H = D.herd; let tx = H.x + D.ox, tz = H.z + D.oz, dx = tx - D.x, dz = tz - D.z, d = Math.hypot(dx, dz);
       // chacun se promène autour du troupeau, sans faire de cercle : nouveau point dès qu'il arrive
       if (d < 3){ const a = Math.random()*6.283, r = 8 + Math.sqrt(Math.random())*42; D.ox = Math.cos(a)*r; D.oz = Math.sin(a)*r; tx = H.x + D.ox; tz = H.z + D.oz; dx = tx - D.x; dz = tz - D.z; d = Math.hypot(dx, dz) || 1; }
-      const v = H.flee ? (D.kind === 'brach' ? 4 : 7) : (D.sp || 1.6)*(d > 25 ? 1.5 : 1), st = Math.min(d, v*dt); D.x += dx/d*st; D.z += dz/d*st; const hh = Math.atan2(dx, dz); D.h += Math.atan2(Math.sin(hh - D.h), Math.cos(hh - D.h))*Math.min(1, dt*1.5);
+      const v = H.flee ? (D.kind === 'brach' ? 4 : 7) : (D.sp || 1.6)*(d > 25 ? 1.5 : 1)*(H.bst || 1), st = Math.min(d, v*dt); D.x += dx/d*st; D.z += dz/d*st; const hh = Math.atan2(dx, dz); D.h += Math.atan2(Math.sin(hh - D.h), Math.cos(hh - D.h))*Math.min(1, dt*1.5);
       if (NB.ponds) for (const q of NB.ponds){ const e = Math.hypot(D.x - q.x, D.z - q.z); if (e < q.r){ D.x = q.x + (D.x - q.x)/e*q.r; D.z = q.z + (D.z - q.z)/e*q.r; } }
-      encKeep(D); nubPlay(D, H.flee || v > 3 ? 'run' : 'walk'); if (D.A.walk) D.A.walk.timeScale = clamp(v/1.6, .7, 1.5); }
+      encKeep(D); if (H.free) dinoAvoid(D); nubPlay(D, H.flee || v > 3 ? 'run' : 'walk'); if (D.A.walk) D.A.walk.timeScale = clamp(v/1.6, .7, 1.5); }
     D.acc = (D.acc || 0) + dt; const dc = near ? Math.hypot(D.x - camera.position.x, D.z - camera.position.z) : 1e9, seen = dc < 60 || dc < [450, 700, 1100][QUAL.lvl] && nubSeen(D.x, terrainH(D.x, D.z) + 2, D.z, D.len); D.g.visible = seen; if (!seen) continue; D.g.position.set(D.x, terrainH(D.x, D.z), D.z); nubTilt(D.g, D.x, D.z, D.h, D.len*.22*(D.gs || 1)); if (D.roll){ D.g.rotateZ(D.roll); D.g.position.y += Math.sin(D.roll)*D.len*.09*(D.gs || 1); } if (dc < 130 || ((D.fr = (D.fr || 0) + 1) % (dc < 350 ? 2 : 4)) === 0){ D.mix.update(D.acc); D.acc = 0; if (D.kind === 'trex' && (D.gf = (D.gf || 0) + 1) < 40 && D.gf % 8 === 1){ D.g.updateMatrixWorld(true); let lo = 1e9; const v = new THREE.Vector3(); D.g.traverse(b => { if (b.isBone) lo = Math.min(lo, v.setFromMatrixPosition(b.matrixWorld).y); }); const e = lo > 1e8 ? 0 : lo - D.g.position.y; if (Math.abs(e) > .08) D.g.children.forEach((o, i) => { if (!o.geometry) o.position.y -= e; }); } } }
   for (const P of NB.pteras){ if (P.attack) continue; P.a += P.w*dt; const x = P.cx + Math.cos(P.a)*P.R, z = P.cz + Math.sin(P.a)*P.R, y = P.y + Math.sin(P.a*3)*(P.bob ?? 30);
     P.g.position.set(x, y, z); P.g.rotation.set(0, Math.atan2(-Math.sin(P.a)*Math.sign(P.w), Math.cos(P.a)*Math.sign(P.w)), -.35*Math.sign(P.w)); const v = near && Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) < 2500 && nubSeen(x, y, z, 5); P.g.visible = v; if (v) P.mix.update(dt); }
@@ -6999,16 +7033,16 @@ function nubWalkStart(){
   if (!F) return; if (!NB.walk) NB.fov0 = camera.fov; NB.walk = true; NB.visitor = !!NB.prot; NB.dead = false; NB.chaseT = 0; NB.calmT = 6; document.body.classList.add('walk'); $('walkHud').style.display = 'block'; $('walkX').style.display = 'block';
   NB.gen = !(HM3 && polyDist(F.pos.x, F.pos.z, NUBLAR) < 600); let x = F.pos.x, z = F.pos.z;
   if (!NB.gen && terrainH(x, z) > .5){ for (let k = 0; k < 30 && forestK(x + 25, z + 10); k++){ x += (Math.random() - .5)*60; z += (Math.random() - .5)*60; if (!nubLand(x, z)){ x = F.pos.x; z = F.pos.z; } } x += 25; z += 10; } else [x, z] = svSpot();
-  NB.p.set(x, terrainH(x, z) + 1.7, z); NB.start = NB.p.clone(); NB.feet = null; if (NB.st === 2 && !NB.gen) nubTower(x, z); svStart(); NB.yaw = Math.atan2(-(NUBX.cx - x), -(NUBX.cz - z)); NB.pitch = 0; stopAllSounds();
+  NB.p.set(x, terrainH(x, z) + 1.7, z); NB.start = NB.p.clone(); NB.feet = null; if (NB.st === 2 && !NB.gen) nubTower(...(lagIn(x, z, -20) ? lagP(lagEdge(x, z).a, lagEdge(x, z).R + 70) : [x, z])); svStart(); if (!NB.gen && lagIn(x, z)) { const o = _lv.set(1, 0, 0).applyQuaternion(F.q).setY(0).normalize().multiplyScalar(dims.len*.1 + 5); lagDive(F.dive ? F.pos.x + o.x : x, F.dive ? F.pos.y + 4 : LAG.wy + 1, F.dive ? F.pos.z + o.z : z); } else NB.lag = null; NB.yaw = Math.atan2(-(NUBX.cx - x), -(NUBX.cz - z)); NB.pitch = 0; stopAllSounds();
   if (!NB.gen && NB.esc && !NB.escObj && NUBB.n){ const o = NUBB.n.t.holder.clone(true); o.position.set(NB.esc.x, terrainH(NB.esc.x, NB.esc.z) + .2, NB.esc.z); o.rotation.y = NB.esc.h; scene.add(o); NB.escObj = o; }
   try { renderer.domElement.requestPointerLock(); } catch(e){}
 }
-function nubWalkStop(){ monoQuit(); if (NB.ride){ NB.ride.cab.visible = false; NB.ride = null; } if (NB.car){ NB.car = null; camera.near = .5; } svStop(); NB.boat = null; if (FER.on) ferEnd(); if (NB.drive) NB.drive = null; NB.walk = false; NB.runT = false; if (NB.fov0){ camera.fov = NB.fov0; camera.updateProjectionMatrix(); NB.fov0 = 0; } document.body.classList.remove('walk'); $('walkHud').style.display = 'none'; $('walkX').style.display = 'none'; try { document.exitPointerLock(); } catch(e){} }
-addEventListener('keydown', e => { if (!NB.walk) return; if (/INPUT|TEXTAREA/.test(e.target.tagName || '')) return; if ($('mRt').classList.contains('on')){ if (e.key === 'Escape') $('mRt').classList.remove('on'); return; } PUI.pad = false; { const k = e.key.toLowerCase(), f = { e: svInteract, h: svEmit, l: svTorch, m: nmapBig, c: () => { NB.tp = !NB.tp; popLoad(); msg(NB.tp ? '🧍 Tu vois ton personnage (C pour revenir)' : '👁 Vue à la première personne'); } }[k]; if (f){ if (!e.repeat) f(); e.stopPropagation(); return; } } if (e.key.toLowerCase() === 'r' && !e.repeat){ NB.runT = !NB.runT; msg(NB.runT ? '🏃 Course activée (R)' : 'Marche (R)'); } NB.keys[e.key.toLowerCase()] = true; if (/^(arrow|[zqsdwa ])/.test(e.key.toLowerCase()) || e.key === 'Shift') e.stopPropagation(); }, true);
+function nubWalkStop(){ NB.lag = null; monoQuit(); if (NB.ride){ NB.ride.cab.visible = false; NB.ride = null; } if (NB.car){ NB.car = null; camera.near = .5; } svStop(); NB.boat = null; if (FER.on) ferEnd(); if (NB.drive) NB.drive = null; NB.walk = false; NB.runT = false; if (NB.fov0){ camera.fov = NB.fov0; camera.updateProjectionMatrix(); NB.fov0 = 0; } document.body.classList.remove('walk'); $('walkHud').style.display = 'none'; $('walkX').style.display = 'none'; try { document.exitPointerLock(); } catch(e){} }
+addEventListener('keydown', e => { if (!NB.walk) return; if (NB.lag && (e.ctrlKey || e.key === 'Control') && e.key.toLowerCase() !== 'w') e.preventDefault(); if (/INPUT|TEXTAREA/.test(e.target.tagName || '')) return; if ($('mRt').classList.contains('on')){ if (e.key === 'Escape') $('mRt').classList.remove('on'); return; } PUI.pad = false; { const k = e.key.toLowerCase(), f = { e: svInteract, h: svEmit, l: svTorch, m: nmapBig, c: () => { NB.tp = !NB.tp; popLoad(); msg(NB.tp ? '🧍 Tu vois ton personnage (C pour revenir)' : '👁 Vue à la première personne'); } }[k]; if (f){ if (!e.repeat) f(); e.stopPropagation(); return; } } if (e.key.toLowerCase() === 'r' && !e.repeat){ NB.runT = !NB.runT; msg(NB.runT ? '🏃 Course activée (R)' : 'Marche (R)'); } NB.keys[e.key.toLowerCase()] = true; if (/^(arrow|[zqsdwa ])/.test(e.key.toLowerCase()) || e.key === 'Shift') e.stopPropagation(); }, true);
 addEventListener('keyup', e => { NB.keys[e.key.toLowerCase()] = false; }, true);
 // touche 1 après un crash (ou à pied) : on se retrouve devant l'héliport d'Isla Nublar
 addEventListener('keydown', e => { if (e.key !== '1' && e.code !== 'Digit1' && e.code !== 'Numpad1') return; if (!HM3 || !F || NB.cine || NB.dead || !(F.crashed || NB.walk)) return; if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
-  e.preventDefault(); e.stopPropagation(); monoQuit(); nubToHelipad(); }, true);
+  e.preventDefault(); e.stopPropagation(); NB.lag = null; monoQuit(); nubToHelipad(); }, true);
 function nubToHelipad(){
   $('crash').style.display = 'none'; if (!NB.walk) nubWalkStart(); NB.done = false;
   let x = NB.pad.x + 45, z = NB.pad.z; for (let k = 0; k < 20 && !nubLand(x, z); k++) x -= 5;
@@ -7018,7 +7052,7 @@ function nubToHelipad(){
 addEventListener('mousemove', e => { if (!NB.walk || document.pointerLockElement !== renderer.domElement) return; NB.yaw -= e.movementX*.0025; NB.pitch = clamp(NB.pitch - e.movementY*.0025, -1.3, 1.3); });
 setTimeout(() => renderer.domElement.addEventListener('click', () => { if (NB.walk && document.pointerLockElement !== renderer.domElement) try { renderer.domElement.requestPointerLock(); } catch(e){} }), 0);
 function nubWalkStep(dt){
-  if (NB.dead || NB.cine || FER.on) return; if (NB.boat) return boatRide(dt); if (NB.ride) return rideStep(dt); if (MNR.ride || SRV.ride){ nubWalkHud(); return; } if (NB.gal){ galStep(dt); nubWalkHud(); return; } if (NB.car) return carRide(dt); if (NB.drive){ jeepStep(dt); NB.inTower = false; nubWalkHud(); return; } const K = NB.keys, gp = padGet(), PL = padLook(gp);
+  if (NB.dead || NB.cine || FER.on) return; if (NB.lag) return lagSwim(dt); if (NB.boat) return boatRide(dt); if (NB.ride) return rideStep(dt); if (MNR.ride || SRV.ride){ nubWalkHud(); return; } if (NB.gal){ galStep(dt); nubWalkHud(); return; } if (NB.car) return carRide(dt); if (NB.drive){ jeepStep(dt); NB.inTower = false; nubWalkHud(); return; } const K = NB.keys, gp = padGet(), PL = padLook(gp);
   let f = (K.z || K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0), r = (K.d ? 1 : 0) - (K.q || K.a ? 1 : 0); if (K.arrowleft) NB.yaw += dt*1.8; if (K.arrowright) NB.yaw -= dt*1.8;
   if (gp){ const ax = i => Math.abs(gp.axes[i] || 0) > .15 ? gp.axes[i] : 0; f -= ax(1); r += ax(0); NB.yaw -= PL[0]*Math.abs(PL[0])*dt*3; NB.pitch = clamp(NB.pitch - PL[1]*Math.abs(PL[1])*dt*2, -1.3, 1.3); }
   if (puiRoot()){ f = r = 0; }
@@ -7345,7 +7379,7 @@ const CLD = { mesh:null, cl:[], storms:new Map(), flash:0, nextL:4 };
       P.push(x, y, z); D.push(sz, clamp((y - base)/(W*.75) + .1, 0, 1), cov, Math.random()*6.283); } }
   const geo = new THREE.InstancedBufferGeometry(); const q = new THREE.PlaneGeometry(2, 2); geo.index = q.index; geo.setAttribute('position', q.attributes.position); geo.setAttribute('uv', q.attributes.uv);
   geo.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(P), 3)); geo.setAttribute('iD', new THREE.InstancedBufferAttribute(new Float32Array(D), 4)); geo.instanceCount = P.length/3;
-  CLD.mesh = new THREE.Mesh(geo, mat); CLD.mesh.frustumCulled = false; CLD.mesh.renderOrder = 2; scene.add(CLD.mesh);
+  vlog(mat); CLD.mesh = new THREE.Mesh(geo, mat); CLD.mesh.frustumCulled = false; CLD.mesh.renderOrder = 2; scene.add(CLD.mesh);
   CLD.light = new THREE.AmbientLight(0xdfe6ff, 0); scene.add(CLD.light);
 }
 // cumulonimbus : une tour de nuages de 800 m à 10 km avec son enclume, déplacée avec l'orage
@@ -7388,7 +7422,7 @@ function weatherStep(dt){
 // (pinceau météo : voir plus bas)
 // l'ATC ajoute un orage (au centre du radar ou là où il clique), le déplace, le supprime
 function wxgSend(){ saveWxg(); if (MP.on) NET.set(`rooms/${MP.room}/ctl/wxg`, { cover: WXG.cover, temp: WXG.temp, storms: WXG.storms, mist: WXG.mist ?? .55, paint: WXG.paint || {}, enc: WXG.enc || null, park: WXG.park || null, by: MP.name || 'ATC', t: Date.now() }); }
-function wxgRecv(v){ if (!v || !v.t || v.t === MP.wxgT) return; MP.wxgT = v.t; if (Date.now() - v.t > 6*3600e3) return; WXG.cover = clamp(+v.cover || 0, 0, 1); WXG.temp = +v.temp || 0; WXG.storms = Array.isArray(v.storms) ? v.storms : Object.values(v.storms || {}); if (v.mist != null) WXG.mist = clamp(+v.mist || 0, 0, 1); WXG.paint = v.paint || {}; pntLoad(WXG.paint); encRecv(v.enc); parkRecv(v.park); saveWxg(); if (RADAR.on){ renderRadarSide(); rdWxRender(); rdLayersRender(); } }
+function wxgRecv(v){ if (!v || !v.t || v.t === MP.wxgT) return; MP.wxgT = v.t; if (Date.now() - v.t > 6*3600e3) return; WXG.cover = clamp(+v.cover || 0, 0, 1); WXG.temp = +v.temp || 0; WXG.storms = Array.isArray(v.storms) ? v.storms : Object.values(v.storms || {}); if (v.mist != null) WXG.mist = clamp(+v.mist || 0, 0, 1); WXG.paint = v.paint || {}; pntLoad(WXG.paint); encRecv(v.enc); parkRecv(v.park); mslPtRecv(v.msl); saveWxg(); if (RADAR.on){ renderRadarSide(); rdWxRender(); rdLayersRender(); } }
 function stormAdd(x, z){ const d = (WX.dir + 180)*D2R, sp = Math.max(4, WX.kt*EI*.6); WXG.storms.push({ id: 's' + Date.now().toString(36), x, z, r: 4500, vx: Math.sin(d)*sp, vz: -Math.cos(d)*sp, t0: Date.now() }); wxgSend();
   atcSend(RADIO.lang === 'fr' ? 'À toutes les stations : cellule orageuse active, évitez-la.' : 'All stations, active thunderstorm cell, avoid.'); }
 function stormMove(id, x, z){ const st = WXG.storms.find(s => s.id === id); if (!st) return; st.x = x; st.z = z; st.t0 = Date.now(); wxgSend(); }
@@ -7430,7 +7464,7 @@ function qualStep(dt){
   if (QUAL.mode !== 'auto' || !dt) return;
   if (QUAL.fps < 28){ QUAL.good = 0; if (++QUAL.low >= 2){ QUAL.low = 0;
       if (QUAL.lvl > 0){ applyQual(QUAL.fps < 14 ? 0 : QUAL.lvl - 1); localStorage.setItem('sl3d_qlv2', QUAL.lvl); msg(QUAL.lvl ? 'Qualité graphique moyenne, pour que ce soit fluide' : 'Qualité graphique basse, pour que ce soit fluide'); }
-      else if (QUAL.sc > .75) applyQual(0, Math.max(.7, QUAL.sc - .15)); } }
+      else if (QUAL.sc > .6) applyQual(0, Math.max(.55, QUAL.sc - .15)); } }
   else { QUAL.low = 0; if (QUAL.fps > 50 && QUAL.sc < 1 && !QUAL.top){ if (++QUAL.good >= 6){ QUAL.good = 0; applyQual(QUAL.lvl, Math.min(1, QUAL.sc + .15)); } } }
 }
 $('oQual').onchange = e => { QUAL.mode = e.target.value; localStorage.setItem('sl3d_qual', QUAL.mode); localStorage.removeItem('sl3d_qlv2'); applyQual(QUAL.mode === 'auto' ? 2 : +QUAL.mode); };
@@ -7657,7 +7691,7 @@ function vjFireFx(dt){
   if (!V.mats){ V.mats = []; modelRoot.traverse(o => { if (o.isMesh){ const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.emissive && !V.mats.includes(m)){ V.mats.push(m); m.userData.vjE = m.emissive.clone(); if (m.color) m.userData.vjC = m.color.clone(); } }); } }); }
   const fl = .75 + Math.random()*.5;
   for (const m of V.mats){ m.emissive.setRGB(1, .32, .06).multiplyScalar(.28*k*fl); if (ground && V.endT > 60 && m.color){ m.color.multiplyScalar(1 - dt*.01); } }
-  if (!V.glow){ V.glow = new THREE.PointLight(0xff6a20, 0, 120, 1.5); scene.add(V.glow); }
+  if (!V.glow){ V.glow = new LightP('p', 0xff6a20, 0, 120, 1.5); scene.add(V.glow); }
   V.glow.position.copy(c); V.glow.intensity = 6*k*fl;
 }
 /* ----- avion en feu, comme la photo d'Air Canada 797 : flammes qui percent le toit à l'avant de la cabine, épaisse colonne
@@ -7875,15 +7909,15 @@ function loop(now){
   if (shakeT > 0){ shakeT -= dt; const a = shakeT*shakeT*0.6; camera.position.add(new THREE.Vector3((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a)); }
   renderAll();
   // HUD
-  hudT += dt; if (hudT > 1/30){ hudT = 0; drawPFD(); drawEICAS(); updGearLights(); drawPanel(); }
+  hudT += dt; if (hudT > 1/30 && !NB.walk){ hudT = 0; drawPFD(); drawEICAS(); updGearLights(); drawPanel(); }
   alT += dt; if (alT > 0.1){ alT = 0; if (!paused) { evalAlarms(now); flushCallouts(); } updInfo(); }
   const n1 = F.eng.reduce((a,e)=>a+e.n1,0)/F.eng.length; if (AC) updEngineSound(paused?0:n1, F.ias, CAMS[camMode]==='Cockpit' || CAMS[camMode]==='Instruments');
 }
 /* ===================== VAGUES, DÉBRIS, IMPACTS ===================== */
 function wavStep(dt){
-  const P = WAV, up = camera.position.y < 1600; P.t += dt; P.u.uWt.value = P.t;
+  const P = WAV; let up = camera.position.y < 1600; P.t += dt; P.u.uWt.value = P.t;
   const want = .55 + WX.kt*.022 + (WX.storm || 0)/100*2 + STORMK*1.2; P.a += (want - P.a)*Math.min(1, dt*.15); P.u.uWa.value = P.a;
-  if (!SEA.wav) return; SEA.wav.visible = up; P.u.uWr.value = up ? 1000 : 0; P.u.uWc.value.set(camera.position.x, camera.position.z); SEA.wav.position.set(camera.position.x, 0, camera.position.z);
+  if (!SEA.wav) return; if ((P.nt = (P.nt || 0) - dt) <= 0){ P.nt = .6; const c = camera.position; P.inl = c.y < 400 && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].every(i => [160, 420, 800].every(d => baseH(c.x + Math.cos(i*.5236)*d, c.z + Math.sin(i*.5236)*d) > 1)); } if (P.inl) up = false; SEA.wav.visible = up; P.u.uWr.value = up ? 1000 : 0; P.u.uWc.value.set(camera.position.x, camera.position.z); SEA.wav.position.set(camera.position.x, 0, camera.position.z);
 }
 // débris légers (tôles, sièges, valises, mottes de terre) : ils volent, rebondissent, et flottent sur la mer
 const DEB = { L:[], im:null, N:220 }, FOAM = [], _dS = new THREE.Vector3();
@@ -8016,12 +8050,12 @@ function svStart(){
   SV.on = true; NB.raft = false; NB.swim = false; NB.ghost = 0; $('nmap').style.display = NB.gen ? 'none' : 'block';
   if (F.crashed && !SV.bcn) beaconMake(); if (!SV.raft && F.crashed && terrainH(NB.p.x, NB.p.z) < .6) raftMake();
   if (!SV.base){ SV.base = NB.solid; } NB.solid = NB.solid.concat(wreck.filter(w => !w.clod && (w.big || w.isPart)).map(w => w.part));
-  if (!SV.torch){ const L = new THREE.SpotLight(0xfff2d8, 0, 160, .42, .5, .7); camera.add(L); camera.add(L.target); L.position.set(.25, -.25, 0); L.target.position.set(0, -.05, -10); if (!camera.parent) scene.add(camera); SV.torch = L; }
-  SV.tOn = dayK < .3; SV.torch.intensity = SV.tOn ? 13 : 0;
+  if (!SV.torch){ const L = new LightP('s', 0xfff2d8, 0, 160, .42, .5, .7); camera.add(L); camera.add(L.target); L.position.set(.25, -.25, 0); L.target.position.set(0, -.05, -10); if (!camera.parent) scene.add(camera); SV.torch = L; }
+  SV.tOn = dayK < .3; SV.torch.intensity = SV.tOn ? 7.5 : 0;
 }
 function svStop(){ if (SV.torch){ camera.remove(SV.torch); camera.remove(SV.torch.target); SV.torch.dispose(); SV.torch = null; } if (SV.base){ NB.solid = SV.base.concat(NB.solid.filter(o => o === NB.tower && !SV.base.includes(o))); SV.base = null; } SV.on = false; NB.raft = false; $('nmap').style.display = 'none'; $('nmap').classList.remove('big'); $('walkAct').style.display = 'none'; }
 function svClear(){ for (const k of ['bcn', 'raft']) if (SV[k]){ scene.remove(SV[k].g); SV[k] = null; } RT.on = false; BSIG.clear(); for (const H of SAR.list.filter(h => h.own && h.who === 'me')) sarKill(H); }
-function svTorch(){ if (!SV.torch) return; SV.tOn = !SV.tOn; SV.torch.intensity = SV.tOn ? 13 : 0; sfx.tone(SV.tOn ? 1800 : 1200, .02, 'square', .08); }
+function svTorch(){ if (!SV.torch) return; SV.tOn = !SV.tOn; SV.torch.intensity = SV.tOn ? 7.5 : 0; sfx.tone(SV.tOn ? 1800 : 1200, .02, 'square', .08); }
 function beaconMake(){
   const W = wreck.filter(w => !w.clod && (w.big || w.isPart || w.mid) && w.part.position.distanceTo(F.pos) < 350), w = W.find(w => /fuseTail|fuseAft/.test(w.isPart || '')) || W[Math.floor(Math.random()*W.length)], o = w ? w.part.position : F.pos.clone().addScaledVector(fwdOf(F.q).setY(0).normalize(), -dims.len*.42);   // comme en vrai, elle est dans la queue
   const a = Math.random()*6.283, x = o.x + Math.cos(a)*(2.5 + Math.random()*2.5), z = o.z + Math.sin(a)*(2.5 + Math.random()*2.5), g = new THREE.Group(), m = (w, h, d, c, y, b) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), b ? new THREE.MeshBasicMaterial({ color:c }) : new THREE.MeshLambertMaterial({ color:c })); q.position.y = y; g.add(q); return q; };
@@ -8034,9 +8068,9 @@ function svAct(){   // ce que fait la touche d'action, là où l'on est
   const B = SV.bcn, R = SV.raft, d = o => Math.hypot(o.x - NB.p.x, o.z - NB.p.z);
   if (B && !B.got && d(B) < 3.2) return ['Prendre la balise', () => { B.got = true; scene.remove(B.g); sfx.tone(900, .08, 'sine', .2); }];
   if (R && NB.raft) return ['Quitter le canot', () => { NB.raft = false; NB.p.x += 2.2; }]; if (R && d(R) < 3.6) return ['Monter dans le canot', () => { NB.raft = true; NB.p.x = R.x; NB.p.z = R.z; NB.feet = null; }];
-  if (MNR.ride) return monoAct(); if (SRV.ride) return srvAct(); if (NB.gal) return null; { const a = !NB.drive && !NB.ride && !NB.car && srvAct(); if (a) return a; } if (!NB.drive && !NB.ride && !NB.car){ const a = monoAct() || portAct() || siteAct(); if (a) return a; }
+  if (NB.lag) return lagAct(); if (MNR.ride) return monoAct(); if (SRV.ride) return srvAct(); if (NB.gal) return null; { const a = !NB.drive && !NB.ride && !NB.car && srvAct(); if (a) return a; } if (!NB.drive && !NB.ride && !NB.car){ const a = monoAct() || portAct() || siteAct(); if (a) return a; }
   if (NB.drive) return ['Descendre de la jeep', jeepToggle]; if (NB.ride) return ['Descendre de l’avion', rideOff]; if (NB.car) return NB.car.v < 1.5 ? ['Descendre de la voiture', carOff] : null; if (!NB.gen && carNear()) return ['Monter dans la voiture (visite du parc)', carOn]; if (!NB.gen && nubPark()) return ['Monter dans l’avion (visite guidée)', rideOn]; if (!NB.gen && rtDist() < 11) return ['Utiliser la radio de la tour', rtOpen]; if (!NB.gen && jeepNear()) return ['Monter dans la jeep', jeepToggle];
-  if (!NB.gen && NB.tower && NB.towerP && Math.hypot(NB.p.x - NB.tower.position.x, NB.p.z - NB.tower.position.z) < 9) return [NB.inTower ? 'Descendre du poste' : 'Monter dans le poste de secours', jeepToggle]; return null;
+  if (!NB.gen && NB.tower && NB.towerP && Math.hypot(NB.p.x - NB.tower.position.x, NB.p.z - NB.tower.position.z) < 9) return [NB.inTower ? 'Descendre du poste' : 'Monter dans le poste de secours', jeepToggle]; return lagAct();
 }
 function svInteract(){ if (NB.dead || NB.cine || FER.on) return; const a = svAct(); if (a) a[1](); }
 function svEmit(){
@@ -8083,7 +8117,7 @@ function heliLights(g, tgt, dt){
   const n = clamp(1.15 - dayK*1.1, .12, 1), d = camera.position.distanceTo(g.position), sz = .9 + d*.014, t = performance.now(); U.a += dt; for (const k of ['red', 'grn', 'lamp']) U[k].scale.setScalar(sz*(k === 'lamp' ? 2.2 : 1)*(.5 + n*.6)); U.wht.visible = t % 1100 < 90; U.wht.scale.setScalar(sz*3.2);
   const from = new THREE.Vector3(U.ctr.x, U.ctr.y - 1, U.ctr.z - 2.6).applyMatrix4(g.matrixWorld), to = tgt ? tgt.clone() : g.position.clone().add(new THREE.Vector3(Math.sin(U.a*.7)*40, 0, 0)).addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(g.quaternion), 60 + Math.sin(U.a*.45)*25); if (!tgt) to.y = Math.max(terrainH(to.x, to.z), 0);
   const v = to.sub(from), L = Math.min(v.length(), 420); v.normalize(); U.beam.position.copy(from); U.beam.quaternion.setFromUnitVectors(_dS.set(0, -1, 0), v); U.beam.scale.set(L, L*1.05, L); U.beam.material.uniforms.k.value = Math.max(0, n - .2)*.9; U.beam.visible = n > .22;
-  if (!HLT.spot && n > .3 && d < 1500){ HLT.spot = new THREE.SpotLight(0xfff4dc, 0, 0, .15, .35, 0); scene.add(HLT.spot, HLT.spot.target); HLT.own = g; } if (HLT.spot && HLT.own === g){ HLT.spot.position.copy(from); HLT.spot.target.position.copy(from).addScaledVector(v, 50); HLT.spot.intensity = 4*n; }
+  if (!HLT.spot && n > .3 && d < 1500){ HLT.spot = new LightP('s', 0xfff4dc, 0, 0, .15, .35, 0); scene.add(HLT.spot, HLT.spot.target); HLT.own = g; } if (HLT.spot && HLT.own === g){ HLT.spot.position.copy(from); HLT.spot.target.position.copy(from).addScaledVector(v, 50); HLT.spot.intensity = 4*n; }
 }
 function svMove(){ if (NB.raft && SV.raft){ SV.raft.x = NB.p.x; SV.raft.z = NB.p.z; } }
 function svStep(dt){
@@ -8579,7 +8613,7 @@ function refStep(){
     const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color:0xffffff }), L.length*3 || 1), mm = new THREE.Matrix4(), rn = ftRand(4), c = new THREE.Color(); L.forEach((p, i) => { for (let j = 0; j < 3; j++){ const s = 3.4 + rn()*2; mm.makeRotationY(rn()*6).scale(new THREE.Vector3(s*1.3, s*.75, s*1.3)).setPosition(p.x + (rn() - .5)*4, p.y + (rn() - .3)*3.4, p.z + (rn() - .5)*4); im.setMatrixAt(i*3 + j, mm); const u = .8 + rn()*.5; im.setColorAt(i*3 + j, c.setRGB(.13*u, .28*u, .09*u)); } }); im.count = L.length*3; im.computeBoundingSphere(); scene.add(im);
     // où se tenir sur la plateforme : un sol avec de la place au-dessus de la tête
     const R = new THREE.Raycaster(), best = { d:1e9 }; R.camera = camera; for (let a = -9; a <= 9; a += .75) for (let b = -13; b <= 13; b += .75){ R.set(v.set(REF.x + a, g.position.y + 8.1*k + 1.7, REF.z + b), _nd); R.far = 2.6; const h = R.intersectObject(o, true)[0]; if (!h || /Trees/.test(h.object.material.name)) continue; R.set(v.set(h.point.x, h.point.y + .25, h.point.z), _up); R.far = 2; if (R.intersectObject(o, true).length) continue; const d = Math.hypot(a, b); if (d < best.d){ best.d = d; best.p = h.point.clone(); } } REF.top = best.p || new THREE.Vector3(REF.x, g.position.y + 8.1*k, REF.z); REF.g = g; REF.n = L.length; NB.solid.push(g); if (SV.base) SV.base.push(g);
-    const lt = new THREE.PointLight(0xffc98a, 18, 22, 1.5); lt.position.copy(REF.top).add(new THREE.Vector3(0, 2.6, 0)); scene.add(lt); }).catch(() => { REF.st = 0; });
+    const lt = new LightP('p', 0xffc98a, 18, 22, 1.5); lt.position.copy(REF.top).add(new THREE.Vector3(0, 2.6, 0)); scene.add(lt); }).catch(() => { REF.st = 0; });
 }
 const refIn = () => !!REF.g && Math.hypot(NB.p.x - REF.x, NB.p.z - REF.z) < 16 && NB.p.y > REF.g.position.y + 5.5;
 function refToggle(){ if (refIn()){ NB.p.set(REF.x + 11, terrainH(REF.x + 11, REF.z + 11) + 1.7, REF.z + 11); NB.feet = null; msg('Tu redescends du refuge'); } else { NB.p.copy(REF.top); NB.p.y += 1.72; NB.feet = null; msg('🛖 Le refuge : ici, aucun dinosaure ne peut t’atteindre'); } }
@@ -8668,7 +8702,7 @@ function ferShot(i){
   if (i === 0){ berth(A, 14.2); P.forEach((p, k) => { p.a = 20 + k*1.05 + Math.random()*.8; p.l = (Math.random() - .5)*6.4; p.w = 1; p.H = 0; p.sp = 1.1 + Math.random()*.4; }); } if (i > 0 && i < 4){ B.h = portHd(Z) + Math.PI; B.v = 16; FER.d = Math.min(Z.open, [0, 5600, 3600, 2500][i]); } if (i === 4){ const q = portPt(Z, 72, 14.2); for (const b of [...BOATS]) if (b !== B && b.ferry && Math.hypot(b.x - q.x, b.z - q.z) < 90){ if (b.g) scene.remove(b.g); BOATS.splice(BOATS.indexOf(b), 1); } berth(Z, 14.2); B.port = Z; P.forEach((p, k) => { p.a = 96 - k*1.55 - Math.random(); p.l = (Math.random() - .5)*7.4; p.w = 1; p.sp = 1.15 + Math.random()*.45; }); }
 }
 function ferStep(dt){
-  const A = FER.from, Z = FER.to, B = FER.boat, i = FER.i, T = FSH[i], C = FER.crowd, now = performance.now()/1000, b = $('ferB'); if (FER.hold){ const w = performance.now() - FER.hold; B.x = Z.x + Z.dx*FER.d - Z.dz*14; B.z = Z.z + Z.dz*FER.d + Z.dx*14; boatPose(B); NB.p.copy(camera.position); if (b){ b.style.opacity = 1; if (!b.textContent){ b.style.cssText += ';display:flex;align-items:center;justify-content:center;color:#dfe9ec;font:600 18px system-ui'; b.textContent = '⚓ En route vers Isla Nublar…'; } } FER.sk = performance.now(); if (w > 20000 || w > 1500 && NB.st === 2 && B.g && (MNR.st === 2 || MNR.st < 0 || w > 12000)){ FER.hold = 0; if (b) b.textContent = ''; fxPlay('corne', .8); jtiPlay(); } return; } FER.t += Math.min(dt, .1); if (b) b.style.opacity = FER.t > T - .45 || FER.t < .12 ? 1 : 0;
+  const A = FER.from, Z = FER.to, B = FER.boat, i = FER.i, T = FSH[i], C = FER.crowd, now = performance.now()/1000, b = $('ferB'); if (FER.hold){ const w = performance.now() - FER.hold; B.x = Z.x + Z.dx*FER.d - Z.dz*14; B.z = Z.z + Z.dz*FER.d + Z.dx*14; boatPose(B); NB.p.copy(camera.position); if (b){ b.style.opacity = 1; if (!b.textContent){ b.style.cssText += ';display:flex;align-items:center;justify-content:center;color:#dfe9ec;font:600 18px system-ui'; b.textContent = '⚓ En route vers Isla Nublar…'; } } FER.sk = performance.now(); if (w > 26000 || w > 1500 && NB.st === 2 && B.g && (MNR.st === 2 || MNR.st < 0 || w > 12000) && (FER.wm || ((FER.wm = warm() || Promise.resolve()).then(() => { FER.wk2 = true; }), 1)) && FER.wk2){ FER.wm = null; FER.wk2 = false; FER.hold = 0; if (b) b.textContent = ''; fxPlay('corne', .8); jtiPlay(); } return; } FER.t += Math.min(dt, .1); if (b) b.style.opacity = FER.t > T - .45 || FER.t < .12 ? 1 : 0;
   if (i > 0 && i < 4){ const s = B.v*FER.t, q = [Z.x + Z.dx*(FER.d - s) - Z.dz*14, Z.z + Z.dz*(FER.d - s) + Z.dx*14]; B.x = q[0]; B.z = q[1]; const fx = Math.sin(B.h), fz = Math.cos(B.h); if ((B.wk = (B.wk || 0) - dt) < 0){ B.wk = .5; foam(B.x - fx*27, B.z - fz*27, 6, 20, 8, .6); foam(B.x + fx*25, B.z + fz*25, 2, 12, 3, .6); } }
   boatPose(B); if (i === 0 || i === 4){ const Q = i ? Z : A, h = portHd(Q); for (const p of C.P){ p.a += (i ? -1 : 1)*p.sp*dt; let l = p.l, y = PDECK, a = p.a; if (!i && a > 67){ const o = Math.min(a - 67, 4.5); a = 69; l = lerp(p.l, 9.5, Math.min(1, o/4.5)); if (o >= 4.5){ p.a = 18 + Math.random()*4; } } const q = portPt(Q, a, l, Math.max(y, terrainH(Q.x + Q.dx*a - Q.dz*l, Q.z + Q.dz*a + Q.dx*l))); Object.assign(p, { x:q.x, y:q.y, z:q.z, h:h + (i ? Math.PI : a >= 69 ? -Math.PI/2 : 0) }); } } else if (i === 2 && B.g){ B.g.updateMatrixWorld(true); C.P.forEach((p, k) => { if (k > 15){ p.y = -50; return; } const v = new THREE.Vector3(((k % 2) ? 1 : -1)*(.8 + (k >> 1)*.33), 4.95, 26.8 - (k >> 1)*.82).applyMatrix4(B.g.matrixWorld); p.x = v.x; p.y = v.y; p.z = v.z; p.w = 0; p.h = B.h + ((k % 2) ? .5 : -.5); }); }
   crowdDraw(C, now); NB.p.set(camera.position.x, camera.position.y, camera.position.z); if (FER.t >= T){ if (i < 4) ferShot(i + 1); else ferEnd(); }
@@ -8695,8 +8729,8 @@ const inIsle = (x, z) => !RADAR.isle || x > RADAR.isle.X0 && x < RADAR.isle.X1 &
 function isleBar(){
   let b = $('isleBar'); if (!b){ b = document.createElement('div'); b.id = 'isleBar'; b.style.cssText = 'position:absolute;left:12px;top:58px;z-index:6;display:flex;flex-direction:column;gap:7px;max-width:250px;font:600 13px system-ui;color:#e8f2f4'; $('radar').appendChild(b); } const I = RADAR.isle; b.style.display = I ? 'flex' : 'none'; if (!I) return;
   const B = (id, t, c, k = '#fff') => `<button id="${id}" style="padding:11px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:${c};color:${k};font:700 13px system-ui;cursor:pointer;text-align:left">${t}</button>`; const esc1 = I.nub && NB.st === 2 ? dinoOut() : 0;
-  const h = B('isBack', '⬅ Toutes les îles', '#0d2a36') + `<div style="background:rgba(6,17,26,.85);border-radius:11px;padding:9px 12px"><b style="font-size:16px">🏝 ${esc(I.name)}</b>${I.nub ? `<div style="margin-top:4px;font-weight:500">⚡ Clôtures : <b style="color:${NB.out ? '#ff6a5a' : '#39e17a'}">${NB.out ? 'EN PANNE' : 'en marche'}</b><br>🦕 Dinosaures dehors : <b style="color:${esc1 ? '#ff6a5a' : '#39e17a'}">${esc1}</b>${NB.st === 2 && (LIFE.born || LIFE.kill) ? `<br>🐣 Nés en liberté : <b>${LIFE.born}</b> · 🦴 Proies : <b>${LIFE.kill}</b>` : ''}${NB.out ? `<br>⛔ <b>Parc fermé</b> : sans réparation, les dinosaures se reproduisent` : ''}</div>` : ''}</div>` + (I.nub ? B('isPow', PARKC.on && !NB.out ? '⚡ Couper l’électricité du parc' : '🔌 Remettre l’électricité', PARKC.on && !NB.out ? '#5a2a1c' : '#1f8a4c') + `<div style="display:flex;gap:6px;align-items:stretch">${B('isSm', '−', '#0d2a36')}<div style="flex:1;background:rgba(6,17,26,.85);border-radius:11px;padding:8px 10px;text-align:center">🚝 Monorail<br><b>${PARKC.tg ? Math.round(PARKC.r*100) + ' %' : 'ARRÊTÉ'}</b></div>${B('isSp', '+', '#0d2a36')}</div>` + B('isEv', PARKC.ev ? '✅ Fin de l’évacuation' : '🚨 Évacuer le parc', PARKC.ev ? '#1f8a4c' : '#8f1f14') + B('isDin', '🦕 Ramener les dinosaures', esc1 || NB.out ? '#1f6f8a' : '#15323d') : '');
-  if (b._h === h) return; b._h = h; b.innerHTML = h; $('isBack').onclick = isleClose; if (I.nub){ $('isPow').onclick = () => PARKC.on && !NB.out ? parkSet({ on:false }) : (encFix(1, 0, true), parkSet({ on:true })); $('isSm').onclick = () => parkSet({ r:PARKC.r - .25 }); $('isSp').onclick = () => parkSet({ r:PARKC.r + .25 }); $('isEv').onclick = () => parkSet({ ev:!PARKC.ev }); $('isDin').onclick = () => encFix(0, 1, true); }
+  const h = B('isBack', '⬅ Toutes les îles', '#0d2a36') + `<div style="background:rgba(6,17,26,.85);border-radius:11px;padding:9px 12px"><b style="font-size:16px">🏝 ${esc(I.name)}</b>${I.nub ? `<div style="margin-top:4px;font-weight:500">⚡ Clôtures : <b style="color:${NB.out ? '#ff6a5a' : '#39e17a'}">${NB.out ? 'EN PANNE' : 'en marche'}</b><br>🦕 Dinosaures dehors : <b style="color:${esc1 ? '#ff6a5a' : '#39e17a'}">${esc1}</b>${NB.st === 2 && (LIFE.born || LIFE.kill) ? `<br>🐣 Nés en liberté : <b>${LIFE.born}</b> · 🦴 Proies : <b>${LIFE.kill}</b>` : ''}${NB.out ? `<br>⛔ <b>Parc fermé</b> : sans réparation, les dinosaures se reproduisent` : ''}</div>` : ''}</div>` + (I.nub ? B('isPow', PARKC.on && !NB.out ? '⚡ Couper l’électricité du parc' : '🔌 Remettre l’électricité', PARKC.on && !NB.out ? '#5a2a1c' : '#1f8a4c') + `<div style="display:flex;gap:6px;align-items:stretch">${B('isSm', '−', '#0d2a36')}<div style="flex:1;background:rgba(6,17,26,.85);border-radius:11px;padding:8px 10px;text-align:center">🚝 Monorail<br><b>${PARKC.tg ? Math.round(PARKC.r*100) + ' %' : 'ARRÊTÉ'}</b></div>${B('isSp', '+', '#0d2a36')}</div>` + B('isX', PARKC.x ? '🚝 S’arrêter à toutes les gares' : '⚓ Arrêt au port seulement', PARKC.x ? '#1f6f8a' : '#15323d') + B('isEv', PARKC.ev ? '✅ Fin de l’évacuation' : '🚨 Évacuer le parc', PARKC.ev ? '#1f8a4c' : '#8f1f14') + B('isDin', '🦕 Ramener les dinosaures', esc1 || NB.out ? '#1f6f8a' : '#15323d') : '') + B('isMs', RADAR.placeMsl ? '🎯 Arrêter de tirer' : '🎯 Missile : clique où tu veux', RADAR.placeMsl ? '#c03a1a' : '#7a1f1f');
+  if (b._h === h) return; b._h = h; b.innerHTML = h; $('isBack').onclick = isleClose; $('isMs').onclick = mslAim; if (I.nub){ $('isPow').onclick = () => PARKC.on && !NB.out ? parkSet({ on:false }) : (encFix(1, 0, true), parkSet({ on:true })); $('isSm').onclick = () => parkSet({ r:PARKC.r - .25 }); $('isSp').onclick = () => parkSet({ r:PARKC.r + .25 }); $('isX').onclick = () => { if (!(PARKC.xw > Date.now()/1000)) parkSet({ x:!PARKC.x }); }; $('isEv').onclick = () => parkSet({ ev:!PARKC.ev }); $('isDin').onclick = () => encFix(0, 1, true); }
 }
 setInterval(() => { if (RADAR.on && RADAR.isle) isleBar(); }, 1000);
 const dinoOut = () => NB.dinos.filter(D => D.herd).reduce((n, D) => n + (encD(ENC.R[D.herd.home ?? D.herd.pi], D.x, D.z) > 12 ? 1 : 0), 0) + (NB.rex || []).filter(S => encD(ENC.R[S.home], S.x, S.z) > 12).length + (NB.spino && NB.spino.z > FENCE.z + 3 ? 1 : 0);
@@ -8706,7 +8740,7 @@ function encFix(fen, din, send){
   msg(fen ? '⚡ Les clôtures d’Isla Nublar sont remises en marche' : '🦕 Les dinosaures sont de retour dans leurs enclos'); if (send){ WXG.enc = { t:Date.now(), f:fen ? 1 : 0, d:din ? 1 : 0, u:TAB }; PNT.encT = WXG.enc.t; wxgSend(); } if (RADAR.on) isleBar();
 }
 function encRecv(e){ if (!e || !e.t || e.t === PNT.encT) return; PNT.encT = e.t; if (e.u === TAB || Date.now() - e.t > 60000) return; encFix(e.f, e.d, false); }
-function dinoHome(){ lifeReset();
+function dinoHome(){ lifeReset(); for (const o of [...NB.herds, ...(NB.rex || []), NB.spino]) if (o) o.free = false;
   for (const H of NB.herds){ H.pi = H.home ?? H.pi; H.run = 0; H.flee = false; const [x, z] = nubPlainPt(H.pi); H.x = H.tx = x; H.z = H.tz = z; H.wait = 4; } for (const D of NB.dinos) if (D.herd){ D.x = D.herd.x + D.ox; D.z = D.herd.z + D.oz; D.in = true; }
   for (const S of NB.rex || []){ const [x, z] = nubPlainPt(S.home); S.x = S.tx = x; S.z = S.tz = z; S.chase = 0; S.calm = 15; } if (NB.spino){ const [x, z] = spinoRand(); NB.spino.x = NB.spino.tx = x; NB.spino.z = NB.spino.tz = z; NB.chaseT = 0; NB.calmT = 20; } for (const P of NB.pteras) P.out = 0;
 }
@@ -8742,7 +8776,7 @@ void swx(inout vec3 p, float y0, float f){ float c = cos(f), s = sin(f), y = p.y
   if (aA > 0.){ float we = smoothstep(.645*uH, .585*uH, position.y), up = ani.w > 0. && rig.x < 0. ? ani.w : 0.; swx(transformed, .62*uH, we*(.18 + .75*max(0., ani.z - .7)*1.6 + sit*1.1 + up*.35)); swx(transformed, .805*uH, aA*(sin(pA)*.45*ani.z + sit*.35));
     if (up > 0.){ float a = aA*up, c = cos(a), s = sin(a), x = transformed.x + .1*uH, y = transformed.y - .805*uH; transformed.x = -.1*uH + x*c + y*s; transformed.y = .805*uH - x*s + y*c; } }
   if (sit < .5) transformed.y += (abs(cos(ani.x)) - .6)*.035*ani.y;`); };
-      const im = new THREE.InstancedMesh(geo, mat, cap); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; scene.add(im); POP.M[k] = im; POP.H[k] = H; }); POP.st = 2; }).catch(e => { console.warn('personnages', e); POP.st = 0; POP.fail = (POP.fail || 0) + 1; if (POP.fail > 2) POP.st = -1; });
+      const im = new THREE.InstancedMesh(geo, mat, cap); vlog(mat); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; scene.add(im); POP.M[k] = im; POP.H[k] = H; }); POP.st = 2; }).catch(e => { console.warn('personnages', e); POP.st = 0; POP.fail = (POP.fail || 0) + 1; if (POP.fail > 2) POP.st = -1; });
 }
 // un personnage à dessiner cette image : position des pieds, direction, marche (0 à 1.6), phase, pose (-1 assis, > 0 bras levé)
 const popAdd = (c, x, y, z, h, w = 0, ph = 0, pose = 0, s = 1) => { POP.L.push([c, x, y, z, h, w, ph, pose, s, null]); };
@@ -8957,7 +8991,7 @@ function lifeNest(H){ const A = NB.dinos.filter(D => (H.kind ? D.herd === H : D 
 function lifeBaby(N){
   for (let i = 0; i < N.n; i++){ const a = Math.random()*6.283, x = N.x + Math.cos(a)*3, z = N.z + Math.sin(a)*3, her = N.H.kind, D = NB.mk(N.kind, N.len*(.85 + Math.random()*.3), NB.mkN[N.kind], x, z, her ? { herd:N.H, ox:x - N.H.x, oz:z - N.H.z, sp:1.6 + Math.random()*.6 } : { herd:null, home:1, tx:x, tz:z, wait:3, chase:0, calm:0 }); D.baby = true; D.gs = .28; D.g.scale.setScalar(D.gs); if (!her) NB.rex.push(D); LIFE.born++; } lifeMsg(N.x, N.z, '🐣 Les œufs ont éclos !'); fxPlay('ptera', .4, _dS.set(N.x, terrainH(N.x, N.z) + 1, N.z), 14, 1.5); }
 function lifeStep(dt){
-  if (!HM3 || NB.st !== 2 || !ENC.on) return; LIFE.t += dt; for (const H of NB.herds) if (H.run > 0){ H.run -= NB.out ? 0 : 0; } else if (!NB.walk || NB.gen) H.flee = false;
+  if (!HM3 || NB.st !== 2 || !ENC.on) return; LIFE.t += dt; for (const H of NB.herds) if (H.run > 0){ H.run -= dt; } else if (!NB.walk || NB.gen) H.flee = false;
   for (const D of NB.dinos){ if (D.gs == null) D.gs = 1; if (D.fed > 0) D.fed -= dt; if (D.baby && D.gs < 1){ D.gs = Math.min(1, D.gs + dt*.72/600); D.g.scale.setScalar(D.gs); } }
   if ((LIFE.next -= dt) <= 0){ LIFE.next = NB.out ? 7 + Math.random()*8 : 14 + Math.random()*18; lifeEvent(); }
   // parc fermé après la tempête : les nids apparaissent, les petits naissent et grandissent
@@ -9072,7 +9106,7 @@ function lagBeasts(MO, TY){
 }
 function swimStep(B, dt, k = 1){
   const dx = B.t.x - B.p.x, dy = B.t.y - B.p.y, dz = B.t.z - B.p.z, d = Math.hypot(dx, dz), hh = Math.atan2(dx, dz), e = Math.atan2(Math.sin(hh - B.h), Math.cos(hh - B.h)), r = clamp(e, -1, 1)*.42*k; B.h += r*dt; B.ro += (clamp(-r*1.1, -.45, .45) - B.ro)*Math.min(1, dt*1.5); B.pt += (clamp(Math.atan2(dy, Math.max(d, 8)), -.5, .5) - B.pt)*Math.min(1, dt*.9); const v = B.v*k; B.p.x += Math.sin(B.h)*Math.cos(B.pt)*v*dt; B.p.z += Math.cos(B.h)*Math.cos(B.pt)*v*dt; B.p.y = clamp(B.p.y + Math.sin(B.pt)*v*dt, LAG.bed + B.lo, LAG.wy - B.lo*.62);
-  { const u = B.p.x - LAG.x, w = B.p.z - LAG.z, q = Math.hypot(u, w), R = lagR(Math.atan2(w, u)) - B.wr*.78; if (q > R){ B.p.x = LAG.x + u/q*R; B.p.z = LAG.z + w/q*R; } } swimPose(B); return d; }
+  { const u = B.p.x - LAG.x, w = B.p.z - LAG.z, q = Math.hypot(u, w), R = lagR(Math.atan2(w, u)) - B.wr*.78; if (q > R){ B.p.x = LAG.x + u/q*R; B.p.z = LAG.z + w/q*R; } } lagPush(B.p, B.len > 16 ? 3.2 : 2.2, false); swimPose(B); return d; }
 function swimPose(B){ B.g.position.copy(B.p); B.g.rotation.set(-B.pt, B.h, B.ro, 'YXZ'); }
 function swimAim(B){ const C = NB.car, near = C && C.y != null && lagIn(C.x, C.z) && Math.random() < .75; if (near){ const a = Math.atan2(C.z - LAG.z, C.x - LAG.x) - .25 - Math.random()*.35, [x, z] = lagP(a, lagR(a) - B.wr*.8); B.t.set(x, LAG.bed + B.lo + 1.5 + Math.random()*4, z); return; } const a = Math.random()*6.283, [x, z] = lagP(a, Math.sqrt(Math.random())*(lagR(a) - B.wr)); B.t.set(x, LAG.bed + B.lo + 1 + Math.random()*(LAG.wy - LAG.bed - B.lo*1.7 - 2), z); }
 function lagSplash(x, z, k){ const n = Math.round(70*k*[.6, 1, 1.3][QUAL.lvl]); for (let i = 0; i < n; i++){ const a = Math.random()*6.283, r = Math.random()*5*k, s = 5 + Math.random()*9, q = particle(smokeTex, new THREE.Vector3(x + Math.cos(a)*r, LAG.wy + .5, z + Math.sin(a)*r), new THREE.Vector3(Math.cos(a)*s*.8, 9 + Math.random()*13*k, Math.sin(a)*s*.8), 1.7 + Math.random()*1.5, 1.4*k, 7*k, false, .85, .2, -9.8); if (q) q.material.color.setHex(0xf3fafb); }
@@ -9088,7 +9122,7 @@ function showStep(dt){
     if (t > tA && y < LAG.wy + 1.5 && !W.sp){ W.sp = true; lagSplash(B.p.x, B.p.z, 1.45); if (NB.walk){ const d = Math.hypot(NB.p.x - B.p.x, NB.p.z - B.p.z); if (d < 72) msg('💦 Tu es trempé !'); } } if (t > tA && y < LAG.wy - 9){ W.ph = 3; B.p.y = LAG.wy - 9; B.jp.stop(); B.sw.reset().play(); B.v = 5; swimAim(B); LGN.show = null; LGN.next = 75 + Math.random()*50; } }
 }
 function lagStep(dt){
-  if (!HM3) return; lagMake(); if (LGN.st !== 2) return; const c = camera.position, dc = Math.hypot(c.x - LAG.x, c.z - LAG.z), v = LGN.g.visible = dc < 9000; for (const p of LGN.palms) p.visible = dc < 3500; const near = dc < 1500; LGN.mo.g.visible = LGN.ty.g.visible = near; LGN.fish.visible = near && dc < 420; LGN.crowd.visible = !NB.out && dc < [900, 1500, 2600][QUAL.lvl]; LGN.fen.visible = dc < 1600; if (!v) return;
+  if (!HM3) return; lagSub(); lagMake(); if (LGN.st !== 2) return; lagJeeps(dt); const c = camera.position, dc = Math.hypot(c.x - LAG.x, c.z - LAG.z), v = LGN.g.visible = dc < 9000; for (const p of LGN.palms) p.visible = dc < 3500; const near = dc < 1500; LGN.mo.g.visible = LGN.ty.g.visible = near; LGN.fish.visible = near && dc < 420; LGN.crowd.visible = !NB.out && dc < [900, 1500, 2600][QUAL.lvl]; LGN.fen.visible = dc < 1600; if (!v) return;
   LGN.tex.offset.x = (LGN.tex.offset.x + dt*.012) % 1; LGN.tex.offset.y = (LGN.tex.offset.y + dt*.008) % 1; LGN.fall.offset.y = (LGN.fall.offset.y - dt*.9) % 1;
   for (let i = LGN.foam.length - 1; i >= 0; i--){ const f = LGN.foam[i]; f.t += dt; const k = f.t/9; if (k >= 1){ scene.remove(f.m); f.m.material.dispose(); LGN.foam.splice(i, 1); continue; } if (k > 0){ const r = f.r*Math.pow(k, .45); f.m.scale.set(r, 1, r); f.m.material.opacity = .8*Math.min(1, f.t*3)*(1 - k); } }
   LGN.cheer = Math.max(0, LGN.cheer - dt); LGN.u.uT.value = performance.now()/1000; LGN.u.uJ.value += ((LGN.cheer > 0 ? 1 : 0) - LGN.u.uJ.value)*Math.min(1, dt*3); if (LGN.cheer > 0 && !LGN.chd && dc < 600 && !NB.out){ LGN.chd = true; fxPlay('clameur', 1.1, _dS.set(...(() => { const p = lagP(LAG.aS, lagR(LAG.aS) + 14); return [p[0], LAG.top + 5, p[1]]; })()), 80); } if (!(LGN.cheer > 0)) LGN.chd = false;
@@ -9097,27 +9131,26 @@ function lagStep(dt){
   if (!NB.out && dc < 420) for (const s of LGN.seats){ const up = LGN.cheer > 0; popAdd(s.c, s.p[0], s.p[1] - (up ? 0 : .46), s.p[2], s.p[3], 0, s.ph, up ? 2.3 + Math.sin(performance.now()*.008 + s.ph)*.5 : -1, 1); }
   const cb = LGN.cab.geometry.attributes.position, m = LGN.shark.visible && LGN.show ? LGN.shark.position : LGN.fpt; cb.setXYZ(0, LGN.py.x, LGN.py.y, LGN.py.z); cb.setXYZ(1, m.x, m.y + 7.1, m.z); cb.setXYZ(2, LGN.end.x, LGN.end.y, LGN.end.z); cb.needsUpdate = true;
   // nage
-  if (LGN.show) showStep(dt); else { if (swimStep(LGN.mo, dt) < 16 || Math.random() < dt*.02) swimAim(LGN.mo); LGN.mo.mix.update(dt); if (dc < 700 && (LGN.next -= dt) <= 0) lagShow(); } if (LGN.show && LGN.show.ph === 0) LGN.mo.mix.update(dt*1.8);
+  if (LGN.show) showStep(dt); else if (NB.lag && NB.lag.hunt > 0 && NB.lag.wet){ LGN.mo.t.copy(NB.p); swimStep(LGN.mo, dt, 1.75); LGN.mo.mix.update(dt*1.7); } else { if (swimStep(LGN.mo, dt) < 16 || Math.random() < dt*.02) swimAim(LGN.mo); LGN.mo.mix.update(dt); if (dc < 700 && (LGN.next -= dt) <= 0) lagShow(); } if (LGN.show && LGN.show.ph === 0) LGN.mo.mix.update(dt*1.8);
   { const B = LGN.ty, M = LGN.mo.p, d = B.p.distanceTo(M); if (swimStep(B, dt, B.cur === 'fast' ? 2 : 1) < 10 || Math.random() < dt*.03) swimAim(B); if (d < 24 && !LGN.show && B.t.distanceTo(M) < 30){ const a = Math.atan2(B.p.z - M.z, B.p.x - M.x); B.t.set(LAG.x + Math.cos(a)*90, LAG.bed + 9, LAG.z + Math.sin(a)*90); } const w = d < 30 ? 'fast' : 'sw'; if (w !== B.cur){ B.A[w].reset().fadeIn(.4).play(); B.A[B.cur].fadeOut(.4); B.cur = w; } B.mix.update(dt); }
   if (LGN.fish.visible){ const M4 = _pM, t = performance.now()/1000; LGN.sc.forEach(s => { s.a += s.v*dt; }); LGN.fs.forEach((f, i) => { const s = LGN.sc[f.s], [x, z] = lagP(s.a, lagR(s.a) - s.r), a = f.a + t*f.v*Math.sign(s.v), px = x + Math.cos(a)*f.r, pz = z + Math.sin(a)*f.r; M4.compose(_pP.set(px, LAG.bed + s.y + f.y + Math.sin(t*.7 + f.a)*.5, pz), _pQ.setFromAxisAngle(_up, Math.atan2(-Math.sin(a), Math.cos(a))*1 + (s.v < 0 ? Math.PI : 0)), _pS.setScalar(1 + (i % 3)*.25)); LGN.fish.setMatrixAt(i, M4); }); LGN.fish.instanceMatrix.needsUpdate = true; }
   if (Math.random() < dt*5 && LGN.fp.distanceTo(c) < 300){ const q = particle(smokeTex, LGN.fp.clone().add(new THREE.Vector3((Math.random() - .5)*14, 0, (Math.random() - .5)*8)), new THREE.Vector3(0, 2.5, 0), 1.8, 2, 7, false, .45, .5, -2); if (q) q.material.color.setHex(0xf3fafb); }
-  if (F && !F.onGround && !F.crashed && !NB.walk && lagIn(F.pos.x, F.pos.z, -2) && F.pos.y < LAG.wy + 3.5){ lagSplash(F.pos.x, F.pos.z, 2); crash('L’avion est tombé dans le lagon du mosasaure.', { building:true }); }
 }
 // sous l'eau : tout devient bleu-vert
-function lagFog(){ const c = camera.position, u = LGN.st === 2 && c.y < LAG.wy - 8 && Math.hypot(c.x - LAG.x, c.z - LAG.z) < 345; if (u !== LGN.uw){ LGN.uw = u; for (const m of NIGHT.clouds || []) m.visible = !u; } if (!u){ if (FXA && LGN.lp){ fxLoop('lagS', 'sousleau', 0); LGN.lp = false; } return; } const k = .35 + .65*dayK; scene.fog.color.setRGB(.015*k, .2*k, .235*k); scene.fog.near = 2; scene.fog.far = 135; sun.intensity *= .45; hemi.intensity *= .62; if (rain) rain.visible = false; LGN.dn.material.color.setRGB(.5*k, .95*k, .92*k); fxLoop('lagS', 'sousleau', .32, 1); LGN.lp = true; }
+function lagFog(){ const c = camera.position, u = LGN.st === 2 && c.y < LAG.wy - (LAG.sub ? .12 : 8) && Math.hypot(c.x - LAG.x, c.z - LAG.z) < 345; if (u !== LGN.uw){ LGN.uw = u; for (const m of NIGHT.clouds || []) m.visible = !u; } if (!u){ if (FXA && LGN.lp){ fxLoop('lagS', 'sousleau', 0); LGN.lp = false; } return; } const k = .35 + .65*dayK; scene.fog.color.setRGB(.015*k, .2*k, .235*k); scene.fog.near = 2; scene.fog.far = 135; sun.intensity *= .45; hemi.intensity *= .62; if (rain) rain.visible = false; LGN.dn.material.color.setRGB(.5*k, .95*k, .92*k); fxLoop('lagS', 'sousleau', .32, 1); LGN.lp = true; }
 /* ===================== MONORAIL D'ISLA NUBLAR =====================
    une boucle qui longe les montagnes par l'intérieur : port → lagon → volière → héliport → port. Un train toutes les 40 secondes,
    même horaire pour tous les joueurs. On monte dedans à une gare et on se promène d'une voiture à l'autre. */
 const MF = 1.25, MCAR = 12.7, MN = 4, MST = [['port', 'Port et hôtels', -1, '#0f5a7a'], ['lagon', 'Lagon du mosasaure', -1, '#14788a'], ['vol', 'Volière', 1, '#2f7a46'], ['hel', 'Héliport', -1, '#b8641e']];
 const MNR = { st:0, pool:[], lit:0 }, nightK = () => clamp(1 - dayK*1.6, 0, 1);
 // ---- horaire : vitesse selon les virages, arrêt de 22 s à chaque gare
-function monoTime(){
+function monoTime(only){
   const P = MONO.P, N = P.length, S = P.map(() => ({ v:0, stop:0, k:null })), hd = P.map((p, i) => { const a = P[(i - 3 + N) % N], b = P[(i + 3) % N]; return Math.atan2(b[0] - a[0], b[1] - a[1]); });
-  for (let i = 0; i < N; i++){ const a = hd[(i - 4 + N) % N], b = hd[(i + 4) % N], t = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)))/(8*MONO.ds); S[i].v = clamp(Math.sqrt(2.3/Math.max(t, 1e-4)), 12, 36); } MST.forEach((s, k) => { const i = MONO.ST[s[0]]; S[i].v = 0; S[i].stop = 22; S[i].k = k; });
+  for (let i = 0; i < N; i++){ const a = hd[(i - 4 + N) % N], b = hd[(i + 4) % N], t = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)))/(8*MONO.ds); S[i].v = clamp(Math.sqrt(2.3/Math.max(t, 1e-4)), 12, 36); } MST.forEach((s, k) => { if (only && !only.includes(s[0])) return; const i = MONO.ST[s[0]]; S[i].v = 0; S[i].stop = 22; S[i].k = k; });
   for (let n = 0; n < 2; n++){ for (let i = 0; i < N; i++){ const a = S[(i - 1 + N) % N]; S[i].v = Math.min(S[i].v, Math.sqrt(a.v*a.v + 2*1.1*MONO.ds)); } for (let i = N - 1; i >= 0; i--){ const a = S[(i + 1) % N]; S[i].v = Math.min(S[i].v, Math.sqrt(a.v*a.v + 2*1.1*MONO.ds)); } }
   let t = 0; for (let i = 0; i < N; i++){ S[i].t = t; t += S[i].stop + 2*MONO.ds/(S[i].v + S[(i + 1) % N].v || 1); } MONO.S = S; MONO.T = t; MONO.n = Math.max(1, Math.round(t/40)); MONO.gap = t/MONO.n;
 }
-function monoNow(i){ const S = MONO.S, N = S.length, T = MONO.T, c = ((monoClock() + (MONO.off || 0) + i*MONO.gap) % T + T) % T; let lo = 0, hi = N; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (S[m].t <= c) lo = m; else hi = m; } const a = S[lo], b = S[(lo + 1) % N], u = c - a.t - a.stop; if (a.stop && u <= 0) return { d:lo*MONO.ds, v:0, k:a.k, wait:-u, c }; const q = 2*MONO.ds/(a.v + b.v || 1), A = (b.v*b.v - a.v*a.v)/(2*MONO.ds), k = clamp(u/q, 0, 1); return { d:lo*MONO.ds + Math.min(MONO.ds, a.v*u + .5*A*u*u), v:lerp(a.v, b.v, k)*pkRate(), k:null, wait:0, c }; }
+function monoNow(i){ const S = MONO.S, N = S.length, T = MONO.T, c0 = monoClock() + (MONO.off || 0), c = ((c0 + monoOff2(i, c0)) % T + T) % T; let lo = 0, hi = N; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (S[m].t <= c) lo = m; else hi = m; } const a = S[lo], b = S[(lo + 1) % N], u = c - a.t - a.stop; if (a.stop && u <= 0) return { d:lo*MONO.ds, v:0, k:a.k, wait:-u, c }; const q = 2*MONO.ds/(a.v + b.v || 1), A = (b.v*b.v - a.v*a.v)/(2*MONO.ds), k = clamp(u/q, 0, 1); return { d:lo*MONO.ds + Math.min(MONO.ds, a.v*u + .5*A*u*u), v:lerp(a.v, b.v, k)*pkRate(), k:null, wait:0, c }; }
 // la voiture j d'un train (0 devant) : deux points d'appui sur la voie
 const monoCarD = j => ((MN - 1)/2 - j)*MCAR, MDZ = []; for (let j = 0; j < MN; j++) for (const z of [1.26, -3.15]) MDZ.push(monoCarD(j) + (j === MN - 1 ? -z : z));
 // ouverture des portes (0 fermé, 1 ouvert) pendant l'arrêt
@@ -9137,14 +9170,14 @@ function monoInside(end){
 function monoShell(){ const K = kit(), L = MCAR - .25, w = 0xe2e6e8, b = 0x17191c; K.bx(3.1, 1, L, 0, .6, 0, b); for (const s of [-1, 1]){ for (const [a, b] of MSEG) K.bx(.07, .82, b - a, s*1.84, 1.5, (a + b)/2, w); K.bx(.07, .5, L, s*1.8, 4.9, 0, w); for (let i = 0; i <= 8; i++) if (i !== 2 && i !== 5) K.bx(.08, 2.6, i % 8 ? .12 : .34, s*1.84, 3.2, -L/2 + .12 + i*(L - .24)/8, i % 8 ? 0x22272b : w); } K.bx(3.6, .16, L, 0, 4.95, 0, b).bx(2.4, .12, L - 1.4, 0, 5.05, 0, 0x2a2e33); return K.mesh(); }
 function monoBuild(){
   if (MNR.st) return; MNR.st = 1; xLoad('monorail').then(M => {
-    monoTime(); const geo = {}; M.scene.updateMatrixWorld(true); M.scene.traverse(m => { if (m.isMesh){ geo[m.material.name] = m.geometry.clone().applyMatrix4(m.matrixWorld); } });
+    if (!MONO.S) monoTime(); const geo = {}; M.scene.updateMatrixWorld(true); M.scene.traverse(m => { if (m.isMesh){ geo[m.material.name] = m.geometry.clone().applyMatrix4(m.matrixWorld); } });
     const gl = MNR.glass = new THREE.MeshLambertMaterial({ color:0x2a4a5c, transparent:true, opacity:.24, depthWrite:false, side:THREE.DoubleSide }), mt = { monoBlack:lamM(0x181a1d), monoWhite:lamM(0xe2e6e8, { side:THREE.DoubleSide }), monoBlackGlass:gl, monoLight:new THREE.MeshBasicMaterial({ color:0xfff1c0 }) };
     const inE = monoInside(true), inM = monoInside(false), sh = monoShell(), pane = mergeGeometries(MSEG.map(([a, b]) => new THREE.PlaneGeometry(b - a, 2.75).rotateY(Math.PI/2).translate(0, 0, (a + b)/2)), false), leaf = lamM(0x1b1e22, { side:THREE.DoubleSide });
     for (let i = 0; i < 6; i++){ const T = { g:new THREE.Group(), cars:[], i:-1, L:[], dr:[] }; for (let j = 0; j < MN; j++){ const c = new THREE.Group(), o = new THREE.Group(), end = j === 0 || j === MN - 1; c.rotation.order = 'YXZ'; c.add(o); if (end) for (const k in mt) o.add(new THREE.Mesh(geo[k], mt[k])); else { o.add(new THREE.Mesh(sh.geometry, sh.material)); for (const s of [-1, 1]){ const p = new THREE.Mesh(pane, gl); p.position.set(s*1.83, 3.25, 0); o.add(p); } }
         for (const a of [0, 1]) for (const b of [0, 1]) for (const k of ['Black', 'BlackGlass']){ const q = new THREE.Mesh(geo['door' + a + b + k], k === 'Black' ? leaf : gl); q.userData = { dz:a ? 1 : -1, x:b ? 1 : -1, sx:(b ? 1 : -1)*(j === MN - 1 ? -1 : 1) }; o.add(q); T.dr.push(q); }
         const q = new THREE.Mesh((end ? inE : inM).geometry, inE.material); o.add(q); if (j === MN - 1) o.rotation.y = Math.PI; c.userData.in = q; T.g.add(c); T.cars.push(c); }
       T.lt = vehLights(T.cars[0], 1.15, 1.58, 6.35, T.cars[MN - 1], 1.15, 1.58, -6.35, 75); T.g.visible = false; scene.add(T.g); MNR.pool.push(T); }
-    monoTrack(geo.railPile); monoStations(); monoBridge(); MNR.st = 2; }).catch(e => { console.warn('monorail', e); MNR.st = -1; });
+    monoTrack(geo.railPile); monoStations(); MNR.st = 2; warm(); }).catch(e => { console.warn('monorail', e); MNR.st = -1; });
 }
 // ---- la voie : poutre, piliers, tunnels et entrées de tunnel
 function monoTrack(pile){
@@ -9156,7 +9189,7 @@ function monoTrack(pile){
   // piliers du modèle fourni : tête fixe, fût étiré jusqu'au sol ; aucun sur les routes ni dans les tunnels
   const q = pile.index ? pile.toNonIndexed() : pile, pa = q.attributes.position, hd = [[], []], nn = [[], []]; for (let t = 0; t < pa.count; t += 3){ const top = Math.max(pa.getY(t), pa.getY(t + 1), pa.getY(t + 2)), lo = Math.min(pa.getY(t), pa.getY(t + 1), pa.getY(t + 2)), w = lo > -2.2 ? 0 : 1; for (let k = 0; k < 3; k++){ hd[w].push(pa.getX(t + k)*1.25, w ? Math.min(0, (pa.getY(t + k) + 2.1)/7.8) : pa.getY(t + k), pa.getZ(t + k)*1.25); nn[w].push(q.attributes.normal.getX(t + k), w ? 0 : q.attributes.normal.getY(t + k), q.attributes.normal.getZ(t + k)); } }
   const geos = hd.map((v, w) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn[w], 3)); return g; }), mP = lamM(0x9a9c9c, { side:THREE.DoubleSide }), at = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion();
-  for (let i = 0; i < N; i += 3){ if (inT(i) || inT((i + 1) % N)) continue; for (const e of [0, 1, -1, 2]){ const [x, y, z] = monoAt((i + e)*ds), g = terrainH(x, z); if (roadD(x, z) < 7.5 || walkD(x, z) < 5 || Math.hypot(x - LAG.x, z - LAG.z) < 196 || lagNear(x, z) && lagIn(x, z) || RIVS.length && rvD(x, z) < 8 || g > y - 3.5) continue; const a = monoAt((i + e)*ds + 1); at.push([x, y - 1.15, z, Math.max(g, -14) - .6, Math.atan2(a[0] - x, a[2] - z)]); break; } }
+  for (let i = 0; i < N; i += 3){ if (inT(i) || inT((i + 1) % N)) continue; for (const e of [0, 1, -1, 2]){ const [x, y, z] = monoAt((i + e)*ds), wet = lagIn(x, z, -2.5), g = wet ? LAG.bed : terrainH(x, z); if (!wet && (roadD(x, z) < 7.5 || walkD(x, z) < 5 || lagNear(x, z)) || wet && (() => { const q = lagEdge(x, z); return q.r > q.R - 3 || Math.abs(q.r - q.R + 17) < 7.5 || Math.hypot(x - LAG.x - Math.cos(-2.05)*(lagR(-2.05) - 17), z - LAG.z - Math.sin(-2.05)*(lagR(-2.05) - 17)) < 16; })() || RIVS.length && rvD(x, z) < 8 || g > y - 3.5) continue; const a = monoAt((i + e)*ds + 1); if (wet) (MNR.lp = MNR.lp || []).push([x, z]); at.push([x, y - 1.15, z, Math.max(g, -14) - .6, Math.atan2(a[0] - x, a[2] - z)]); break; } }
   for (let b = 0; b < at.length; b += 90){ const A = at.slice(b, b + 90), ox = A[0][0], oz = A[0][2]; geos.forEach((g, w) => { const im = new THREE.InstancedMesh(g, mP, A.length); A.forEach(([x, y, z, g0, h], k) => { Q.setFromAxisAngle(_up, h); M.compose(new THREE.Vector3(x - ox, w ? y - 2.1 : y, z - oz), Q, new THREE.Vector3(1, w ? Math.max(.2, y - 2.1 - g0) : 1, 1)); im.setMatrixAt(k, M); }); im.position.set(ox, 0, oz); im.updateMatrix(); im.matrixAutoUpdate = false; im.computeBoundingSphere(); im.userData.far = 5200; G.add(im); }); }
   // tunnels : voûte en béton, une lampe tous les 24 m, et une façade à chaque entrée
   const arch = [[-3, -1.25], [-3, 3.4], [-2.5, 4.9], [-1.4, 5.9], [0, 6.25], [1.4, 5.9], [2.5, 4.9], [3, 3.4], [3, -1.25]], mT = new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.DoubleSide }), mF = lamM(0x9d988c, { side:THREE.DoubleSide }); MNR.tunM = mT; ISL.basic.push(mT);
@@ -9209,7 +9242,7 @@ function vehStep(){
   for (const T of MNR.pool) for (const o of T.lt) o.visible = T.g.visible && k > .03; for (const C of CARS.list){ if (!C.lt) C.lt = vehLights(C.g, .62, .72, 2.45, C.g, .62, .8, -2.5, 24, true); const on = C.g.visible && n > .03 && !NB.out; if (C.lon !== on){ C.lon = on; for (const o of C.lt) o.visible = on; } }
   if (MNR.pool.length) MNR.pool[0].cars[0].userData.in.material.emissiveIntensity = .05 + PARKC.pw*(.07 + .5*Math.max(nightK(), inT));
   // la lumière sur le décor
-  let b = null, bd = 140; if (k > .05 && NB.walk && !NB.gen){ for (const C of CARS.list) if (!NB.out){ const d = C === NB.car ? 0 : Math.hypot(C.x - c.x, C.z - c.z); if (d < bd){ bd = d; b = C.g; } } if (MNR.ride) b = MNR.ride.T && MNR.ride.T.cars[0]; } if (b && !_vL.spot){ _vL.spot = new THREE.SpotLight(0xfff0d0, 0, 110, .5, .7, .9); scene.add(_vL.spot, _vL.spot.target); }
+  let b = null, bd = 140; if (k > .05 && NB.walk && !NB.gen){ for (const C of CARS.list) if (!NB.out){ const d = C === NB.car ? 0 : Math.hypot(C.x - c.x, C.z - c.z); if (d < bd){ bd = d; b = C.g; } } if (MNR.ride) b = MNR.ride.T && MNR.ride.T.cars[0]; } if (b && !_vL.spot){ _vL.spot = new LightP('s', 0xfff0d0, 0, 110, .5, .7, .9); scene.add(_vL.spot, _vL.spot.target); }
   if (_vL.spot){ _vL.spot.intensity = b ? 60*k : 0; if (b){ b.updateMatrixWorld(true); _vL.spot.position.set(0, 1.5, 3).applyMatrix4(b.matrixWorld); _vL.spot.target.position.set(0, -1.2, 30).applyMatrix4(b.matrixWorld); } }
 }
 // ---- à chaque image
@@ -9244,7 +9277,7 @@ function monoRide(dt){
   const a = NB.yaw - h, sp = (K.shift || NB.runT ? 3.6 : 2)*dt, mz = (-Math.cos(a)*f - Math.sin(a)*r)*sp, mx = (-Math.sin(a)*f + Math.cos(a)*r)*sp; const dk = monoDoor(R.s), sd = R.s.k != null ? MST[R.s.k][2] : 0, z9 = R.z; R.z = clamp(R.z + mz, -MN*MCAR/2 + 2.7, MN*MCAR/2 - 2.7); if (Math.abs(R.l) > .85 && !monoGap(R.z)) R.z = z9; const open = dk > .7 && monoGap(R.z); const e = MN*MCAR/2 - Math.abs(R.z), loc = ((R.z + MN*MCAR/2) % MCAR), gate = Math.min(loc, MCAR - loc) < .5 && e > 2; R.l = clamp(R.l + mx, open && sd < 0 ? -3.3 : gate ? -.55 : -.8, open && sd > 0 ? 3.3 : gate ? .55 : .8); if (R.s.k != null && R.l*sd > 2.78) return monoOff(); const go = Math.hypot(mx, mz) > sp*.3; NB.bob += go ? dt*7 : 0;
   j = jj(); R.h = T.cars[j].userData.h; const q = T.cars[j]; R.p = new THREE.Vector3(R.l, MF + 1.66 + (go ? Math.sin(NB.bob)*.035 : 0), R.z - monoCarD(j)).applyMatrix4(q.matrixWorld); NB.p.copy(R.p); NB.feet = null; NB.inTower = true; NB.vy = 0; const ix = Math.round(R.s.d/MONO.ds) % MONO.P.length; R.dark = MONO.G[ix] - MONO.P[ix][2] > 1;
   // prochaine gare
-  let n = null; for (let k = 0; k < MST.length; k++){ const t = ((MONO.S[MONO.ST[MST[k][0]]].t - R.s.c) % MONO.T + MONO.T) % MONO.T; if (!n || t < n[1]) n = [k, t]; } if (R.s.k != null){ if (R.sk !== R.s.k){ R.sk = R.s.k; msg('🚝 ' + MST[R.s.k][1]); } svHud(`🚝 ${MST[R.s.k][1]} · départ dans ${Math.ceil(R.s.wait)} s · portes ouvertes`); } else { if (n[1] < 14 && R.nk !== n[0]){ R.nk = n[0]; fxPlay('bip', .3, null, 12, .8); msg('🔔 Prochain arrêt : ' + MST[n[0]][1]); } svHud(PARKC.tg === 0 ? '⚡ Coupure de courant : le monorail est arrêté' : `🚝 ${Math.round(R.s.v*3.6)} km/h · prochain arrêt : ${MST[n[0]][1]}, ${n[1] > 75 ? Math.round(n[1]/60) + ' min' : Math.round(n[1]) + ' s'}`); }
+  let n = null; for (let k = 0; k < MST.length; k++){ if (!MONO.S[MONO.ST[MST[k][0]]].stop) continue; const t = ((MONO.S[MONO.ST[MST[k][0]]].t - R.s.c) % MONO.T + MONO.T) % MONO.T; if (!n || t < n[1]) n = [k, t]; } if (R.s.k != null){ if (R.sk !== R.s.k){ R.sk = R.s.k; msg('🚝 ' + MST[R.s.k][1]); } svHud(`🚝 ${MST[R.s.k][1]} · départ dans ${Math.ceil(R.s.wait)} s · portes ouvertes`); } else { if (n[1] < 14 && R.nk !== n[0]){ R.nk = n[0]; fxPlay('bip', .3, null, 12, .8); msg('🔔 Prochain arrêt : ' + MST[n[0]][1]); } svHud(PARKC.tg === 0 ? '⚡ Coupure de courant : le monorail est arrêté' : `🚝 ${Math.round(R.s.v*3.6)} km/h · prochain arrêt : ${MST[n[0]][1]}, ${n[1] > 75 ? Math.round(n[1]/60) + ' min' : Math.round(n[1]) + ' s'}`); }
 }
 function monoCam(){ const R = MNR.ride; if (!R.p){ camera.position.copy(NB.p); camera.rotation.order = 'YXZ'; camera.rotation.set(NB.pitch, NB.yaw, 0); return; } camera.position.copy(R.p); camera.rotation.order = 'YXZ'; camera.rotation.set(NB.pitch, NB.yaw, 0); if (camera.near !== .06 || Math.abs(camera.fov - 72) > .2){ camera.near = .06; camera.fov = 72; camera.updateProjectionMatrix(); } }
 /* ===================== MUSIQUE DU VOYAGE : du bateau jusqu'au premier enclos ===================== */
@@ -9262,17 +9295,17 @@ const PARKC = { on:true, r:1, ev:false, ph:null, t:0, r0:1, tg:1, pw:1, boats:0,
 const pkDur = () => PARKC.tg < PARKC.r0 ? 4 : 6;
 const pkRate = () => { if (PARKC.ph == null) return 1; const u = Date.now()/1000 - PARKC.t, D = pkDur(); return u >= D ? PARKC.tg : lerp(PARKC.r0, PARKC.tg, clamp(u/D, 0, 1)); };
 function monoClock(){ const n = Date.now()/1000; if (PARKC.ph == null) return n; const u = Math.max(0, n - PARKC.t), D = pkDur(); return u < D ? PARKC.ph + PARKC.r0*u + (PARKC.tg - PARKC.r0)*u*u/(2*D) : PARKC.ph + (PARKC.r0 + PARKC.tg)*D/2 + PARKC.tg*(u - D); }
-function pkTarget(){ const g = PARKC.on && !NB.out ? PARKC.r : 0; if (g === PARKC.tg) return false; const c = monoClock(), r = pkRate(); Object.assign(PARKC, { ph:c, r0:r, tg:g, t:Date.now()/1000 }); return true; }
+function pkTarget(){ const g = PARKC.on && !NB.out && !(PARKC.xw > Date.now()/1000) ? PARKC.r : 0; if (g === PARKC.tg) return false; const c = monoClock(), r = pkRate(); Object.assign(PARKC, { ph:c, r0:r, tg:g, t:Date.now()/1000 }); return true; }
 function parkSet(o, send = true){
-  const p = { on:PARKC.on, r:PARKC.r, ev:PARKC.ev }; Object.assign(PARKC, o); PARKC.r = clamp(Math.round(PARKC.r*4)/4, .5, 2); if (PARKC.on && !p.on && NB.out) encFix(1, 0, false); pkTarget(); const at = NB.walk && !NB.gen;
+  const p = { on:PARKC.on, r:PARKC.r, ev:PARKC.ev, x:!!PARKC.x }; Object.assign(PARKC, o); if (!!PARKC.x !== p.x){ if (send){ PARKC.xw = Date.now()/1000 + 4.8; PARKC.me = true; } msg(PARKC.x ? '🚝 Monorail direct : tous les trains ne s’arrêtent plus qu’au port' : '🚝 Le monorail s’arrête de nouveau à toutes les gares'); } PARKC.r = clamp(Math.round(PARKC.r*4)/4, .5, 2); if (PARKC.on && !p.on && NB.out) encFix(1, 0, false); pkTarget(); const at = NB.walk && !NB.gen;
   if (PARKC.on !== p.on){ msg(PARKC.on ? '🔌 L’électricité d’Isla Nublar est remise en marche' : '⚡ L’ATC a coupé l’électricité d’Isla Nublar : monorail arrêté, lumières éteintes, clôtures hors service'); if (at) fxPlay(PARKC.on ? 'portail' : 'grille', .9); }
   if (PARKC.r !== p.r) msg(`🚝 Vitesse du monorail : ${Math.round(PARKC.r*100)} %`);
   if (PARKC.ev !== p.ev){ PARKC.boats = 0; PARKC.bt = 12; PARKC.sir = 0; msg(PARKC.ev ? '🚨 ÉVACUATION D’ISLA NUBLAR : les visiteurs rejoignent le port, les bateaux partent, les avions se posent' : '✅ Fin de l’évacuation : le parc rouvre'); }
-  if (send){ WXG.park = { on:PARKC.on ? 1 : 0, r:PARKC.r, ev:PARKC.ev ? 1 : 0, ph:PARKC.ph, pt:PARKC.t, r0:PARKC.r0, tg:PARKC.tg, t:Date.now(), u:TAB }; PARKC.nt = WXG.park.t; wxgSend(); } if (RADAR.on) isleBar();
+  if (send) parkSend(); if (RADAR.on) isleBar();
 }
-function parkRecv(v){ if (!v || !v.t || v.t === PARKC.nt || v.u === TAB) return; PARKC.nt = v.t; parkSet({ on:!!v.on, r:+v.r || 1, ev:!!v.ev }, false); if (v.ph != null) Object.assign(PARKC, { ph:+v.ph, t:+v.pt, r0:+v.r0, tg:+v.tg }); }
+function parkRecv(v){ if (!v || !v.t || v.t === PARKC.nt || v.u === TAB) return; PARKC.nt = v.t; PARKC.xw = +v.xw || 0; PARKC.xo = v.xo && v.xo.o ? v.xo : null; PARKC.me = false; parkSet({ on:!!v.on, r:+v.r || 1, ev:!!v.ev, x:!!v.x }, false); if (v.ph != null) Object.assign(PARKC, { ph:+v.ph, t:+v.pt, r0:+v.r0, tg:+v.tg }); }
 function parkStep(dt){
-  if (!HM3) return; if (NB.st === 2) pkTarget(); const on = PARKC.on && !NB.out; PARKC.pw += clamp((on ? 1 : 0) - PARKC.pw, -dt*1.6, dt*.7); if (!on && PARKC.pw > .05 && PARKC.pw < .9 && Math.random() < .3) PARKC.fl = .4; else PARKC.fl = 1; const k = nightK()*PARKC.pw*PARKC.fl; PARKC.k = k;
+  if (!HM3) return; if (MONO.P) monoSwapStep(); if (NB.st === 2 || PARKC.xw) pkTarget(); const on = PARKC.on && !NB.out; PARKC.pw += clamp((on ? 1 : 0) - PARKC.pw, -dt*1.6, dt*.7); if (!on && PARKC.pw > .05 && PARKC.pw < .9 && Math.random() < .3) PARKC.fl = .4; else PARKC.fl = 1; const k = nightK()*PARKC.pw*PARKC.fl; PARKC.k = k;
   for (const [m, a] of ISL.mats) m.emissiveIntensity = k*a; for (const m of ISL.basic){ const v = .12 + .88*PARKC.pw*PARKC.fl, c = m.userData.c; c ? m.color.setRGB(c[0]*v, c[1]*v, c[2]*v) : m.color.setScalar(v); } lampStep(dt, k);
   const c = camera.position, d = Math.hypot(c.x - NUBX.cx, c.z - NUBX.cz); if (LGN.crowd){ LGN.crowd.visible = !(PARKC.ev || NB.out); } if (!PARKC.ev) return;
   if (d < 9000 && (PARKC.sir -= dt) <= 0){ PARKC.sir = 2.2; fxPlay('alerte', NB.walk ? .26 : .08); }
@@ -9290,7 +9323,7 @@ function lampMesh(){
 }
 function lampStep(dt, k){
   const c = camera.position, near = Math.hypot(c.x - NUBX.cx, c.z - NUBX.cz) < 14000; if (LMP.L.length !== LMP.n && (LMP.w = (LMP.w || 0) + dt) > 1){ LMP.w = 0; lampMesh(); } if (!LMP.pts) return; LMP.pts.visible = LMP.gr.visible = near && k > .01; LMP.pm.opacity = k*.9; LMP.gm.opacity = k*.62;
-  if (!LMP.pt && k > .03 && near){ LMP.pt = []; for (let i = 0; i < 4; i++){ const l = new THREE.PointLight(0xffd9a0, 0, 34, 1.1); scene.add(l); LMP.pt.push({ l, k:0, i:-1 }); } } if (!LMP.pt) return;
+  if (!LMP.pt && k > .03 && near){ LMP.pt = []; for (let i = 0; i < 4; i++){ const l = new LightP('p', 0xffd9a0, 0, 34, 1.1); scene.add(l); LMP.pt.push({ l, k:0, i:-1 }); } } if (!LMP.pt) return;
   if ((LMP.t = (LMP.t || 0) - dt) <= 0){ LMP.t = .3; const A = []; LMP.L.forEach((p, i) => { const d = Math.hypot(p[0] - c.x, p[1] - c.y, p[2] - c.z); if (d < 90) A.push([d, i]); }); A.sort((a, b) => a[0] - b[0]); const W = A.slice(0, 4).map(a => a[1]); for (const q of LMP.pt) q.off = !W.includes(q.i); for (const i of W) if (!LMP.pt.some(q => q.i === i)){ const q = LMP.pt.find(q => q.off && q.k < .02); if (q){ q.i = i; q.off = false; q.l.position.set(LMP.L[i][0], LMP.L[i][1] - .3, LMP.L[i][2]); } } }
   for (const q of LMP.pt){ q.k += clamp((q.off ? 0 : 1) - q.k, -dt*3, dt*3); q.l.intensity = 17*q.k*k; }
 }
@@ -9410,12 +9443,87 @@ function galStep(dt){   // à l'intérieur : on marche dans la galerie, pas sur 
   if (a > 2.622){ NB.gal = null; NB.inTower = false; NB.feet = null; NB.p.y = terrainH(NB.p.x, NB.p.z) + 1.7; }
 }
 function galEnter(){ if (NB.gal || !GAL.G || !NB.walk || NB.gen || NB.car || NB.drive || NB.ride || MNR.ride || SRV.ride || NB.boat || FER.on) return; const [a, q] = galAQ(NB.p.x, NB.p.z); if (a < 2.604 && a > 2.56 && q > 4.2 && q < 7.4 && Math.abs(NB.p.y - 1.7 - galG()) < 2){ NB.gal = { y:galY(a) }; NB.tp = false; msg('🌊 Galerie panoramique : descends l’escalier, le lagon est derrière la vitre'); } }
-// ---- le pont haubané du monorail au-dessus du lagon
-function monoBridge(){
-  const P = MONO.P, N = P.length; let i0 = -1, i1 = -1; for (let i = 0; i < N; i++) if (lagIn(P[i][0], P[i][1], -3)){ if (i0 < 0) i0 = i; i1 = i; } if (i0 < 0) return; const K = kit(), a = (i0 - 2)*MONO.ds, b = (i1 + 2)*MONO.ds, wh = 0xdfe4e5, fr = d => { const [x, y, z] = monoAt(d), q = monoAt(d + 1), w = monoAt(d - 1), L = Math.hypot(q[0] - w[0], q[2] - w[2]) || 1; return { x, y, z, rx:-(q[2] - w[2])/L, rz:(q[0] - w[0])/L, h:Math.atan2(q[0] - w[0], q[2] - w[2]) }; };
-  for (const [d, e] of [[a, 1], [b, -1]]){ const F = fr(d), T = F.y + 44, p = (l, y) => [F.x + F.rx*l, y, F.z + F.rz*l]; for (const s of [-1, 1]){ const g = terrainH(...[p(s*7, 0)[0], p(s*7, 0)[2]]) - 2; K.rod(p(s*7.5, g), p(s*4.6, F.y - 1), 1.25, wh, 1.05).rod(p(s*4.6, F.y - 1), p(s*.7, T), 1.05, wh, .55); } K.bx(10.5, 1.2, 1.8, F.x, F.y - 1.9, F.z, 0xb9bfc1, F.h); const top = y => [F.x, y, F.z]; for (let k = 1; k <= 8; k++) for (const g of [e, -e]){ const D = d + g*k*(g === e ? (b - a)/17.5 : 9), Q = fr(D); if (g !== e && terrainH(Q.x, Q.z) > Q.y - 4) continue; for (const s of [-1, 1]) K.rod(top(T - 1.5 - (8 - k)*1.9), [Q.x + Q.rx*s*1.2, Q.y - .3, Q.z + Q.rz*s*1.2], .06, 0xaab4b8); } lampAdd(F.x, T + .6, F.z, .1, F.y - 30); }
-  const m = K.mesh(); m.frustumCulled = false; scene.add(m); MNR.br = m; for (let d = a + 12; d < b; d += 24){ const F = fr(d); for (const s of [-1, 1]) lampAdd(F.x + F.rx*s*1.3, F.y - .5, F.z + F.rz*s*1.3, .1, F.y - 30); }
+/* ===================== DINOSAURES EN LIBERTÉ : partout sur l'île, jusqu'aux hôtels ; MISSILES SUR N'IMPORTE QUEL POINT ===================== */
+const ROAM = { L:null };
+function roamPts(){ return ROAM.L = ROAM.L || [[(PLZ.x0 + PLZ.x1)/2, (PLZ.z0 + PLZ.z1)/2], [HOTELS[0].x + 75, HOTELS[0].z + 20], [HOTELS[1].x + 75, HOTELS[1].z - 20], [NPORT[0], NPORT[1]], [NUB_RD.VC[0] + 60, NUB_RD.VC[1] + 70], [NB.pad.x + 60, NB.pad.z], NB.esc && [NB.esc.x, NB.esc.z]].filter(Boolean); }
+const dinoNo = () => [[HOTELS[0].x, HOTELS[0].z, 34], [HOTELS[1].x, HOTELS[1].z, 34], [NUB_RD.VC[0], NUB_RD.VC[1], 62]];
+function roamPt(){ if (Math.random() < .55){ const P = roamPts(), c = P[Math.random() < .5 ? Math.floor(Math.random()*Math.min(4, P.length)) : Math.floor(Math.random()*P.length)]; for (let k = 0; k < 40; k++){ const a = Math.random()*6.283, r = Math.random()*130, x = c[0] + Math.cos(a)*r, z = c[1] + Math.sin(a)*r; if (nubLand(x, z) && dinoNo().every(q => Math.hypot(x - q[0], z - q[1]) > q[2] + 4)) return [x, z]; } } return nubRand(NUBC.z0, NUBC.z1, false); }
+// un animal sorti de son enclos reste libre même si le courant revient (jusqu'à « ramener les dinosaures »)
+const herdFree = H => { if (NB.out){ const R = ENC.R[H.home ?? H.pi]; H.free = !!R && encD(R, H.x, H.z) > 4; return true; } return !!H.free; }, rexFree = S => { if (NB.out){ S.free = encD(ENC.R[S.home], S.x, S.z) > 4; return true; } return !!S.free; }, spinoFree = S => { if (NB.out){ S.free = S.z > FENCE.z + 3; return true; } return !!S.free; };
+// loin des yeux, ils font du chemin plus vite : ils arrivent vraiment aux hôtels ou au port
+const roamK = (o, fr) => fr && Math.hypot(o.x - camera.position.x, o.z - camera.position.z) > 700 ? 7 : 1;
+function dinoAvoid(D){ for (const [x, z, r] of dinoNo()){ const d = Math.hypot(D.x - x, D.z - z), R = r + D.len*.25; if (d < R && d > .01){ const t = Math.atan2(D.z - z, D.x - x) + .03; D.x = x + Math.cos(t)*R; D.z = z + Math.sin(t)*R; } } }
+function mslPoint(x, z, send = true){ const p = new THREE.Vector3(x, Math.max(0, terrainH(x, z)), z); launchMissile({ obj:{ position:p, parent:true }, pt:true }, null, true); if (send){ WXG.msl = { x:Math.round(x), z:Math.round(z), t:Date.now(), u:TAB }; PNT.mslT = WXG.msl.t; wxgSend(); msg('🚀 Missile tiré : suis le trait jaune jusqu’à l’impact'); } }
+function mslAim(){ RADAR.placeMsl = !RADAR.placeMsl; $('radarCv').style.cursor = RADAR.placeMsl ? 'crosshair' : ''; msg(RADAR.placeMsl ? '🎯 Clique n’importe où sur la carte : chaque clic tire un missile. Reclique sur le bouton pour arrêter' : 'Tir de missiles terminé'); mslBtn(); if (RADAR.isle) isleBar(); }
+function mslBtn(){ const b = $('rtMslP'); if (b){ b.textContent = RADAR.placeMsl ? '🎯 Arrêter de tirer' : '🎯 Missile sur la carte'; b.classList.toggle('hot', !!RADAR.placeMsl); } }
+function mslPtRecv(v){ if (!v || !v.t || v.t === PNT.mslT) return; PNT.mslT = v.t; if (v.u !== TAB && Date.now() - v.t < 20000) mslPoint(+v.x, +v.z, false); }
+function mslBoom(p){
+  const c = camera.position.distanceTo(p), wet = lagIn(p.x, p.z); if (wet) lagSplash(p.x, p.z, 2.6); spawnBlast(p.clone(), 26, {}); if (!wet) addCrater(p.x, p.z, 90, 1.7); if (terrainH(p.x, p.z) > 0 && !wet) for (let i = 0; i < 3; i++){ const q = p.clone(); q.x += (Math.random() - .5)*16; q.z += (Math.random() - .5)*16; q.y = terrainH(q.x, q.z) + .4; addFire(q, 50 + Math.random()*50, .3); } if (c < 9000) explosionSound(terrainH(p.x, p.z) < 0); if (c < 1500){ shakeT = Math.max(shakeT, 2*(1 - c/1500)); rumble(1 - c/1500, 600); }
+  for (const n of [...NPCS]) if (n.obj && !n.crashed && n.obj.visible !== false && n.obj.position.distanceTo(p) < 75) npcCrash(n, terrainH(p.x, p.z) < 0);
+  if (F && !F.crashed && !NB.walk && F.pos.distanceTo(p) < 75){ if (F.onGround) crash('L’avion a été détruit au sol par un missile.', { building:true }); else mslHit(); }
+  if (NB.walk && !NB.dead && !NB.cine && !FER.on && NB.p.distanceTo(p) < 42){ NB.dead = true; NB.killer = { kind:'msl', x:p.x, z:p.z }; setTimeout(() => { $('nubDeadT').textContent = 'Un missile t’est tombé dessus…'; $('nubDead').style.display = 'flex'; try { document.exitPointerLock(); } catch(e){} }, 1600); }
+  for (const D of NB.dinos) if (!(D.act && D.act.k === 'mort') && Math.hypot(D.x - p.x, D.z - p.z) < 30){ D.act = { k:'mort', t:0 }; D.mix.stopAllAction(); D.cur = null; }
+  for (const H of NB.herds) if (Math.hypot(H.x - p.x, H.z - p.z) < 900){ H.run = 25; H.flee = true; }
 }
+/* ===================== PLONGER DANS LE LAGON : avion, jeep et à pied ===================== */
+const LG_JP = [], _lv = new THREE.Vector3();
+const lagSub = () => { LAG.sub = !!(NB.lag || F && F.dive && !NB.walk); };
+const lagEdge = (x, z) => { const a = Math.atan2(z - LAG.z, x - LAG.x); return { a, R:lagR(a), r:Math.hypot(x - LAG.x, z - LAG.z) }; };
+function bubbles(p, n, k){ for (let i = 0; i < n; i++){ const q = particle(smokeTex, new THREE.Vector3(p.x + (Math.random() - .5)*k*4, p.y + (Math.random() - .5)*k, p.z + (Math.random() - .5)*k*4), new THREE.Vector3((Math.random() - .5)*.8, 2 + Math.random()*2.5, (Math.random() - .5)*.8), 1.6 + Math.random()*1.6, .18*k, .6*k, true, .5, .1, 1); if (q) q.material.color.setHex(0xd6f6fa); } }
+// tout ce qui nage contourne les piliers du monorail, le tube de verre et la coupole
+function lagPush(p, m, tube){
+  for (const [x, z] of MNR.lp || []){ const d = Math.hypot(p.x - x, p.z - z), r = 1.5 + m; if (d < r && d > .01){ p.x = x + (p.x - x)/d*r; p.z = z + (p.z - z)/d*r; } }
+  if (!tube || !LGN.dome) return; const yR = LAG.bed + 1.25; let b = null, bd = 1e9; for (const q of LAG.path || []){ const d = (p.x - q[0])**2 + (p.z - q[1])**2; if (d < bd){ bd = d; b = q; } } const go = (x, y, z, r) => { const dx = p.x - x, dy = p.y - y, dz = p.z - z, d = Math.hypot(dx, dy, dz); if (d < r && d > .01){ p.x = x + dx/d*r; p.y = y + dy/d*r; p.z = z + dz/d*r; } };
+  if (b && bd < 60 && p.y < yR + 7) go(b[0], yR, b[1], 5.1 + m); go(LGN.dome.x, yR, LGN.dome.z, LGN.dome.r + .5 + m);
+}
+// ---- l'avion : il entre dans l'eau, freine, descend et se pose sur le fond ; le manche le dirige encore un peu
+function planeDive(){
+  const e = new THREE.Euler().setFromQuaternion(F.q, 'YXZ'), V = F.vel.length(); F.dive = { t:0, rest:0, yaw:e.y, pitch:e.x, roll:e.z, kt:Math.round(V*KT) }; F.onGround = true; AP.on = AP.at = AP.app = false; apSync(); F.eng.forEach(q => { q.run = false; q.fire = false; }); lagSub(); stopAllSounds(); scrapeSet(0);
+  lagSplash(F.pos.x, F.pos.z, 2.2); const fw = fwdOf(F.q); lagSplash(F.pos.x - fw.x*dims.len*.3, F.pos.z - fw.z*dims.len*.3, 1.3); shakeT = Math.max(shakeT, 1.6); rumble(1, 700); msg(`🌊 Plongeon dans le lagon à ${F.dive.kt} kt !`); LGN.cheer = 6;
+}
+function planeDiveStep(dt){
+  const D = F.dive, y9 = LAG.wy - dims.h*.45, V = F.vel.length(); D.t += dt; const nv = Math.max(0, V - (1.1 + .016*V*V)*dt), fw = fwdOf(F.q);
+  if (V > .05) F.vel.multiplyScalar(nv/V).lerp(_lv.copy(fw).multiplyScalar(nv), Math.min(1, dt*.9)); const sink = F.vel.y - (1.5 - Math.min(1.5, Math.max(0, F.vel.y)))*Math.min(1, D.t/2); F.pos.x += F.vel.x*dt; F.pos.z += F.vel.z*dt; F.pos.y += sink*dt;
+  const c = Math.min(1, nv/9), bed = lagBed(F.pos.x, F.pos.z) + dims.h*.3, low = F.pos.y < bed + .05; D.pitch += ((low ? .01 : -.1*(1 - c)) - D.pitch)*Math.min(1, dt*.5) + (ctl.pitch || 0)*.5*c*dt; D.pitch = clamp(D.pitch, -1, .6); D.yaw -= ((ctl.roll || 0)*.45 + (ctl.rud || 0)*.3)*c*dt; D.roll += ((low ? .03 : -(ctl.roll || 0)*.5*c) - D.roll)*Math.min(1, dt*.9);
+  F.q.setFromEuler(new THREE.Euler(D.pitch + Math.sin(D.t*.8)*.012, D.yaw, D.roll + Math.sin(D.t*.6)*.02, 'YXZ')); if (F.pos.y < bed){ F.pos.y = bed; if (F.vel.y < -3) hitSfx('thud', .8, F.pos.clone(), .7); F.vel.y = Math.max(0, F.vel.y); } if (F.pos.y > y9 && D.t > 1.5) F.pos.y += (y9 - F.pos.y)*Math.min(1, dt*2);
+  { const E = lagEdge(F.pos.x, F.pos.z), m = Math.min(26, dims.len*.5); if (E.r > E.R - m){ F.pos.x = LAG.x + Math.cos(E.a)*(E.R - m); F.pos.z = LAG.z + Math.sin(E.a)*(E.R - m); F.vel.multiplyScalar(Math.max(0, 1 - 3*dt)); } lagPush(F.pos, 3, false); if (LGN.dome){ const dx = F.pos.x - LGN.dome.x, dz = F.pos.z - LGN.dome.z, d = Math.hypot(dx, dz), r = LGN.dome.r + 9; if (d < r && d > .1 && F.pos.y < LAG.bed + 17){ F.pos.x = LGN.dome.x + dx/d*r; F.pos.z = LGN.dome.z + dz/d*r; } } }
+  F.ias = nv*KT; F.vs = 0; F.agl = 0; F.onGround = true; if (Math.random() < dt*(5 + nv*.7)) bubbles(_lv.copy(F.pos).addScaledVector(fw, (Math.random() - .5)*dims.len*.7), 3, 2.4);
+  if (low && nv < 1.2) D.rest += dt; if (D.rest > 1.2 || D.t > 45){ crash('L’avion a plongé dans le lagon du mosasaure et s’est posé au fond.', { stopped:true, ditch:true, type:'water', kt:Math.min(110, D.kt) }); F.sink = null; F.postFire = null; msg('🤿 L’avion est au fond du lagon : sors et nage jusqu’au bord. Attention au mosasaure !'); }
+}
+// ---- à pied : on nage dans les trois dimensions
+function lagDive(x, y, z, vy = 0){ NB.lag = { vy, v:new THREE.Vector3(), air:60, t:0, hunt:0, wet:y < LAG.wy }; NB.p.set(x, y, z); NB.feet = null; NB.inTower = false; NB.raft = NB.swim = false; NB.tp = false; NB.bob = 0; lagSub(); const E = lagEdge(x, z), [u, v] = lagP(E.a, E.R + 4); LAG.sub = false; NB.start = new THREE.Vector3(u, terrainH(u, v) + 1.7, v); LAG.sub = true; if (!NB.lagHi){ NB.lagHi = true; msg('🤿 Avance dans la direction où tu regardes · Espace : monter · W/Ctrl : descendre · reste près du bord, le mosasaure chasse au milieu'); } }
+function lagOut(){ const E = lagEdge(NB.p.x, NB.p.z), [x, z] = lagP(E.a, E.R + 3.4); NB.lag = null; lagSub(); NB.p.set(x, gndH(x, z) + 1.7, z); NB.feet = null; msg('💦 Tu sors de l’eau'); }
+function lagSwim(dt){
+  const L = NB.lag, K = NB.keys, gp = padGet(), PL = padLook(gp); L.t += dt; let f = (K.z || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0), r = (K.d ? 1 : 0) - (K.q || K.a ? 1 : 0), u = (K[' '] ? 1 : 0) - (K.control || K.w ? 1 : 0); if (K.arrowleft) NB.yaw += dt*1.8; if (K.arrowright) NB.yaw -= dt*1.8;
+  if (gp){ const ax = i => Math.abs(gp.axes[i] || 0) > .15 ? gp.axes[i] : 0; f -= ax(1); r += ax(0); NB.yaw -= PL[0]*Math.abs(PL[0])*dt*3; NB.pitch = clamp(NB.pitch - PL[1]*Math.abs(PL[1])*dt*2, -1.3, 1.3); } if (puiRoot()) f = r = u = 0;
+  const P = NB.p, sf = LAG.wy + .22, run = K.shift || NB.runT || gp && gp.buttons[0] && gp.buttons[0].pressed, sp = run ? 6.2 : 3.4, cp = Math.cos(NB.pitch), sy = Math.sin(NB.yaw), cy = Math.cos(NB.yaw);
+  if (!L.wet || P.y > sf + .4){ L.vy -= 9.8*dt; P.y += L.vy*dt; P.x += -sy*f*3*dt; P.z += -cy*f*3*dt; if (P.y < sf){ L.wet = true; lagSplash(P.x, P.z, .4); L.v.set(0, Math.max(-7, L.vy), 0); } return; }
+  if (L.air <= 0) u = 1; L.v.lerp(_lv.set((-sy*f*cp + cy*r)*sp, (Math.sin(NB.pitch)*f + u*.8)*sp + (P.y < sf - 1 || !f && !u ? .25 : 0), (-cy*f*cp - sy*r)*sp), Math.min(1, dt*2.6)); P.addScaledVector(L.v, dt); const E = lagEdge(P.x, P.z); if (E.r > E.R - 1){ P.x = LAG.x + Math.cos(E.a)*(E.R - 1); P.z = LAG.z + Math.sin(E.a)*(E.R - 1); }
+  lagPush(P, .8, true); P.y = clamp(P.y, lagBed(P.x, P.z) + .9, sf); const up = P.y > LAG.wy - .1; if (up && !f && !r) P.y = sf + Math.sin(L.t*1.7)*.07; L.air = clamp(L.air + (up ? dt*14 : -dt), 0, 60); if (!up && Math.random() < dt*2.2) bubbles(_lv.set(P.x - sy*.9, P.y - .5, P.z - cy*.9), 2, .5);
+  const M = LGN.mo; let h = ''; if (M){ const d = P.distanceTo(M.p); if (L.t > 15 && !LGN.show){ L.hunt -= dt; if (L.hunt < -14) L.hunt = 16; } if (d < 60) h = ` · ${L.hunt > 0 ? '⚠ il te chasse, file au bord' : '⚠ mosasaure'} à ${Math.round(d)} m`; if (d < 7.5 && L.hunt > 0 && !NB.dead) return lagEaten(M); }
+  svHud(`🤿 Profondeur ${Math.max(0, Math.round(LAG.wy - P.y))} m · air ${Math.ceil(L.air)} s${h}`);
+}
+function lagEaten(M){ NB.dead = true; NB.killer = { kind:'mosa', x:M.p.x, z:M.p.z }; fxPlay('spino', 1.5, M.p, 130, .6); M.v = 5; setTimeout(() => { $('nubDeadT').textContent = 'Le mosasaure t’a avalé…'; $('nubDead').style.display = 'flex'; NB.lag = null; lagSub(); try { document.exitPointerLock(); } catch(e){} }, 1500); }
+function lagAct(){ const P = NB.p, E = lagEdge(P.x, P.z); if (NB.lag) return E.r > E.R - 4 && P.y > LAG.wy - 1.5 ? ['Sortir de l’eau', lagOut] : null; return LGN.st === 2 && !NB.gen && E.r > E.R && E.r < E.R + 6.5 && P.y - 1.7 - gndH(P.x, P.z) < 1.2 && P.y < LAG.top + 14 ? ['Plonger dans le lagon', () => { const [x, z] = lagP(E.a, E.R - 2.5); lagDive(x, LAG.top + 2.6, z, 2.5); NB.yaw = Math.atan2(x - LAG.x, z - LAG.z); }] : null; }
+// ---- la jeep lancée dans la clôture finit au fond
+function jeepDive(J){ NB.drive = null; NB.camS = null; NB.jeeps = NB.jeeps.filter(j => j !== J); hitSfx('metal', .9, J.g.position.clone()); LG_JP.push({ g:J.g, v:new THREE.Vector3(Math.sin(J.h)*J.v, 1.5, Math.cos(J.h)*J.v), t:0, h:J.h, wet:false }); const E = lagEdge(J.x, J.z), [x, z] = lagP(E.a, E.R - 3.5); lagDive(x, LAG.top + 2.5, z, 3); msg('🚙💦 La jeep a plongé dans le lagon !'); }
+function lagJeeps(dt){ for (const J of LG_JP){ if (J.done) continue; J.t += dt; const p = J.g.position, bed = lagBed(p.x, p.z) + .1; if (p.y > LAG.wy) J.v.y -= 9.8*dt; else { if (!J.wet){ J.wet = true; lagSplash(p.x, p.z, .9); } J.v.multiplyScalar(Math.max(0, 1 - 1.6*dt)); J.v.y += (-2.2 - J.v.y)*Math.min(1, dt*2); if (Math.random() < dt*12) bubbles(p, 1, 1); } p.addScaledVector(J.v, dt); J.g.rotation.set(Math.min(.5, J.t*.3)*(p.y > bed + 1 ? 1 : 0), J.h, 0, 'YXZ'); const E = lagEdge(p.x, p.z); if (E.r > E.R - 3){ p.x = LAG.x + Math.cos(E.a)*(E.R - 3); p.z = LAG.z + Math.sin(E.a)*(E.R - 3); } if (p.y < bed){ p.y = bed; J.done = J.t > 2; } } }
+
+/* ===================== MONORAIL : TOUT ARRÊT, OU LE PORT SEULEMENT ===================== */
+const MTB = [];
+function monoTab(x){ if (MTB[x]) return MTB[x]; const k = { S:MONO.S, T:MONO.T, n:MONO.n, gap:MONO.gap }; monoTime(x ? ['port'] : null); MTB[x] = { S:MONO.S, T:MONO.T }; if (k.S) Object.assign(MONO, k); return MTB[x]; }
+// à quel moment de l'horaire un train se trouve à cet endroit
+function monoWhen(Q, s){ const N = Q.S.length, i = Math.floor(s.d/MONO.ds + 1e-6) % N, a = Q.S[i], b = Q.S[(i + 1) % N], e = Math.max(0, s.d - Math.floor(s.d/MONO.ds + 1e-6)*MONO.ds), A = (b.v*b.v - a.v*a.v)/(2*MONO.ds); if (e < 1e-4) return a.t + (a.stop ? a.stop - Math.min(a.stop, s.wait || 0) : 0); return a.t + a.stop + 2*e/(a.v + Math.sqrt(Math.max(0, a.v*a.v + 2*A*e)) || 1); }
+// tous les trains s'arrêtent 4 s, changent d'horaire sans bouger, puis l'écart entre eux redevient régulier
+function monoSwap(x){
+  if (!MONO.S) monoTime(); const A = monoTab(MONO.x ? 1 : 0), B = monoTab(x ? 1 : 0), c = monoClock() + (MONO.off || 0), n = MONO.n, s = Array.from({ length:n }, (_, i) => monoNow(i)), o = s.map(q => monoWhen(B, q) - c); for (let i = 1; i < n; i++){ while (o[i] <= o[i - 1]) o[i] += B.T; while (o[i] > o[i - 1] + B.T) o[i] -= B.T; }
+  const g = B.T/n, m = o.reduce((a, v, i) => a + v - i*g, 0)/n; MONO.x = x ? 1 : 0; MONO.xo = { c, o, m, g }; MONO.S = B.S; MONO.T = B.T;
+}
+const monoOff2 = (i, c) => { const X = MONO.xo; if (!X) return i*MONO.gap; const k = sstep(0, 1, clamp((c - X.c)/90, 0, 1)); return lerp(X.o[i], X.m + i*X.g, k); };
+function monoSwapStep(){ const w = PARKC.x ? 1 : 0; if (w === (MONO.x || 0) || Date.now()/1000 < PARKC.xw) return; if (PARKC.xo){ monoTab(0); const B = monoTab(w); MONO.x = w; MONO.xo = PARKC.xo; MONO.S = B.S; MONO.T = B.T; PARKC.xo = null; } else monoSwap(w); pkTarget(); if (PARKC.me){ PARKC.me = false; parkSend(); } }
+function parkSend(){ WXG.park = { on:PARKC.on ? 1 : 0, r:PARKC.r, ev:PARKC.ev ? 1 : 0, ph:PARKC.ph, pt:PARKC.t, r0:PARKC.r0, tg:PARKC.tg, x:PARKC.x ? 1 : 0, xw:PARKC.xw, xo:(MONO.x || 0) === (PARKC.x ? 1 : 0) && MONO.xo || null, t:Date.now(), u:TAB }; PARKC.nt = WXG.park.t; wxgSend(); }
+{ const b = document.createElement('button'); b.className = 'hb'; b.id = 'hAtc'; b.innerHTML = '<span class="ic">🎧</span><div>Contrôleur ATC<small>Ouvrir la carte des avions et gérer Isla Nublar</small></div>'; $('hLog').before(b); b.onclick = () => { if (!F) return; $('home').style.display = 'none'; F.park = true; RADAR.home = true; radarOpen(); }; }
+// (ancien pont)
 function siteStep(dt){ if (!HM3) return; parkStep(dt); boatsEvac(dt); if (!SITE.st && NB.st === 2 && PLZ.g && LGN.st === 2 && PORTS.length && HOTELS[1].g) siteMake(); galEnter(); if (SITE.st === 2){ const c = camera.position; GAL.G.visible = Math.hypot(c.x - LAG.x, c.z - LAG.z) < 900; SITE.evtG.visible = Math.hypot(c.x - 27050, c.z - 38750) < 3600; } }
 // ---- depuis l'accueil : directement l'arrivée en bateau sur l'île
 function nubIntro(){ portsFind(); const A = PORTS.find(p => !p.nub && !p.urg), Z = PORTS.find(p => p.nub); if (!A || !Z) return msg('Isla Nublar n’est pas disponible sur cette carte'); portGo(A); if (NB.walk) setTimeout(() => ferGo(A, Z), 60); }
